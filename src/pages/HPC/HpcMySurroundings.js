@@ -133,10 +133,6 @@ const HpcMySurroundings = ({ user }) => {
             ].filter(Boolean).join(", "),
           myPhoto:
             savedForm?.myPhoto || matchedStudent?.stdPhoto || "",
-          friends:
-            Array.isArray(savedForm?.friends)
-              ? [...savedForm.friends, "", "", "", "", ""].slice(0, 5)
-              : ["", "", "", "", ""],
           ...(savedForm || {}),
           friends:
             Array.isArray(savedForm?.friends)

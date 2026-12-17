@@ -1,0 +1,56 @@
+.styled-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Arial', sans-serif;
+  table-layout: fixed; /* Ensure equal column widths */
+  margin: 25px 0;
+  font-size: 16px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
+}
+
+.styled-table thead tr{
+  background-color: #4191e8;
+  color: black;
+}
+
+.styled-table th, .styled-table td{
+  padding: 9px 13px;
+  border: 1px solid #1d1d1d;
+  text-align: center;
+  width: auto ;
+}
+.student-info-table th{
+  /* padding: 9px 13px; */
+  border: 1px solid #1d1d1d;
+  text-align: center;
+width: 100%;
+}
+
+.styled-table tbody tr:last-of-type {
+  border-bottom: 1px solid #1d1d1d;
+}
+
+.student-info-table tbody {
+  max-height: 100px;
+  overflow-y: scroll;
+  white-space: nowrap;
+}
+
+.student-detail-row {
+  position: absolute;
+  background-color: white;
+  z-index: 999;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  margin-top: 10px;
+  padding: 10px;
+  max-height: 200px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+}
+
+
+@media print {
+  .styled-table th, .styled-table td {
+    border: 1px solid black; /* Ensuring borders print consistently */
+  }
+}

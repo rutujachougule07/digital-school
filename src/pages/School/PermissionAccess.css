@@ -1,0 +1,449 @@
+.permission-access-page {
+  min-height: 100%;
+  padding: 28px clamp(16px, 3vw, 40px) 48px;
+  background: #f4f8fc;
+}
+
+.permission-access-shell {
+  width: min(100%, 1440px);
+  margin: 0 auto;
+  color: #17324d;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.permission-access-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0 auto 24px;
+}
+
+.permission-access-eyebrow {
+  margin: 0 0 7px;
+  color: #2175b9;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.permission-access-header h1 {
+  margin: 0;
+  color: #123b61;
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.permission-access-subtitle {
+  margin: 8px 0 0;
+  color: #63788d;
+  font-size: 15px;
+}
+
+.permission-access-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: 0;
+}
+
+.permission-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 20px;
+}
+
+.permission-panel {
+  min-width: 0;
+  padding: clamp(18px, 2.2vw, 28px);
+  border: 1px solid #e0e9f1;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(27, 73, 111, 0.06);
+}
+
+.permission-panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 22px;
+}
+
+.permission-panel-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border-radius: 12px;
+  background: #e8f3fc;
+  color: #1b6eaa;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.permission-panel-heading h2 {
+  margin: 0;
+  color: #183e60;
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.permission-panel-heading p {
+  margin: 4px 0 0;
+  color: #73869a;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.permission-user-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  column-gap: 16px;
+  row-gap: 14px;
+}
+
+.permission-access-page .input-group.permission-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  margin: 0;
+}
+
+.permission-access-page .permission-field .input-label {
+  margin: 0 0 5px;
+  color: #40596f;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.permission-access-page .permission-field input,
+.permission-access-page .permission-field select,
+.permission-assignment-fields input,
+.permission-assignment-fields select {
+  box-sizing: border-box;
+  min-height: 42px;
+  padding: 9px 11px !important;
+  border: 1px solid #d3e0eb !important;
+  border-radius: 8px !important;
+  background-color: #fbfdff;
+  color: #1d3851;
+  font-family: inherit;
+  font-size: 14px !important;
+  margin: 0 !important;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.permission-access-page .permission-field input:focus,
+.permission-access-page .permission-field select:focus,
+.permission-assignment-fields input:focus,
+.permission-assignment-fields select:focus {
+  border-color: #438fc3 !important;
+  box-shadow: 0 0 0 3px rgba(67, 143, 195, 0.14);
+}
+
+.permission-password-field {
+  position: relative;
+}
+
+.permission-password-field input {
+  padding-right: 45px !important;
+}
+
+.permission-password-toggle {
+  position: absolute;
+  right: 8px;
+  bottom: 7px;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.permission-password-toggle:hover {
+  background: #edf5fb;
+}
+
+.permission-editable-option {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 9px;
+  background: #f4f9fd;
+}
+
+.permission-editable-option input,
+.permission-checkbox-row input {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  margin: 2px 0 0;
+  accent-color: #247bb7;
+  cursor: pointer;
+}
+
+.permission-editable-option label {
+  margin: 0;
+  color: #40596f;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.permission-assignment-description {
+  margin: 0 0 18px;
+  color: #75899b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.permission-assignment-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+}
+
+.permission-assignment-fields > div > label {
+  display: block;
+  margin-bottom: 5px !important;
+  color: #526b80;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+
+.permission-subject-field {
+  grid-column: 1 / -1;
+}
+
+.permission-add-subject {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #176da8;
+  color: #fff;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.permission-add-subject:hover,
+.permission-submit-button:hover:not(:disabled) {
+  background: #105984;
+}
+
+.permission-category {
+  overflow: hidden;
+  margin-top: 9px;
+  border: 1px solid #dce7f0;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.permission-category-toggle {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 15px;
+  background: #f5f9fc;
+  color: #234e70;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 750;
+  transition: background-color 0.18s ease;
+}
+
+.permission-category-toggle:hover,
+.permission-category-toggle:focus-visible {
+  background: #eaf4fb;
+  outline: none;
+}
+
+.permission-category-chevron {
+  color: #5482a4;
+  font-size: 13px;
+  transition: transform 0.18s ease;
+}
+
+.permission-category-chevron.is-expanded {
+  transform: rotate(180deg);
+}
+
+.permission-category-options {
+  padding: 4px 15px 8px;
+}
+
+.permission-checkbox-row {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 0;
+  padding: 8px 2px;
+  border-bottom: 1px solid #edf2f6;
+  color: #4a6277;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.permission-checkbox-row:last-child {
+  border-bottom: 0;
+}
+
+.permission-select-all {
+  color: #1b5f91;
+  font-weight: 750;
+}
+
+.permission-form-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.permission-submit-button {
+  min-width: 180px;
+  min-height: 46px;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 9px;
+  background: #176da8;
+  color: #fff;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 750;
+  transition: background-color 0.18s ease, opacity 0.18s ease;
+}
+
+.permission-submit-button:disabled {
+  background: #9aa8b3;
+  cursor: not-allowed;
+}
+
+.permission-admin-message {
+  padding: 12px 15px;
+  border: 1px solid #f1c2c2;
+  border-radius: 9px;
+  background: #fff3f3;
+  color: #a52c2c;
+  font-size: 14px;
+  text-align: center;
+}
+
+.permission-users-panel {
+  margin-top: 24px;
+}
+
+.permission-table-wrap {
+  overflow-x: auto;
+}
+
+.permission-users-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #40596f;
+  font-size: 13px;
+}
+
+.permission-users-table th {
+  background: #edf5fb;
+  color: #315776;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.permission-users-table td {
+  background: #fff;
+}
+
+.permission-users-table tbody tr:nth-child(even) td {
+  background: #f9fbfd;
+}
+
+.permission-user-role {
+  color: #315776;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.permission-table-edit,
+.permission-table-delete {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.permission-table-edit {
+  background: #176da8;
+}
+
+.permission-table-delete {
+  background: #c74747;
+}
+
+@media (max-width: 900px) {
+  .permission-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .permission-access-page {
+    padding: 20px 12px 32px;
+  }
+
+  .permission-access-header {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .permission-user-fields,
+  .permission-assignment-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .permission-editable-option,
+  .permission-subject-field {
+    grid-column: auto;
+  }
+
+  .permission-panel {
+    padding: 17px 14px;
+    border-radius: 13px;
+  }
+
+  .permission-panel-heading h2 {
+    font-size: 17px;
+  }
+
+  .permission-form-actions {
+    justify-content: stretch;
+  }
+
+  .permission-submit-button {
+    width: 100%;
+  }
+}

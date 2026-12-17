@@ -1,0 +1,568 @@
+.form-container {
+  max-width: 400px;
+  margin: auto;
+  position: absolute;
+  top: 20px; 
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 20px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background-color: #f9f9f9; 
+}
+
+.form-container h2 {
+  text-align: center;
+}
+
+.form-container form {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-container label {
+  margin-bottom: 10px;
+  text-align: left;
+}
+
+.form-container input,
+.form-container textarea {
+  margin-bottom: 10px;
+  padding: 8px;
+  border: 1px solid #ccc;
+  /* Ensure inputs fill the width */
+  width: 100%;
+}
+
+.form-container button {
+  padding: 10px 20px;
+  background-color: #007bff;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+}
+
+.form-container button:hover {
+  background-color: #0056b3;
+}
+
+.container {
+  width: 600px;
+  margin-left: 400px;
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+.form-group {
+  display: flex;
+  flex-wrap: wrap; /* Allow flex items to wrap to the next line */
+}
+
+.form-group label {
+  flex: 0 0 100px; /* Set a fixed width for labels */
+  margin-right: 5px; /* Adjust spacing between label and input field */
+}
+
+.form-group input[type="text"] {
+  width: calc(50% - 5px); /* Adjust the width of input fields */
+  height: 30px;
+  margin-right: 10px; /* Adjust spacing between input fields */
+  flex: 1; /* Allow input fields to grow and take up remaining space */
+}
+
+button {
+  padding: 10px 20px;
+  background-color: #007bff;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #0056b3;
+}
+.bonafidecontent {
+ 
+  padding: 15px;
+  background-color: #ffffff;
+  border-radius: 15px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  max-width: 600px;
+  width: 100%;
+  padding-right: 7px;
+  animation: scaleUp 0.5s ease-in-out;
+}
+
+.certificate-form-centered {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (min-width: 1024px) and (max-width: 1440px) {
+  .bonafidecontent {
+    width: 32% !important; 
+    padding: 10px !important;
+    padding-right: 5px;
+  }
+  .bonafidecontent .title{
+    font-size: 18px;
+  }
+  .bonafidecontent label{
+    font-size: 14px !important;
+  }
+  .bonafidecontent .wallet-points{
+    font-size: 14px !important;
+    padding: 4px;
+    width: 100%;
+  }
+  .bonafidecontent input-field, .bonafidecontent option {
+    padding: 5px !important;
+  }
+  .bonafidecontent .form-group select {
+    padding: 2px !important;
+    width: 170px !important;
+  }
+  .bonafidecontent .dt-lc{
+    width: 130px !important;
+    margin-left: 0px !important;
+  }
+  .bonafidecontent .form-output{
+      padding: 0px !important;
+  }
+}
+
+@keyframes scaleUp {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Out Put -------------------------------------------------------------------------------------------------------<Button >---------------*/
+
+
+
+.submit-btn,
+.reset-btn {
+  padding: 10px 20px;
+  background-color: #007bff;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.submit-btn:hover,
+.reset-btn:hover {
+  background-color: #0056b3;
+}
+.react-pdf__message--error{
+display: none;
+}
+.pdf-loading-spinner{
+  margin-top: 270px;
+  margin-left: 200px;
+}
+
+.l1 select{
+  width: 73% !important;
+}
+/*  select student popup*/
+.popup {
+  border: 1px solid #ccc;
+  padding: 10px;
+  max-height: 300px; /* Adjust height as needed */
+  overflow-y: auto; /* Enable scrolling for overflow */
+  margin-top: 20px;
+  border-radius: 5px;
+  box-shadow: 2px 2px 9px #aaaaaa;
+}
+
+.student-table {
+  width: 100%;
+  border-collapse: collapse;
+
+}
+
+.student-table th, .student-table td {
+  color: #424242;
+  border: 1px solid #a7a0a0;
+  padding: 8px;
+  text-align: left;
+  background-color: #eff5fd;
+}
+
+.student-table th {
+  background-color: #f2f2f2;
+}
+/* ------------------------------------------------------------------------------------------- */
+
+
+.bona {
+  width: 600px; /* (148mm / 25.4) * 96 */
+  height: 300px; /* (210mm / 25.4) * 96 */
+  flex-direction: column;
+  font-family: "Gill Sans", "Gill Sans MT", Calibri, "Trebuchet MS", sans-serif;
+  position: absolute;
+  top: 20px; /* Adjust as needed for the desired distance from the top */
+  right: 20px; /* Adjust as needed for the desired distance from the right */
+  transform: translateX(-50%);
+  padding: 20px;
+}
+
+.certificate-container {
+  position: absolute;
+  top: 80px;
+  right: 150px;
+  margin-top: 20px; /* Adjust the margin as needed */
+  width: 600px; /* Adjust width as needed */
+  height: 400px !important; /* Override height with !important */
+}
+
+.pdf-iframe {
+  width: 30%; /* Adjust width as needed 
+  height: 500px; /* Adjust height as needed */
+  border: 1px solid #ccc; /* Add border as needed */
+  margin-left: auto; /* Align to the right side */
+
+}
+
+.certificate-container .btn {
+  width: 100%;
+  max-width: 200px; /* Limit maximum width if needed */
+}
+
+.iframe {
+  width: 100px;  
+  height: 400px;
+}
+
+.square-box {
+  width: 50px; /* Adjust width as needed */
+  height: 50px; /* Adjust height as needed */
+  border: 1px solid black; /* Black border */
+  background-color: black; /* Fill with black color */
+  margin-left:450px; /* Move to the right */
+
+}
+/* ------------------------------------------------------------------------------------------------------------------------ */
+
+/* ---------------------------------------------------------------------------- */
+
+/* IdCard.css */
+
+/* IdCard.css */
+
+.home {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 110px;
+  background-color: #e9ecef;
+  min-height: 100vh;
+
+}
+
+.id-container {
+  margin: 0 auto;
+  padding: 30px;
+  background-color: #ffffff;
+  border-radius: 15px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  max-width: 1200px;
+  width: 89%;
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.title {
+  text-align: center;
+  font-size: 28px;
+  font-weight: bold;
+  margin-bottom: 25px;
+  color: #333;
+  position: relative;
+}
+/* 
+.title::after {
+  content: '';
+  width: 50px;
+  height: 3px;
+  background-color: #28a745;
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  transform: translateX(-50%);
+} */
+
+.form-output {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+label {
+  font-weight: bold;
+  font-size: 16px;
+  color: #555;
+}
+
+select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 16px;
+  background-color: #f9f9f9;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+select:focus {
+  border-color: #66afe9;
+  outline: none;
+  box-shadow: 0 0 5px rgba(102, 175, 233, 0.5);
+}
+
+.wallet-points1 p{
+  font-weight: bold;
+  font-size: 18px;
+  color: #444;
+  background-color: #f5fff9;
+  padding: 4px 6px 5px 6px;
+  border-radius: 8px;
+  text-align: center;
+}
+.wallet-points1 p:hover{
+  color: #ffffff;
+  background-color: #444;
+  cursor: pointer;
+}
+
+.form-buttons {
+  display: flex;
+  justify-content: center;
+  margin-top: -70px;
+  gap: 20px;
+}
+
+.submit-btn,
+.reset-btn {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
+}
+
+.submit-btn {
+  background-color: #28a745;
+  color: white;
+}
+
+.submit-btn:hover {
+  background-color: #218838;
+  transform: scale(1.05);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.reset-btn {
+  background-color: #dc3545;
+  color: white;
+}
+
+.reset-btn:hover {
+  background-color: #c82333;
+  transform: scale(1.05);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Add a class to the body when the popup is open to prevent background scrolling */
+body.no-scroll {
+  overflow: hidden;
+}
+
+.popup-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.popup {
+  background: white;
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+  max-width: 500px;
+  width: 100%;
+  text-align: center;
+  max-height: 80vh; /* Ensure the popup doesn't exceed the viewport height */
+  overflow-y: auto; /* Allow scrolling inside the popup if content overflows */
+  animation: slideIn 0.4s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+
+@media (max-width: 768px) {
+  .id-container {
+    width: 90%;
+    padding: 20px;
+  }
+
+  .form-buttons {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .submit-btn,
+  .reset-btn {
+    width: 100%;
+  }
+}
+/* ------------------------------------------------------------------------------------------------------------------------------ */
+
+.print-container {
+  display: flex;
+  align-items: center;
+  gap: 20px; /* Space between button and wallet points */
+  margin: 20px; /* Margin around the container */
+}
+
+.print-button {
+  background: linear-gradient(135deg, #4CAF50, #45a049); /* Gradient background */
+  color: #ffffff; /* White text */
+  border: none; /* Remove border */
+  padding: 12px 24px; /* Padding inside button */
+  text-align: center; /* Center text */
+  text-decoration: none; /* Remove underline */
+  font-size: 18px; /* Larger font size */
+  font-weight: bold; /* Bold text */
+  border-radius: 8px; /* Rounded corners */
+  cursor: pointer; /* Pointer cursor on hover */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Shadow effect */
+  transition: background 0.3s ease, transform 0.2s ease; /* Smooth transitions */
+}
+
+.print-button:hover {
+  background: linear-gradient(135deg, #45a049, #4CAF50); /* Inverted gradient on hover */
+  transform: translateY(-2px); /* Slight lift effect */
+}
+
+.wallet-points {
+  font-size: 14px; /* Font size */
+  font-weight: bold; /* Bold text */
+  color: #333333; /* Dark text color */
+  background-color: #edfaec; /* Light background color */
+  padding: 9px 20px; /* Padding inside wallet points */
+  border-radius: 8px; /* Rounded corners */
+  border: 1px solid #cccccc; /* Light border */
+  box-shadow: 0 2px 4px rgba(104, 102, 102, 0.1); /* Subtle shadow effect */
+  display: flex;
+  align-items: center; /* Center text vertically */
+  margin-top: 60px;
+  width: 370px;
+}
+
+.leavingcer-hor-width{
+  overflow-x: auto;
+  width: 100%;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    background: #fff !important;
+  }
+
+  #print-content {
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+    width: 100% !important;
+    display: block !important;
+  }
+
+  .bonafide-certificate-container {
+    position: relative !important;
+    top: 0 !important;
+    left: auto !important;
+    right: auto !important;
+    margin: 0.5in auto 0 auto !important;
+    width: 7.6in !important;
+    min-height: 5.35in !important;
+    height: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    box-sizing: border-box !important;
+  }
+}

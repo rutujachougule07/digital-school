@@ -1,0 +1,23 @@
+/* Media query for smaller screens */
+@media (max-width: 1024px) {
+    .container-paymentInt {
+      padding-left: 0;
+      padding-right: 0;
+      width: 100%;
+    }
+    .cardContainer-paymentInt {
+      gap: 6px;
+      padding: 0;
+      margin: 0;
+      flex-direction: row; /* Ensure cards are in one line */
+      justify-content: center; /* Center cards horizontally */
+    }
+    .cardContainer-paymentInt div {
+      padding: 0;
+      margin: 0;
+      max-width: 100%; /* Ensure cards fit within the container */
+      flex: 1 1 30%; /* Adjust card width to fit within the row */
+      box-sizing: border-box; /* Ensure padding and border are included in the width */
+    }
+  }
+  

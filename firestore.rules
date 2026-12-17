@@ -1,0 +1,918 @@
+rules_version = '2';
+
+// ===============================================================
+// Cloud Firestore Security Rules — Digital School (d-school-63164)
+// ===============================================================
+//
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// 1. Collection: users
+//    Document ID: {userId} (Firebase Auth UID)
+//    Fields:
+//      - uid: string (optional, must match {userId}, immutable)
+//      - udiseNumber: string (required, 4..30 chars, [A-Za-z0-9_-], immutable for non-admins)
+//      - role: string (required, enum: admin|Admin|manager|Manager|teacher|Teacher|staff|Staff, immutable for non-admin owners)
+//      - mobileNumber: string (optional, 7..20 chars)
+//      - department: string (<= 100) | list (<= 50) | map (<= 50) (optional)
+//      - displayName: string (optional, 1..120 chars)
+//      - email: string (optional, valid email, <= 150 chars)
+//      - isActive: bool (optional)
+//      - createdAt: timestamp (optional, immutable)
+//      - updatedAt: timestamp (required)
+//
+// 2. Collection: schools
+//    Document ID: {udiseNumber} (4..30 chars, [A-Za-z0-9_-])
+//    Fields:
+//      - udiseNumber: string (required, must equal document {udiseNumber}, immutable)
+//      - schoolName: string (required, 1..200 chars)
+//      - department: string (<= 100) | list (<= 50) | map (<= 50) (optional)
+//      - classDiv: map (<= 50) | list (<= 50) (optional)
+//      - lockedModules: map (<= 100) | list (<= 100) (optional)
+//      - language: string (optional, <= 30 chars)
+//      - address, sansthaName, bridvakya: string (optional, <= 300 chars)
+//      - taluka, jilha, state, boardName, madhyam: string (optional, <= 100 chars)
+//      - pincode: string (optional, <= 12 chars)
+//      - email: string (optional, valid email or empty, <= 150 chars)
+//      - mobileNumber, telephoneNumber: string (optional, <= 20 chars)
+//      - indexNumber, schoolCode, sanlagnataKramank, manyataKramank: string (optional, <= 60 chars)
+//      - schoolLogo, schoolLogo2, signatureUrl: string (optional, valid URL/data-image or empty)
+//      - updatedBy: string (optional, <= 128 chars)
+//      - createdAt: timestamp (optional, immutable)
+//      - updatedAt: timestamp (required)
+//
+// 3. Subcollections under schools/{udiseNumber}:
+//    All subcollection documents require parent school existence, school membership,
+//    and udiseNumber consistency (if present, must equal {udiseNumber} and remain immutable).
+//
+//    3a. students/{studentId}
+//        - id, registerNo, serialNo, srNo, saralId, aparId, panId: string (<= 60)
+//        - rollNo: int/float (>= 0, <= 100000) | string (<= 20)
+//        - udiseNumber: string (optional, == {udiseNumber})
+//        - educationalYear, academicYear: string (<= 30)
+//        - stdName (required, 1..120), stdFather, stdMother, stdSurname, fullName: string (<= 120)
+//        - gender, bloodGroup, religion, caste, subCaste, category, nationality, motherTounge: string (<= 60)
+//        - dob, dobInWords, dateOfAdmission, birthPlace: string (<= 120)
+//        - currentClass, admissionClass, prevClass, division: string (<= 60)
+//        - prevSchool: string (<= 200)
+//        - mobileNo, mobileNumber, fMobile, mMobile, stdAdharNo, pAdhar: string (<= 30)
+//        - stdemailId: string (<= 150, valid email or empty)
+//        - address: string (<= 300), city, taluka, district, state, country: string (<= 100), pincode: string (<= 12)
+//        - stdPhoto, photoUrl: string (valid URL/data-image or empty)
+//        - isActive, isMinority: bool; isHosteller, isRTE, isScolar, isCWSN, isBPL: bool | string (<= 20)
+//        - documents: list (<= 30) | map (<= 30)
+//        - updatedBy: string (<= 128), createdAt: timestamp (immutable), updatedAt: timestamp (required)
+//
+//    3b. attendance/{recordId}
+//        - id, studentId, srNo, registerNo: string (<= 80)
+//        - udiseNumber: string (optional, == {udiseNumber})
+//        - date: string (<= 30), year: int (>= 1900, <= 2100) | string (<= 10), month: string (<= 20) | int (1..12), day: int (1..31) | string (<= 10)
+//        - classValue, currentClass, division: string (<= 60)
+//        - status, present: string (enum: present|absent|late|half_day|leave|holiday|P|A|L|HD|LV)
+//        - remark, editReason: string (<= 300), markedBy, staffRole: string (<= 128)
+//        - records, Presenty: map (<= 200)
+//        - createdAt: timestamp (immutable), updatedAt: timestamp (required)
+//
+//    3c. fees/{recordId}
+//        - id, studentId, srNo, serialNo, registerNo, receiptNo, transactionId: string (<= 80)
+//        - udiseNumber: string (optional, == {udiseNumber})
+//        - academicYear, classValue, currentClass, division, feeType, feetype, paymentMode: string (<= 80)
+//        - paymentDate, dueDate: string (<= 30) | timestamp
+//        - amount, totalFee, paidAmount, pendingAmount, discount, lateFine: number (>= 0, <= 100000000)
+//        - status: string (enum: paid|partial|pending|unpaid|waived|cancelled|overdue)
+//        - installments: list (<= 50) | map (<= 50)
+//        - remark: string (<= 300), collectedBy: string (<= 128)
+//        - createdAt: timestamp (immutable), updatedAt: timestamp (required)
+//
+//    3d. exams/{recordId}
+//        - id, examName, examType, academicYear, className, classValue, division, subject, testName: string (<= 120)
+//        - studentId, srNo, registerNo: string (<= 80)
+//        - rollNo: number (>= 0, <= 100000) | string (<= 20)
+//        - udiseNumber: string (optional, == {udiseNumber})
+//        - maxMarks, minMarks, obtainedMarks: number (>= 0, <= 100000)
+//        - percentage: number (>= 0, <= 100), rank: int (>= 0, <= 100000)
+//        - grade: string (<= 20), status: string (<= 40)
+//        - marks, results, nondi: map (<= 200), questions: list (<= 200) | map (<= 200)
+//        - remark: string (<= 500), createdBy: string (<= 128)
+//        - createdAt: timestamp (immutable), updatedAt: timestamp (required)
+//
+//    3e. hpcRecords/{recordId}
+//        - id, studentId, srNo, registerNo, academicYear, className, currentClass, division, studentName: string (<= 120)
+//        - udiseNumber: string (optional, == {udiseNumber})
+//        - sections, personalInfo, familyInfo, academicHistory, academicPerformance, attendanceSummary,
+//          healthRecord, coCurricular, behaviourDevelopment, teacherObservations, annualSummary: map (<= 100)
+//        - status: string (enum: draft|in_progress|completed|published)
+//        - updatedBy: string (<= 128), createdAt: timestamp (immutable), updatedAt: timestamp (required)
+//
+//    3f. certificates/{recordId}
+//        - id, certificateType, serialNo, outwardNo, studentId, srNo, registerNo, studentName,
+//          className, division, academicYear, issueDate, leavingDate: string (<= 120)
+//        - udiseNumber: string (optional, == {udiseNumber})
+//        - reason, conduct, progress, remark: string (<= 500)
+//        - payload: map (<= 100), issuedBy: string (<= 128)
+//        - status: string (enum: draft|issued|cancelled|revoked)
+//        - createdAt: timestamp (immutable), updatedAt: timestamp (required)
+//
+//    3g. settings/{settingId}
+//        - id, settingType, key, academicYear, className, division: string (<= 120)
+//        - udiseNumber: string (optional, == {udiseNumber})
+//        - value: string (<= 50000) | number | bool | list (<= 200) | map (<= 200)
+//        - config, data: map (<= 200), isActive: bool, updatedBy: string (<= 128)
+//        - createdAt: timestamp (immutable), updatedAt: timestamp (required)
+//
+//    3h. appStorage/{keyId}
+//        - key: string (optional, <= 150, == {keyId} if present)
+//        - udiseNumber: string (optional, == {udiseNumber})
+//        - namespace, valueType: string (<= 60)
+//        - value: string (<= 200000) | number | bool | list (<= 500) | map (<= 200)
+//        - data: map (<= 200)
+//        - updatedBy: string (<= 128), createdAt: timestamp (immutable), updatedAt: timestamp (required)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------------------------------------------------------
+    // Helper Functions
+    // ---------------------------------------------------------------
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function userDocExists() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function getUserDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isValidUdise(udise) {
+      return udise is string &&
+        udise.size() >= 4 &&
+        udise.size() <= 30 &&
+        udise.matches("^[A-Za-z0-9_-]+$");
+    }
+
+    // Platform-wide superadmin (custom claim only, never scoped to a single tenant)
+    function isSuperAdmin() {
+      return isSignedIn() && (
+        request.auth.token.superadmin == true ||
+        request.auth.token.role == "superadmin" ||
+        (request.auth.token.admin == true && !("udiseNumber" in request.auth.token))
+      );
+    }
+
+    // Checks custom claim udiseNumber OR user membership document udiseNumber
+    function belongsToSchool(udiseNumber) {
+      return isSignedIn() && isValidUdise(udiseNumber) && (
+        ("udiseNumber" in request.auth.token &&
+         request.auth.token.udiseNumber == udiseNumber) ||
+        (userDocExists() &&
+         "udiseNumber" in getUserDoc() &&
+         getUserDoc().udiseNumber == udiseNumber &&
+         (!("isActive" in getUserDoc()) || getUserDoc().isActive == true))
+      );
+    }
+
+    function hasSchoolRole(udiseNumber, allowedRoles) {
+      return isSignedIn() && isValidUdise(udiseNumber) && (
+        ("udiseNumber" in request.auth.token &&
+         request.auth.token.udiseNumber == udiseNumber &&
+         "role" in request.auth.token &&
+         request.auth.token.role in allowedRoles) ||
+        (userDocExists() &&
+         "udiseNumber" in getUserDoc() &&
+         getUserDoc().udiseNumber == udiseNumber &&
+         (!("isActive" in getUserDoc()) || getUserDoc().isActive == true) &&
+         "role" in getUserDoc() &&
+         getUserDoc().role in allowedRoles)
+      );
+    }
+
+    function isSchoolAdmin(udiseNumber) {
+      return hasSchoolRole(udiseNumber, ["admin", "Admin"]) ||
+        (isSignedIn() &&
+         isValidUdise(udiseNumber) &&
+         "udiseNumber" in request.auth.token &&
+         request.auth.token.udiseNumber == udiseNumber &&
+         request.auth.token.admin == true);
+    }
+
+    function isSchoolManager(udiseNumber) {
+      return hasSchoolRole(udiseNumber, ["admin", "Admin", "manager", "Manager"]) ||
+        isSchoolAdmin(udiseNumber);
+    }
+
+    function isSchoolStaff(udiseNumber) {
+      return hasSchoolRole(udiseNumber, [
+        "admin", "Admin", "manager", "Manager", "teacher", "Teacher", "staff", "Staff"
+      ]) || isSchoolAdmin(udiseNumber);
+    }
+
+    function isNonPrivilegedRole(role) {
+      return role in ["teacher", "Teacher", "staff", "Staff"];
+    }
+
+    function schoolExists(udiseNumber) {
+      return isValidUdise(udiseNumber) &&
+        exists(/databases/$(database)/documents/schools/$(udiseNumber));
+    }
+
+    // Schema & Field Validation Helpers
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isOptStr(data, field, maxLen) {
+      return !(field in data) ||
+        (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isReqStr(data, field, minLen, maxLen) {
+      return field in data &&
+        data[field] is string &&
+        data[field].size() >= minLen &&
+        data[field].size() <= maxLen;
+    }
+
+    function isOptBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    function isOptNumRange(data, field, minVal, maxVal) {
+      return !(field in data) ||
+        ((data[field] is int || data[field] is float) &&
+         data[field] >= minVal &&
+         data[field] <= maxVal);
+    }
+
+    function isOptMap(data, field, maxSize) {
+      return !(field in data) ||
+        (data[field] is map && data[field].size() <= maxSize);
+    }
+
+    function isOptList(data, field, maxSize) {
+      return !(field in data) ||
+        (data[field] is list && data[field].size() <= maxSize);
+    }
+
+    function isOptMapOrList(data, field, maxSize) {
+      return !(field in data) ||
+        ((data[field] is map && data[field].size() <= maxSize) ||
+         (data[field] is list && data[field].size() <= maxSize));
+    }
+
+    function isOptTimestamp(data, field) {
+      return !(field in data) || data[field] is timestamp;
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() <= 150 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isOptEmailOrEmpty(data, field) {
+      return !(field in data) ||
+        (data[field] is string &&
+         (data[field] == "" || isValidEmail(data[field])));
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+        url.size() <= 2000 &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isOptMediaField(data, field) {
+      return !(field in data) ||
+        (data[field] is string &&
+         (data[field] == "" ||
+          isValidUrl(data[field]) ||
+          (data[field].size() <= 200000 &&
+           data[field].matches("^data:image/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$"))));
+    }
+
+    function isValidDepartmentField(data) {
+      return !("department" in data) ||
+        (data.department is string && data.department.size() <= 100) ||
+        (data.department is list && data.department.size() <= 50) ||
+        (data.department is map && data.department.size() <= 50);
+    }
+
+    function matchesPathUdise(data, udiseNumber) {
+      return !("udiseNumber" in data) || data.udiseNumber == udiseNumber;
+    }
+
+    function udiseNotModified(udiseNumber) {
+      return matchesPathUdise(request.resource.data, udiseNumber) &&
+        (!("udiseNumber" in resource.data) ||
+         ("udiseNumber" in request.resource.data &&
+          request.resource.data.udiseNumber == resource.data.udiseNumber));
+    }
+
+    // ---------------------------------------------------------------
+    // Domain Validators (Called in BOTH create and update)
+    // ---------------------------------------------------------------
+
+    function isValidUser(data, userId) {
+      let allowedRoles = [
+        "admin", "Admin", "manager", "Manager", "teacher", "Teacher", "staff", "Staff"
+      ];
+      return hasOnlyAllowedFields([
+          "uid", "udiseNumber", "role", "mobileNumber", "department",
+          "displayName", "email", "isActive", "createdAt", "updatedAt"
+        ]) &&
+        hasRequiredFields(["udiseNumber", "role", "updatedAt"]) &&
+        (!("uid" in data) || (data.uid is string && data.uid == userId)) &&
+        isValidUdise(data.udiseNumber) &&
+        data.role is string &&
+        data.role in allowedRoles &&
+        (!("mobileNumber" in data) ||
+         (data.mobileNumber is string &&
+          data.mobileNumber.size() >= 7 &&
+          data.mobileNumber.size() <= 20 &&
+          data.mobileNumber.matches("^[+0-9\\s-]{7,20}$"))) &&
+        isValidDepartmentField(data) &&
+        isOptStr(data, "displayName", 120) &&
+        isOptEmailOrEmpty(data, "email") &&
+        isOptBool(data, "isActive") &&
+        isOptTimestamp(data, "createdAt") &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSchool(udiseNumber) {
+      let data = request.resource.data;
+      return isValidUdise(udiseNumber) &&
+        hasOnlyAllowedFields([
+          "udiseNumber", "schoolName", "department", "classDiv", "lockedModules",
+          "language", "address", "taluka", "jilha", "state", "pincode", "email",
+          "mobileNumber", "telephoneNumber", "sansthaName", "bridvakya", "boardName",
+          "indexNumber", "schoolCode", "sanlagnataKramank", "manyataKramank", "madhyam",
+          "schoolLogo", "schoolLogo2", "signatureUrl", "updatedBy", "createdAt", "updatedAt"
+        ]) &&
+        hasRequiredFields(["udiseNumber", "schoolName", "updatedAt"]) &&
+        data.udiseNumber == udiseNumber &&
+        isReqStr(data, "schoolName", 1, 200) &&
+        isValidDepartmentField(data) &&
+        isOptMapOrList(data, "classDiv", 50) &&
+        isOptMapOrList(data, "lockedModules", 100) &&
+        isOptStr(data, "language", 30) &&
+        isOptStr(data, "address", 300) &&
+        isOptStr(data, "sansthaName", 300) &&
+        isOptStr(data, "bridvakya", 300) &&
+        isOptStr(data, "taluka", 100) &&
+        isOptStr(data, "jilha", 100) &&
+        isOptStr(data, "state", 100) &&
+        isOptStr(data, "boardName", 100) &&
+        isOptStr(data, "madhyam", 100) &&
+        isOptStr(data, "pincode", 12) &&
+        isOptEmailOrEmpty(data, "email") &&
+        isOptStr(data, "mobileNumber", 20) &&
+        isOptStr(data, "telephoneNumber", 20) &&
+        isOptStr(data, "indexNumber", 60) &&
+        isOptStr(data, "schoolCode", 60) &&
+        isOptStr(data, "sanlagnataKramank", 60) &&
+        isOptStr(data, "manyataKramank", 60) &&
+        isOptMediaField(data, "schoolLogo") &&
+        isOptMediaField(data, "schoolLogo2") &&
+        isOptMediaField(data, "signatureUrl") &&
+        isOptStr(data, "updatedBy", 128) &&
+        isOptTimestamp(data, "createdAt") &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStudent(udiseNumber) {
+      let data = request.resource.data;
+      return hasOnlyAllowedFields([
+          "id", "udiseNumber", "registerNo", "serialNo", "srNo", "rollNo",
+          "saralId", "aparId", "panId", "educationalYear", "academicYear",
+          "stdName", "stdFather", "stdMother", "stdSurname", "fullName",
+          "gender", "dob", "dobInWords", "birthPlace", "religion", "caste",
+          "subCaste", "category", "nationality", "motherTounge",
+          "currentClass", "admissionClass", "prevClass", "division", "prevSchool",
+          "dateOfAdmission", "mobileNo", "mobileNumber", "fMobile", "mMobile",
+          "stdemailId", "address", "city", "taluka", "district", "state", "country",
+          "pincode", "stdPhoto", "photoUrl", "stdAdharNo", "pAdhar", "bloodGroup",
+          "isActive", "isMinority", "isHosteller", "isRTE", "isScolar", "isCWSN",
+          "isBPL", "documents", "createdAt", "updatedAt", "updatedBy"
+        ]) &&
+        hasRequiredFields(["stdName", "updatedAt"]) &&
+        matchesPathUdise(data, udiseNumber) &&
+        isReqStr(data, "stdName", 1, 120) &&
+        isOptStr(data, "id", 80) &&
+        isOptStr(data, "registerNo", 60) &&
+        isOptStr(data, "serialNo", 60) &&
+        isOptStr(data, "srNo", 60) &&
+        (!("rollNo" in data) ||
+         ((data.rollNo is int || data.rollNo is float) && data.rollNo >= 0 && data.rollNo <= 100000) ||
+         (data.rollNo is string && data.rollNo.size() <= 20)) &&
+        isOptStr(data, "saralId", 60) &&
+        isOptStr(data, "aparId", 60) &&
+        isOptStr(data, "panId", 60) &&
+        isOptStr(data, "educationalYear", 30) &&
+        isOptStr(data, "academicYear", 30) &&
+        isOptStr(data, "stdFather", 120) &&
+        isOptStr(data, "stdMother", 120) &&
+        isOptStr(data, "stdSurname", 120) &&
+        isOptStr(data, "fullName", 200) &&
+        isOptStr(data, "gender", 30) &&
+        isOptStr(data, "dob", 40) &&
+        isOptStr(data, "dobInWords", 120) &&
+        isOptStr(data, "birthPlace", 120) &&
+        isOptStr(data, "religion", 60) &&
+        isOptStr(data, "caste", 60) &&
+        isOptStr(data, "subCaste", 60) &&
+        isOptStr(data, "category", 60) &&
+        isOptStr(data, "nationality", 60) &&
+        isOptStr(data, "motherTounge", 60) &&
+        isOptStr(data, "currentClass", 60) &&
+        isOptStr(data, "admissionClass", 60) &&
+        isOptStr(data, "prevClass", 60) &&
+        isOptStr(data, "division", 30) &&
+        isOptStr(data, "prevSchool", 200) &&
+        isOptStr(data, "dateOfAdmission", 40) &&
+        isOptStr(data, "mobileNo", 20) &&
+        isOptStr(data, "mobileNumber", 20) &&
+        isOptStr(data, "fMobile", 20) &&
+        isOptStr(data, "mMobile", 20) &&
+        isOptEmailOrEmpty(data, "stdemailId") &&
+        isOptStr(data, "address", 300) &&
+        isOptStr(data, "city", 100) &&
+        isOptStr(data, "taluka", 100) &&
+        isOptStr(data, "district", 100) &&
+        isOptStr(data, "state", 100) &&
+        isOptStr(data, "country", 100) &&
+        isOptStr(data, "pincode", 12) &&
+        isOptMediaField(data, "stdPhoto") &&
+        isOptMediaField(data, "photoUrl") &&
+        isOptStr(data, "stdAdharNo", 30) &&
+        isOptStr(data, "pAdhar", 30) &&
+        isOptStr(data, "bloodGroup", 20) &&
+        isOptBool(data, "isActive") &&
+        isOptBool(data, "isMinority") &&
+        (!("isHosteller" in data) || data.isHosteller is bool || (data.isHosteller is string && data.isHosteller.size() <= 20)) &&
+        (!("isRTE" in data) || data.isRTE is bool || (data.isRTE is string && data.isRTE.size() <= 20)) &&
+        (!("isScolar" in data) || data.isScolar is bool || (data.isScolar is string && data.isScolar.size() <= 20)) &&
+        (!("isCWSN" in data) || data.isCWSN is bool || (data.isCWSN is string && data.isCWSN.size() <= 20)) &&
+        (!("isBPL" in data) || data.isBPL is bool || (data.isBPL is string && data.isBPL.size() <= 20)) &&
+        isOptMapOrList(data, "documents", 30) &&
+        isOptStr(data, "updatedBy", 128) &&
+        isOptTimestamp(data, "createdAt") &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAttendance(udiseNumber) {
+      let data = request.resource.data;
+      let validStatuses = [
+        "present", "absent", "late", "half_day", "leave", "holiday",
+        "P", "A", "L", "HD", "LV"
+      ];
+      return hasOnlyAllowedFields([
+          "id", "udiseNumber", "studentId", "srNo", "registerNo",
+          "date", "year", "month", "day", "classValue", "currentClass",
+          "division", "status", "present", "remark", "editReason",
+          "markedBy", "staffRole", "records", "Presenty", "createdAt", "updatedAt"
+        ]) &&
+        hasRequiredFields(["updatedAt"]) &&
+        matchesPathUdise(data, udiseNumber) &&
+        isOptStr(data, "id", 80) &&
+        isOptStr(data, "studentId", 80) &&
+        isOptStr(data, "srNo", 60) &&
+        isOptStr(data, "registerNo", 60) &&
+        isOptStr(data, "date", 30) &&
+        (!("year" in data) ||
+         (data.year is int && data.year >= 1900 && data.year <= 2100) ||
+         (data.year is string && data.year.size() <= 10)) &&
+        (!("month" in data) ||
+         (data.month is int && data.month >= 1 && data.month <= 12) ||
+         (data.month is string && data.month.size() <= 20)) &&
+        (!("day" in data) ||
+         (data.day is int && data.day >= 1 && data.day <= 31) ||
+         (data.day is string && data.day.size() <= 10)) &&
+        isOptStr(data, "classValue", 60) &&
+        isOptStr(data, "currentClass", 60) &&
+        isOptStr(data, "division", 30) &&
+        (!("status" in data) || (data.status is string && data.status in validStatuses)) &&
+        (!("present" in data) || (data.present is string && data.present in validStatuses)) &&
+        isOptStr(data, "remark", 300) &&
+        isOptStr(data, "editReason", 300) &&
+        isOptStr(data, "markedBy", 128) &&
+        isOptStr(data, "staffRole", 60) &&
+        isOptMap(data, "records", 200) &&
+        isOptMap(data, "Presenty", 200) &&
+        isOptTimestamp(data, "createdAt") &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFee(udiseNumber) {
+      let data = request.resource.data;
+      let validFeeStatuses = [
+        "paid", "partial", "pending", "unpaid", "waived", "cancelled", "overdue"
+      ];
+      return hasOnlyAllowedFields([
+          "id", "udiseNumber", "studentId", "srNo", "serialNo", "registerNo",
+          "receiptNo", "academicYear", "classValue", "currentClass", "division",
+          "feeType", "feetype", "amount", "totalFee", "paidAmount", "pendingAmount",
+          "discount", "lateFine", "paymentMode", "transactionId", "paymentDate",
+          "dueDate", "status", "installments", "remark", "collectedBy",
+          "createdAt", "updatedAt"
+        ]) &&
+        hasRequiredFields(["updatedAt"]) &&
+        matchesPathUdise(data, udiseNumber) &&
+        isOptStr(data, "id", 80) &&
+        isOptStr(data, "studentId", 80) &&
+        isOptStr(data, "srNo", 60) &&
+        isOptStr(data, "serialNo", 60) &&
+        isOptStr(data, "registerNo", 60) &&
+        isOptStr(data, "receiptNo", 80) &&
+        isOptStr(data, "academicYear", 30) &&
+        isOptStr(data, "classValue", 60) &&
+        isOptStr(data, "currentClass", 60) &&
+        isOptStr(data, "division", 30) &&
+        isOptStr(data, "feeType", 100) &&
+        isOptStr(data, "feetype", 100) &&
+        isOptNumRange(data, "amount", 0, 100000000) &&
+        isOptNumRange(data, "totalFee", 0, 100000000) &&
+        isOptNumRange(data, "paidAmount", 0, 100000000) &&
+        isOptNumRange(data, "pendingAmount", 0, 100000000) &&
+        isOptNumRange(data, "discount", 0, 100000000) &&
+        isOptNumRange(data, "lateFine", 0, 100000000) &&
+        isOptStr(data, "paymentMode", 60) &&
+        isOptStr(data, "transactionId", 100) &&
+        (!("paymentDate" in data) || data.paymentDate is timestamp || (data.paymentDate is string && data.paymentDate.size() <= 40)) &&
+        (!("dueDate" in data) || data.dueDate is timestamp || (data.dueDate is string && data.dueDate.size() <= 40)) &&
+        (!("status" in data) || (data.status is string && data.status in validFeeStatuses)) &&
+        isOptMapOrList(data, "installments", 50) &&
+        isOptStr(data, "remark", 300) &&
+        isOptStr(data, "collectedBy", 128) &&
+        isOptTimestamp(data, "createdAt") &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFeeTransition(udiseNumber) {
+      return !("status" in resource.data) ||
+        resource.data.status != "cancelled" ||
+        ("status" in request.resource.data && request.resource.data.status == "cancelled") ||
+        isSchoolAdmin(udiseNumber) ||
+        isSuperAdmin();
+    }
+
+    function isValidExam(udiseNumber) {
+      let data = request.resource.data;
+      return hasOnlyAllowedFields([
+          "id", "udiseNumber", "examName", "examType", "academicYear",
+          "className", "classValue", "division", "subject", "studentId",
+          "srNo", "registerNo", "rollNo", "testName", "maxMarks", "minMarks",
+          "obtainedMarks", "marks", "grade", "percentage", "rank", "status",
+          "questions", "results", "nondi", "remark", "createdBy",
+          "createdAt", "updatedAt"
+        ]) &&
+        hasRequiredFields(["updatedAt"]) &&
+        matchesPathUdise(data, udiseNumber) &&
+        isOptStr(data, "id", 80) &&
+        isOptStr(data, "examName", 120) &&
+        isOptStr(data, "examType", 60) &&
+        isOptStr(data, "academicYear", 30) &&
+        isOptStr(data, "className", 60) &&
+        isOptStr(data, "classValue", 60) &&
+        isOptStr(data, "division", 30) &&
+        isOptStr(data, "subject", 120) &&
+        isOptStr(data, "studentId", 80) &&
+        isOptStr(data, "srNo", 60) &&
+        isOptStr(data, "registerNo", 60) &&
+        (!("rollNo" in data) ||
+         ((data.rollNo is int || data.rollNo is float) && data.rollNo >= 0 && data.rollNo <= 100000) ||
+         (data.rollNo is string && data.rollNo.size() <= 20)) &&
+        isOptStr(data, "testName", 120) &&
+        isOptNumRange(data, "maxMarks", 0, 100000) &&
+        isOptNumRange(data, "minMarks", 0, 100000) &&
+        isOptNumRange(data, "obtainedMarks", 0, 100000) &&
+        isOptMap(data, "marks", 200) &&
+        isOptStr(data, "grade", 20) &&
+        isOptNumRange(data, "percentage", 0, 100) &&
+        isOptNumRange(data, "rank", 0, 100000) &&
+        isOptStr(data, "status", 40) &&
+        isOptMapOrList(data, "questions", 200) &&
+        isOptMap(data, "results", 200) &&
+        isOptMap(data, "nondi", 200) &&
+        isOptStr(data, "remark", 500) &&
+        isOptStr(data, "createdBy", 128) &&
+        isOptTimestamp(data, "createdAt") &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidHpcRecord(udiseNumber) {
+      let data = request.resource.data;
+      return hasOnlyAllowedFields([
+          "id", "udiseNumber", "studentId", "srNo", "registerNo", "academicYear",
+          "className", "currentClass", "division", "studentName", "sections",
+          "personalInfo", "familyInfo", "academicHistory", "academicPerformance",
+          "attendanceSummary", "healthRecord", "coCurricular", "behaviourDevelopment",
+          "teacherObservations", "annualSummary", "status", "updatedBy",
+          "createdAt", "updatedAt"
+        ]) &&
+        hasRequiredFields(["updatedAt"]) &&
+        matchesPathUdise(data, udiseNumber) &&
+        isOptStr(data, "id", 80) &&
+        isOptStr(data, "studentId", 80) &&
+        isOptStr(data, "srNo", 60) &&
+        isOptStr(data, "registerNo", 60) &&
+        isOptStr(data, "academicYear", 30) &&
+        isOptStr(data, "className", 60) &&
+        isOptStr(data, "currentClass", 60) &&
+        isOptStr(data, "division", 30) &&
+        isOptStr(data, "studentName", 150) &&
+        isOptMap(data, "sections", 100) &&
+        isOptMap(data, "personalInfo", 100) &&
+        isOptMap(data, "familyInfo", 100) &&
+        isOptMap(data, "academicHistory", 100) &&
+        isOptMap(data, "academicPerformance", 100) &&
+        isOptMap(data, "attendanceSummary", 100) &&
+        isOptMap(data, "healthRecord", 100) &&
+        isOptMap(data, "coCurricular", 100) &&
+        isOptMap(data, "behaviourDevelopment", 100) &&
+        isOptMap(data, "teacherObservations", 100) &&
+        isOptMap(data, "annualSummary", 100) &&
+        (!("status" in data) || (data.status is string && data.status in ["draft", "in_progress", "completed", "published"])) &&
+        isOptStr(data, "updatedBy", 128) &&
+        isOptTimestamp(data, "createdAt") &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCertificate(udiseNumber) {
+      let data = request.resource.data;
+      return hasOnlyAllowedFields([
+          "id", "udiseNumber", "certificateType", "serialNo", "outwardNo",
+          "studentId", "srNo", "registerNo", "studentName", "className",
+          "division", "academicYear", "issueDate", "reason", "conduct",
+          "progress", "leavingDate", "remark", "payload", "issuedBy",
+          "status", "createdAt", "updatedAt"
+        ]) &&
+        hasRequiredFields(["updatedAt"]) &&
+        matchesPathUdise(data, udiseNumber) &&
+        isOptStr(data, "id", 80) &&
+        isOptStr(data, "certificateType", 80) &&
+        isOptStr(data, "serialNo", 60) &&
+        isOptStr(data, "outwardNo", 60) &&
+        isOptStr(data, "studentId", 80) &&
+        isOptStr(data, "srNo", 60) &&
+        isOptStr(data, "registerNo", 60) &&
+        isOptStr(data, "studentName", 150) &&
+        isOptStr(data, "className", 60) &&
+        isOptStr(data, "division", 30) &&
+        isOptStr(data, "academicYear", 30) &&
+        isOptStr(data, "issueDate", 40) &&
+        isOptStr(data, "reason", 500) &&
+        isOptStr(data, "conduct", 200) &&
+        isOptStr(data, "progress", 200) &&
+        isOptStr(data, "leavingDate", 40) &&
+        isOptStr(data, "remark", 500) &&
+        isOptMap(data, "payload", 100) &&
+        isOptStr(data, "issuedBy", 128) &&
+        (!("status" in data) || (data.status is string && data.status in ["draft", "issued", "cancelled", "revoked"])) &&
+        isOptTimestamp(data, "createdAt") &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSetting(udiseNumber) {
+      let data = request.resource.data;
+      return hasOnlyAllowedFields([
+          "id", "udiseNumber", "settingType", "key", "academicYear",
+          "className", "division", "value", "config", "data", "isActive",
+          "updatedBy", "createdAt", "updatedAt"
+        ]) &&
+        hasRequiredFields(["updatedAt"]) &&
+        matchesPathUdise(data, udiseNumber) &&
+        isOptStr(data, "id", 80) &&
+        isOptStr(data, "settingType", 80) &&
+        isOptStr(data, "key", 120) &&
+        isOptStr(data, "academicYear", 30) &&
+        isOptStr(data, "className", 60) &&
+        isOptStr(data, "division", 30) &&
+        (!("value" in data) ||
+         (data.value is string && data.value.size() <= 50000) ||
+         data.value is int ||
+         data.value is float ||
+         data.value is bool ||
+         (data.value is list && data.value.size() <= 200) ||
+         (data.value is map && data.value.size() <= 200)) &&
+        isOptMap(data, "config", 200) &&
+        isOptMap(data, "data", 200) &&
+        isOptBool(data, "isActive") &&
+        isOptStr(data, "updatedBy", 128) &&
+        isOptTimestamp(data, "createdAt") &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAppStorage(udiseNumber, keyId) {
+      let data = request.resource.data;
+      return hasOnlyAllowedFields([
+          "key", "udiseNumber", "namespace", "value", "data",
+          "valueType", "updatedBy", "createdAt", "updatedAt"
+        ]) &&
+        hasRequiredFields(["updatedAt"]) &&
+        matchesPathUdise(data, udiseNumber) &&
+        (!("key" in data) || (data.key is string && data.key.size() <= 150 && data.key == keyId)) &&
+        isOptStr(data, "namespace", 60) &&
+        isOptStr(data, "valueType", 60) &&
+        (!("value" in data) ||
+         (data.value is string && data.value.size() <= 200000) ||
+         data.value is int ||
+         data.value is float ||
+         data.value is bool ||
+         (data.value is list && data.value.size() <= 500) ||
+         (data.value is map && data.value.size() <= 200)) &&
+        isOptMap(data, "data", 200) &&
+        isOptStr(data, "updatedBy", 128) &&
+        isOptTimestamp(data, "createdAt") &&
+        data.updatedAt is timestamp;
+    }
+
+    // ---------------------------------------------------------------
+    // Collection Rules
+    // ---------------------------------------------------------------
+
+    // Users collection: strict owner-only read to prevent PII (mobileNumber/email) leaks
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isSuperAdmin();
+
+      allow create: if isSignedIn() &&
+        isValidUser(request.resource.data, userId) &&
+        (
+          isSuperAdmin() ||
+          isSchoolAdmin(request.resource.data.udiseNumber) ||
+          (
+            isOwner(userId) &&
+            (isNonPrivilegedRole(request.resource.data.role) ||
+             ("role" in request.auth.token && request.resource.data.role == request.auth.token.role)) &&
+            (!("udiseNumber" in request.auth.token) ||
+             request.resource.data.udiseNumber == request.auth.token.udiseNumber)
+          )
+        );
+
+      allow update: if isSignedIn() &&
+        isValidUser(request.resource.data, userId) &&
+        areImmutableFieldsUnchanged(["uid", "createdAt"]) &&
+        (
+          isSuperAdmin() ||
+          (isOwner(userId) && areImmutableFieldsUnchanged(["udiseNumber", "role"])) ||
+          (isSchoolAdmin(resource.data.udiseNumber) && areImmutableFieldsUnchanged(["udiseNumber"]))
+        );
+
+      allow delete: if isSuperAdmin() ||
+        (isSchoolAdmin(resource.data.udiseNumber) && request.auth.uid != userId);
+    }
+
+    // Schools root documents & scoped subcollections
+    match /schools/{udiseNumber} {
+      allow read: if belongsToSchool(udiseNumber) || isSuperAdmin();
+
+      allow create: if (isSchoolAdmin(udiseNumber) || isSuperAdmin()) &&
+        isValidSchool(udiseNumber);
+
+      allow update: if (isSchoolAdmin(udiseNumber) || isSuperAdmin()) &&
+        isValidSchool(udiseNumber) &&
+        areImmutableFieldsUnchanged(["udiseNumber", "createdAt"]);
+
+      allow delete: if isSuperAdmin();
+
+      match /students/{studentId} {
+        allow read: if schoolExists(udiseNumber) && (belongsToSchool(udiseNumber) || isSuperAdmin());
+        allow create: if schoolExists(udiseNumber) &&
+          (isSchoolStaff(udiseNumber) || isSuperAdmin()) &&
+          isValidStudent(udiseNumber);
+        allow update: if schoolExists(udiseNumber) &&
+          (isSchoolStaff(udiseNumber) || isSuperAdmin()) &&
+          isValidStudent(udiseNumber) &&
+          udiseNotModified(udiseNumber) &&
+          areImmutableFieldsUnchanged(["createdAt"]);
+        allow delete: if schoolExists(udiseNumber) &&
+          (isSchoolManager(udiseNumber) || isSuperAdmin());
+      }
+
+      match /attendance/{recordId} {
+        allow read: if schoolExists(udiseNumber) && (belongsToSchool(udiseNumber) || isSuperAdmin());
+        allow create: if schoolExists(udiseNumber) &&
+          (isSchoolStaff(udiseNumber) || isSuperAdmin()) &&
+          isValidAttendance(udiseNumber);
+        allow update: if schoolExists(udiseNumber) &&
+          (isSchoolStaff(udiseNumber) || isSuperAdmin()) &&
+          isValidAttendance(udiseNumber) &&
+          udiseNotModified(udiseNumber) &&
+          areImmutableFieldsUnchanged(["createdAt"]);
+        allow delete: if schoolExists(udiseNumber) &&
+          (isSchoolManager(udiseNumber) || isSuperAdmin());
+      }
+
+      match /fees/{recordId} {
+        allow read: if schoolExists(udiseNumber) && (belongsToSchool(udiseNumber) || isSuperAdmin());
+        allow create: if schoolExists(udiseNumber) &&
+          (isSchoolStaff(udiseNumber) || isSuperAdmin()) &&
+          isValidFee(udiseNumber);
+        allow update: if schoolExists(udiseNumber) &&
+          (isSchoolStaff(udiseNumber) || isSuperAdmin()) &&
+          isValidFee(udiseNumber) &&
+          isValidFeeTransition(udiseNumber) &&
+          udiseNotModified(udiseNumber) &&
+          areImmutableFieldsUnchanged(["createdAt"]);
+        allow delete: if schoolExists(udiseNumber) &&
+          (isSchoolManager(udiseNumber) || isSuperAdmin());
+      }
+
+      match /exams/{recordId} {
+        allow read: if schoolExists(udiseNumber) && (belongsToSchool(udiseNumber) || isSuperAdmin());
+        allow create: if schoolExists(udiseNumber) &&
+          (isSchoolStaff(udiseNumber) || isSuperAdmin()) &&
+          isValidExam(udiseNumber);
+        allow update: if schoolExists(udiseNumber) &&
+          (isSchoolStaff(udiseNumber) || isSuperAdmin()) &&
+          isValidExam(udiseNumber) &&
+          udiseNotModified(udiseNumber) &&
+          areImmutableFieldsUnchanged(["createdAt"]);
+        allow delete: if schoolExists(udiseNumber) &&
+          (isSchoolManager(udiseNumber) || isSuperAdmin());
+      }
+
+      match /hpcRecords/{recordId} {
+        allow read: if schoolExists(udiseNumber) && (belongsToSchool(udiseNumber) || isSuperAdmin());
+        allow create: if schoolExists(udiseNumber) &&
+          (isSchoolStaff(udiseNumber) || isSuperAdmin()) &&
+          isValidHpcRecord(udiseNumber);
+        allow update: if schoolExists(udiseNumber) &&
+          (isSchoolStaff(udiseNumber) || isSuperAdmin()) &&
+          isValidHpcRecord(udiseNumber) &&
+          udiseNotModified(udiseNumber) &&
+          areImmutableFieldsUnchanged(["createdAt"]);
+        allow delete: if schoolExists(udiseNumber) &&
+          (isSchoolManager(udiseNumber) || isSuperAdmin());
+      }
+
+      match /certificates/{recordId} {
+        allow read: if schoolExists(udiseNumber) && (belongsToSchool(udiseNumber) || isSuperAdmin());
+        allow create: if schoolExists(udiseNumber) &&
+          (isSchoolStaff(udiseNumber) || isSuperAdmin()) &&
+          isValidCertificate(udiseNumber);
+        allow update: if schoolExists(udiseNumber) &&
+          (isSchoolStaff(udiseNumber) || isSuperAdmin()) &&
+          isValidCertificate(udiseNumber) &&
+          udiseNotModified(udiseNumber) &&
+          areImmutableFieldsUnchanged(["createdAt"]);
+        allow delete: if schoolExists(udiseNumber) &&
+          (isSchoolManager(udiseNumber) || isSuperAdmin());
+      }
+
+      match /settings/{settingId} {
+        allow read: if schoolExists(udiseNumber) && (belongsToSchool(udiseNumber) || isSuperAdmin());
+        allow create: if schoolExists(udiseNumber) &&
+          (isSchoolManager(udiseNumber) || isSuperAdmin()) &&
+          isValidSetting(udiseNumber);
+        allow update: if schoolExists(udiseNumber) &&
+          (isSchoolManager(udiseNumber) || isSuperAdmin()) &&
+          isValidSetting(udiseNumber) &&
+          udiseNotModified(udiseNumber) &&
+          areImmutableFieldsUnchanged(["createdAt"]);
+        allow delete: if schoolExists(udiseNumber) &&
+          (isSchoolAdmin(udiseNumber) || isSuperAdmin());
+      }
+
+      match /appStorage/{keyId} {
+        allow read: if schoolExists(udiseNumber) && (belongsToSchool(udiseNumber) || isSuperAdmin());
+        allow create: if schoolExists(udiseNumber) &&
+          (isSchoolStaff(udiseNumber) || isSuperAdmin()) &&
+          isValidAppStorage(udiseNumber, keyId);
+        allow update: if schoolExists(udiseNumber) &&
+          (isSchoolStaff(udiseNumber) || isSuperAdmin()) &&
+          isValidAppStorage(udiseNumber, keyId) &&
+          udiseNotModified(udiseNumber) &&
+          areImmutableFieldsUnchanged(["createdAt"]);
+        allow delete: if schoolExists(udiseNumber) &&
+          (isSchoolManager(udiseNumber) || isSuperAdmin());
+      }
+    }
+
+    // ---------------------------------------------------------------
+    // Default Deny Catch-All
+    // ---------------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

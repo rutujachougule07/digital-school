@@ -1,0 +1,12 @@
+.attendance-page-container {
+  margin-top: 80px;
+  margin-bottom: 60px;
+  padding: 12px 16px 24px 16px;
+}
+
+@media (min-width: 768px) {
+  .attendance-page-container {
+    padding-left: 175px;
+    padding-right: 24px;
+  }
+}

@@ -1,0 +1,176 @@
+.sidebar {
+  width: 230px!important;
+  height: 100vh; /* Adjust height as needed */
+  position: fixed;
+  top: 7.8%;
+  left: 0;
+  overflow-x: hidden; /* Prevent horizontal scrollbar */
+  overflow-y: scroll; /* Enable vertical scroll without showing scrollbar */
+  padding-bottom: 100px;
+  scrollbar-width: none; /* For Firefox */
+  background-color: rgba(213, 216, 216, 0.2);
+}
+
+/* For WebKit-based browsers like Chrome, Safari, and Edge */
+.sidebar::-webkit-scrollbar {
+  display: none; /* Hide the scrollbar */
+}
+
+.sidebar a, .sidebar p {
+  font-size: 14px; /* Default font size */
+  display: block; /* Change to block to display each link in a separate box */
+  width: 100%; /* Occupy full width of sidebar */
+  padding: 13px 0px; /* Add padding for spacing */
+  padding-left: 4px;
+  box-sizing: border-box; /* Include padding and border in width calculation */
+  border-radius: 10px; /* Add border radius for rounded corners */
+  color: #0f0101;
+  text-decoration: none;
+  margin-bottom: 10px; /* Adjust spacing between links as needed */
+  transition: transform 0.3s ease, color 0.3s ease; /* Add smooth transition */
+}
+
+.collapsed{
+  width: 50px !important;
+}
+
+.sidebar.collapsed .main-menus, .sidebar.collapsed .submenu{
+  width: 50px;
+}
+
+.sidebar.collapsed .main-menus span, .sidebar.collapsed .submenu span{
+  display: none;
+  width: 50px;
+  margin-left: 10px !important;
+}
+
+.main-menus {
+  background: linear-gradient(to bottom right, #a6c5e2, #3c87ce);
+  padding: 10px !important;
+}
+
+
+.submenu a, .submenu p {
+  padding: 7px 0px;
+  background: linear-gradient(to bottom right, #e8ecf5, #b6d8f8);
+   padding-left: 10px;
+   color: #022750;
+   border: #04254b1a 1px solid;
+   margin-bottom: 4px;
+   font-size: 13px;
+}
+
+.sidebar a:hover, .sidebar p:hover {
+  color: #007bff; /* Change color on hover as needed */
+  transform: translateX(5px); /* Add floating effect */
+}
+
+.sidebar svg {
+  margin-right: 10px; /* Adjust spacing between icon and text as needed */
+}
+.submenu .active {
+  color: #022750; /* Change text color if needed */
+  font-weight: 900;
+}
+
+/* Media query for small laptop screens */
+@media only screen and (max-width: 1560px) {
+ 
+.sidebar {
+  width: 180px!important;
+  height: 100vh; /* Adjust height as needed */
+  position: fixed;
+  top: 10%;
+  left: 0;
+  overflow-x: hidden; /* Prevent horizontal scrollbar */
+  overflow-y: scroll; /* Enable vertical scroll without showing scrollbar */
+  padding-bottom: 100px;
+  scrollbar-width: none; /* For Firefox */
+}
+
+  
+}
+
+@media only screen and (max-width: 1440px) {
+ 
+.sidebar {
+  width: 150px!important;
+  height: 100vh; /* Adjust height as needed */
+  position: fixed;
+  top: 10%;
+  left: 0;
+  overflow-x: hidden; /* Prevent horizontal scrollbar */
+  overflow-y: scroll; /* Enable vertical scroll without showing scrollbar */
+  padding-bottom: 100px;
+  scrollbar-width: none; /* For Firefox */
+}
+
+  .sidebar a, .sidebar p {
+    font-size: 14px; /* Decrease font size */
+    padding: 8px 0px; /* Decrease padding */
+    padding-left: 10px;
+  }
+
+  .sidebar svg {
+    font-size: 18px; /* Decrease icon size */
+    margin-right: 3px; /* Adjust spacing for icons */
+    margin-left: 0px;
+  }
+
+  .collapsed{
+  width: 50px !important;
+}
+}
+
+/* Media query for smaller screens */
+@media only screen and (max-width: 768px) {
+  .sidebar {
+    width: 9%;
+    height: 100vh; /* Adjust height as needed */
+    position: fixed;
+    top: 10%;
+    left: 0;
+  }
+  
+  .sidebar a, .main-menus {
+    width: auto; /* Reset width to auto for small screens */
+    padding: 10px; /* Reduce padding for small screens */
+    text-align: center; /* Center-align text */
+    background-color: transparent; /* Remove background color for small screens */
+  }
+.collapsed{
+  width: 50px !important;
+}
+  .sidebar a span {
+    display: none; /* Hide text on small screens */
+  }
+
+  .sidebar svg {
+    margin-right: 0; /* Reset margin for icons */
+  }
+}
+
+/* Media query for very small screens */
+@media only screen and (max-width: 400px) {
+  .sidebar {
+    width: 12%;
+    height: 100vh; /* Adjust height as needed */
+    position: fixed;
+    top: 10%;
+    left: 0;
+  }
+  
+  .sidebar a, .main-menus {
+    width: auto; /* Reset width to auto for small screens */
+    padding: 10px; /* Reduce padding for small screens */
+    text-align: center; /* Center-align text */
+    background-color: transparent; /* Remove background color for small screens */
+  }
+}
+
+/* Hide sidebar when printing */
+@media print {
+  .sidebar {
+    display: none;
+  }
+}

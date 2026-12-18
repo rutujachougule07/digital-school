@@ -10,6 +10,8 @@ import CurrencyRupeeIcon from '@mui/icons-material/CurrencyRupee';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 
 import { Link } from "react-router-dom";
+import { signOut } from "firebase/auth";
+import { auth } from "../firebase";
 import NavigationSearchBar from "./NavigationSearchBar";
 
 const DB_NAME = "SchoolManagementDB";
@@ -179,8 +181,11 @@ const Navbar = ({ setStdData }) => {
 
 
   const handleLogout = async () => {
-    setIsPanelOpen(false)
+    setIsPanelOpen(false);
     localStorage.clear();
+    if (auth?.currentUser) {
+      await signOut(auth).catch(() => {});
+    }
     await deleteIndexedDB();
     navigate("/");
   };

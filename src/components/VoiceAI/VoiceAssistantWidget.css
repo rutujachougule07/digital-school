@@ -1,0 +1,306 @@
+.voice-assistant-root {
+  --voice-primary: #164e8a;
+  --voice-primary-dark: #103c6b;
+  --voice-border: #d7e0eb;
+  --voice-text: #1f2937;
+  --voice-muted: #64748b;
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(22px, env(safe-area-inset-bottom));
+  z-index: 1200;
+  color: var(--voice-text);
+  font-family: inherit;
+}
+
+.voice-assistant-launcher {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 52px;
+  padding: 0 19px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--voice-primary);
+  box-shadow: 0 8px 26px rgb(15 45 79 / 28%);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.voice-assistant-launcher:hover {
+  background: var(--voice-primary-dark);
+  transform: translateY(-2px);
+}
+
+.voice-assistant-launcher:focus-visible,
+.voice-assistant-root button:focus-visible,
+.voice-assistant-root select:focus-visible,
+.voice-assistant-root textarea:focus-visible {
+  outline: 3px solid #f3b744;
+  outline-offset: 3px;
+}
+
+.voice-assistant-panel {
+  position: absolute;
+  right: 0;
+  bottom: 66px;
+  display: flex;
+  flex-direction: column;
+  width: min(390px, calc(100vw - 32px));
+  max-height: min(680px, calc(100vh - 112px));
+  overflow: hidden;
+  border: 1px solid var(--voice-border);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 16px 48px rgb(15 45 79 / 24%);
+}
+
+.voice-assistant-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  background: var(--voice-primary);
+  color: #fff;
+}
+
+.voice-assistant-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.voice-assistant-avatar {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 17%);
+  font-size: 19px;
+}
+
+.voice-assistant-heading h2 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.voice-assistant-heading p {
+  margin: 3px 0 0;
+  color: rgb(255 255 255 / 83%);
+  font-size: 12px;
+}
+
+.voice-assistant-icon-button {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.voice-assistant-icon-button:hover {
+  background: rgb(255 255 255 / 15%);
+}
+
+.voice-assistant-body {
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.voice-assistant-notice {
+  margin: 0 0 15px;
+  padding: 10px 11px;
+  border-left: 3px solid #e6a331;
+  border-radius: 4px;
+  background: #fff8e9;
+  color: #60470e;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.voice-assistant-label {
+  display: block;
+  margin: 12px 0 6px;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.voice-assistant-language,
+.voice-assistant-body textarea {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid var(--voice-border);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--voice-text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.voice-assistant-language {
+  min-height: 42px;
+  padding: 8px 10px;
+}
+
+.voice-assistant-body textarea {
+  display: block;
+  min-height: 88px;
+  padding: 10px 11px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.voice-assistant-controls {
+  display: flex;
+  justify-content: space-between;
+  gap: 9px;
+  margin-top: 11px;
+}
+
+.voice-assistant-root button.voice-assistant-primary,
+.voice-assistant-root button.voice-assistant-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 11px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.voice-assistant-root button.voice-assistant-primary {
+  flex: 1;
+  background: var(--voice-primary);
+  color: #fff;
+}
+
+.voice-assistant-root button.voice-assistant-primary:hover:not(:disabled) {
+  background: var(--voice-primary-dark);
+}
+
+.voice-assistant-root button.voice-assistant-secondary {
+  border-color: var(--voice-border);
+  background: #fff;
+  color: var(--voice-primary);
+}
+
+.voice-assistant-root button.voice-assistant-secondary:hover:not(:disabled) {
+  background: #f1f6fb;
+}
+
+.voice-assistant-root button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.voice-assistant-listening,
+.voice-assistant-muted {
+  color: var(--voice-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.voice-assistant-listening {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #126340;
+}
+
+.voice-assistant-listening span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #18a66a;
+  animation: voice-assistant-pulse 1.2s ease-in-out infinite;
+}
+
+.voice-assistant-error {
+  margin: 10px 0;
+  color: #a12622;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.voice-assistant-response {
+  margin-top: 16px;
+  padding: 13px;
+  border: 1px solid #d6e5f4;
+  border-radius: 10px;
+  background: #f5f9fd;
+}
+
+.voice-assistant-response h3 {
+  margin: 0 0 7px;
+  color: #163f67;
+  font-size: 14px;
+}
+
+.voice-assistant-response p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.voice-assistant-result-list {
+  display: grid;
+  gap: 5px;
+  max-height: 220px;
+  margin: 0 0 12px;
+  padding-left: 20px;
+  overflow: auto;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.voice-assistant-result-list li {
+  overflow-wrap: anywhere;
+}
+
+@keyframes voice-assistant-pulse {
+  50% { opacity: 0.35; transform: scale(0.82); }
+}
+
+@media (max-width: 520px) {
+  .voice-assistant-root {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+
+  .voice-assistant-launcher {
+    min-height: 48px;
+    padding: 0 16px;
+  }
+
+  .voice-assistant-panel {
+    position: fixed;
+    right: max(10px, env(safe-area-inset-right));
+    bottom: calc(72px + env(safe-area-inset-bottom));
+    width: calc(100vw - 20px);
+    max-height: calc(100dvh - 96px - env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-assistant-launcher,
+  .voice-assistant-listening span {
+    animation: none;
+    transition: none;
+  }
+}

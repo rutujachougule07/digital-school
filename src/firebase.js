@@ -1,36 +1,39 @@
-// Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
+import { getApp, getApps, initializeApp } from "firebase/app";
+import {
+  getAnalytics,
+  isSupported as isAnalyticsSupported,
+} from "firebase/analytics";
+import { getAuth } from "firebase/auth";
+import { getDatabase } from "firebase/database";
 import { getFirestore } from "firebase/firestore";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
+import { getStorage } from "firebase/storage";
 
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyAu9q-ZLHjB06zCDvYsHXzn-LuABcbV3uI",
-  authDomain: "d-school-63164.firebaseapp.com",
-  projectId: "d-school-63164",
-  storageBucket: "d-school-63164.firebasestorage.app",
-  messagingSenderId: "254694362946",
-  appId: "1:254694362946:web:e429438ba626562f6b82db",
-  measurementId: "G-H4786WC6MP"
+export const firebaseConfig = {
+  apiKey: "AIzaSyCK04wWsAhCZT6l3OfGoP2Q8mi6ISqMXIw",
+  authDomain: "digital-b1310.firebaseapp.com",
+  databaseURL: "https://digital-b1310-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "digital-b1310",
+  storageBucket: "digital-b1310.firebasestorage.app",
+  messagingSenderId: "584463996081",
+  appId: "1:584463996081:web:d61027ef469faf88413e90",
+  measurementId: "G-JHVB1875QR"
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-let analytics = null;
-if (
-  typeof window !== "undefined" &&
-  (typeof process === "undefined" || process.env?.NODE_ENV !== "test")
-) {
-  try {
-    analytics = getAnalytics(app);
-  } catch {
-    analytics = null;
-  }
+export const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+export const auth = getAuth(app);
+export const db = getFirestore(app);
+export const realtimeDb = getDatabase(app);
+export const storage = getStorage(app);
+export let analytics = null;
+
+if (typeof window !== "undefined") {
+  isAnalyticsSupported()
+    .then((supported) => {
+      if (supported) analytics = getAnalytics(app);
+    })
+    .catch((error) => {
+      console.warn("Firebase Analytics is unavailable.", error);
+    });
 }
 
-export { app, db, analytics };
 export default app;

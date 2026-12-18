@@ -3,7 +3,9 @@ import { Link, useNavigate } from "react-router-dom";
 import '../components/style.css';
 import schoolImage from "../assets/images/school.jpg";
 import CryptoJS from "crypto-js";
+import { signInWithCustomToken, signOut } from "firebase/auth";
 import loadingspinner from '../assets/images/loading.jpg.gif'
+import { auth } from "../firebase";
 import {
   hydrateSchoolFromFirestore,
   syncSchoolProfileToFirestore,
@@ -834,12 +836,80 @@ function LoginForm() {
     }
   };
 
+  const clearFirebaseAuthSession = async () => {
+    if (!auth) return;
+    try {
+      if (auth.currentUser) {
+        await signOut(auth);
+      }
+    } catch {
+      // Ignore cleanup errors so existing login flows remain uninterrupted.
+    }
+  };
+
+  const establishFirebaseAuthSession = async ({
+    mobileNumber: loginMobile,
+    udiseNumber: loginUdise,
+    password: loginPassword,
+  }) => {
+    if (!auth) {
+      return { ok: false, reason: "firebase_auth_unavailable" };
+    }
+
+    const controller =
+      typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timeoutId = controller
+      ? setTimeout(() => controller.abort(), 4500)
+      : null;
+
+    try {
+      const response = await fetch("/api/auth/firebase-session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mobileNumber: loginMobile,
+          udiseNumber: loginUdise,
+          password: loginPassword,
+        }),
+        ...(controller ? { signal: controller.signal } : {}),
+      });
+
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !payload?.customToken) {
+        await clearFirebaseAuthSession();
+        console.warn(
+          "Firebase Auth session bridge skipped (fails closed):",
+          payload?.error || `HTTP ${response.status}`
+        );
+        return { ok: false, status: response.status, error: payload?.error };
+      }
+
+      await signInWithCustomToken(auth, payload.customToken);
+      return {
+        ok: true,
+        uid: payload.uid,
+        role: payload.role,
+        voiceAiEligible: Boolean(payload.voiceAiEligible),
+      };
+    } catch (error) {
+      await clearFirebaseAuthSession();
+      console.warn(
+        "Firebase Auth session bridge unavailable (fails closed):",
+        error?.message || error
+      );
+      return { ok: false, error: error?.message || "Bridge unavailable" };
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
+    }
+  };
+
   const handleLogin = async (e) => {
     e.preventDefault();
     setSavingData(true);
 
     // Frontend-only mode when no database URL is configured
     if (!process.env.REACT_APP_FIREBASE_DATABASE_URL) {
+      await clearFirebaseAuthSession();
       const demoUdise = normalizeUdise(udiseNumber) || "01234567890";
       const hu = CryptoJS.SHA256(String(demoUdise)).toString();
       const adminStatus = "DKglzhgYFYTDT141414HGCkkgfs22117785YFUTFybnujghhgtghghYFYVNOmC234567Omgkysfgvghyfjhyfvv56764";
@@ -1229,6 +1299,11 @@ function LoginForm() {
         department: department === "" ? "All" : department,
         userName: selectedUserData.name || "",
         selectedPages,
+      });
+      await establishFirebaseAuthSession({
+        mobileNumber,
+        udiseNumber: normalizedInputUdise,
+        password,
       });
       hydrateSchoolFromFirestore(normalizedInputUdise);
 

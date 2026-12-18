@@ -1,48 +1,49 @@
-// Temporary no-op stub so the frontend compiles and runs without any database.
-// Replace with your real Firebase / Firestore config when ready.
+import firebase from "firebase/compat/app";
+import "firebase/compat/database";
+import "firebase/compat/storage";
+import {
+  app as configuredApp,
+  firebaseConfig,
+  realtimeDb,
+  storage as configuredStorage,
+} from "../firebase";
+import {
+  child,
+  get,
+  off,
+  onValue,
+  push,
+  ref,
+  remove,
+  set,
+  update,
+} from "firebase/database";
+import {
+  deleteObject,
+  getDownloadURL,
+  listAll,
+  ref as storageRef,
+  uploadBytes,
+} from "firebase/storage";
 
-const noopRef = () => ({
-  once: async () => ({ exists: () => false, val: () => null }),
-  on: () => {},
-  off: () => {},
-  set: async () => {},
-  update: async () => {},
-  remove: async () => {},
-  push: () => ({ key: '' }),
-  child: noopRef,
-  put: () => ({ on: () => {}, then: async () => ({}) }),
-  getDownloadURL: async () => '',
-});
+const LEGACY_APP_NAME = "digital-school-legacy";
+const legacyApp =
+  firebase.apps.find((candidate) => candidate.name === LEGACY_APP_NAME) ||
+  firebase.initializeApp(firebaseConfig, LEGACY_APP_NAME);
 
-const firebaseStub = {
-  apps: [],
-  initializeApp: () => ({}),
-  database: () => ({ ref: noopRef }),
-  storage: () => ({ ref: noopRef }),
+const firebaseCompat = {
+  apps: firebase.apps,
+  initializeApp: (...args) => firebase.initializeApp(...args),
+  database: () => firebase.database(legacyApp),
+  storage: () => firebase.storage(legacyApp),
 };
 
-export const app = null;
-export const db = null;
-export const storage = null;
+export const app = configuredApp;
+export const db = realtimeDb;
+export const storage = configuredStorage;
+export const getDatabase = () => realtimeDb;
+export const getStorage = () => configuredStorage;
+export { ref, child, get, set, update, push, remove, onValue, off };
+export { uploadBytes, getDownloadURL, listAll, deleteObject, storageRef };
 
-export const getDatabase = () => ({});
-export const getStorage = () => ({});
-export const getFunctions = () => ({});
-export const httpsCallable = () => async () => ({ data: null });
-
-export const ref = () => ({});
-export const child = () => ({});
-export const get = async () => ({ exists: () => false, val: () => null });
-export const set = async () => {};
-export const update = async () => {};
-export const push = async () => ({ key: '' });
-export const remove = async () => {};
-export const onValue = () => () => {};
-export const off = () => {};
-
-export const uploadBytes = async () => ({ ref: {} });
-export const getDownloadURL = async () => '';
-export const listAll = async () => ({ items: [], prefixes: [] });
-export const deleteObject = async () => {};
-
-export default firebaseStub;
+export default firebaseCompat;

@@ -26,6 +26,7 @@
     "datatables.net-bs4": "^2.0.6",
     "file-saver": "^2.0.5",
     "firebase": "^13.5.1",
+    "firebase-admin": "^14.7.0",
     "framer-motion": "^11.16.0",
     "fs": "^0.0.1-security",
     "html2canvas": "^1.4.1",

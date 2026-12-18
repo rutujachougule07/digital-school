@@ -202,6 +202,7 @@ import Divisionwisefee from './pages/Fee/Divisionwisefee.js';
 import Stdfeenamelist from './pages/Fee/Stdfeenamelist.js';
 import Plansforuser from './pages/Plansforuser.js';
 import CustomerFeedback from './pages/Crm/CustomerFedback.js';
+import VoiceAssistantWidget from './components/VoiceAI/VoiceAssistantWidget';
 // import CustomerSupportSystem from './pages/Crm/CustomerSupport.js';
 
 
@@ -340,6 +341,7 @@ const AuthenticatedApp = () => {
     <>
       <ActiveModuleTracker />
       <Sidebar user={user} />
+      <VoiceAssistantWidget />
       <SectionBackButton />
       <Routes>
 

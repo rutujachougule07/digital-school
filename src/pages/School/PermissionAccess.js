@@ -1,6 +1,12 @@
 import React, { useState, useEffect } from "react";
 import AlertMessage from '../../AlertMessage';
 import "./PermissionAccess.css";
+import {
+  deletePermissionAccessUser,
+  getPermissionAccessUser,
+  getPermissionAccessUsers,
+  savePermissionAccessUser,
+} from "../../services/permissionAccessService";
 
 // Dynamically import routes
 const categories = {
@@ -383,58 +389,44 @@ function PermissionAccess() {
   // Fetch teacher details when mobileNo changes
   useEffect(() => {
     if (mobileNo.length === 10) {
-      fetch(`${process.env.REACT_APP_FIREBASE_DATABASE_URL}/user/${mobileNo}.json`)
-        .then((response) => response.json())
-        .then((data) => {
+      getPermissionAccessUser(mobileNo)
+        .then(({ user: data, exists }) => {
           if (data) {
-            // Check if the udiseNumber in the fetched data matches the localStorage udiseNumber
-            if (data.udiseNumber === udiseNumber) {
-              // Check if the status matches the admin's status
-              if (data.status === adminStatus) {
-                setAdminMessage("You are Admin and you have full access.");
-                // Clear any other data since it's admin
-                setName("");
-                setPassword("");
-                setSelectedPages([]);
-                setEditable(false);
-                setRole("teacher");
-                setAssignedClass({});
-              } else {
-                setName(data.name || "");
-                setPassword(data.password || "");
-                setSelectedPages(data.selectedPages || []);
-                setEditable(data.editable || false);
-                setRole(data.role || "teacher");
-                setAssignedClass(data.assignedclass || {});
-                setAdminMessage(""); // Reset admin message if it's not an admin
-              }
-            } else {
-              // Clear fields if udiseNumber does not match
+            if (data.status === adminStatus) {
+              setAdminMessage("You are Admin and you have full access.");
               setName("");
               setPassword("");
               setSelectedPages([]);
               setEditable(false);
               setRole("teacher");
               setAssignedClass({});
-              setAdminMessage(""); // Reset admin message if udiseNumber does not match
-              setAlertMessage("The mobile number does not belong to this school.");
+            } else {
+              setName(data.name || "");
+              setPassword(data.password || "");
+              setSelectedPages(data.selectedPages || []);
+              setEditable(data.editable || false);
+              setRole(data.role || "teacher");
+              setAssignedClass(data.assignedclass || {});
+              setAdminMessage("");
             }
           } else {
-            // Clear fields if no data found
             setName("");
             setPassword("");
             setSelectedPages([]);
             setEditable(false);
             setRole("teacher");
             setAssignedClass({});
-            setAdminMessage(""); // Reset admin message if no data
+            setAdminMessage("");
+            if (exists) {
+              setAlertMessage("The mobile number does not belong to this school.");
+            }
           }
         })
         .catch((error) => {
-          console.error("Error fetching teacher data:", error);
+          setAlertMessage(error.message || "Could not verify this permission record.");
         });
     }
-  }, [mobileNo, udiseNumber]);
+  }, [mobileNo]);
 
   const handleMobileNoChange = (e) => {
     const input = e.target.value;
@@ -510,23 +502,6 @@ function PermissionAccess() {
       return;
     }
 
-    let schoolName = "";
-
-    try {
-      const schoolResponse = await fetch(
-        `${process.env.REACT_APP_FIREBASE_DATABASE_URL}/schoolRegister/${udiseNumber}/schoolData.json`
-      );
-
-      if (schoolResponse.ok) {
-        const schoolData = await schoolResponse.json();
-        if (schoolData) {
-          schoolName = schoolData.schoolName || "";
-        }
-      }
-    } catch (error) {
-      console.error("Error fetching school data:", error);
-    }
-
     const data = {
       assignedclass: assignedClass || {},
       editable: Boolean(editable),
@@ -534,40 +509,22 @@ function PermissionAccess() {
       name: String(name),
       password: String(password),
       role: role || "teacher",
-      schoolName: schoolName || localStorage.getItem("schoolName") || "",
       selectedPages: selectedPages || [],
-      status: "FFJGHKUMGFFJGHUG5376845344DD5435454FF54sdgfasfgasgfssdfbisygfsbsgbkhldfg54574654fgdfsgAFYFGYGHBVFHH54654",
-      udiseNumber: String(udiseNumber),
     };
 
     try {
-      const response = await fetch(
-        `${process.env.REACT_APP_FIREBASE_DATABASE_URL}/user/${mobileNo}.json`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(data),
-        }
-      );
-
-      if (response.ok) {
-        setAlertMessage(language === "English" ? "Permission access and user data saved successfully!" : "वापरकर्ता डेटा यशस्वीरित्या जतन केला गेला!");
-        setName("");
-        setMobileNo("");
-        setPassword("");
-        setSelectedPages([]);
-        setEditable(false);
-        setRole("teacher");
-        setAssignedClass({});
-        fetchUsers();
-      } else {
-        setAlertMessage("Failed to save permission access. Please try again.");
-      }
+      await savePermissionAccessUser(data);
+      setAlertMessage(language === "English" ? "Permission access and user data saved successfully!" : "वापरकर्ता डेटा यशस्वीरित्या जतन केला गेला!");
+      setName("");
+      setMobileNo("");
+      setPassword("");
+      setSelectedPages([]);
+      setEditable(false);
+      setRole("teacher");
+      setAssignedClass({});
+      await fetchUsers();
     } catch (error) {
-      console.error("Error saving permission access:", error);
-      setAlertMessage("An error occurred while saving. Please try again.");
+      setAlertMessage(error.message || "Permission access could not be saved. Please try again.");
     }
   };
 
@@ -612,25 +569,13 @@ function PermissionAccess() {
     if (!confirmDelete) return;
 
     try {
-      const response = await fetch(
-        `${process.env.REACT_APP_FIREBASE_DATABASE_URL}/user/${mobileNoToDelete}.json`,
-        {
-          method: "DELETE",
-        }
+      await deletePermissionAccessUser(mobileNoToDelete);
+      setAlertMessage("User deleted successfully.");
+      setCreatedUsers((prevUsers) =>
+        prevUsers.filter((user) => user.mobileNo !== mobileNoToDelete)
       );
-
-      if (response.ok) {
-        setAlertMessage("User deleted successfully.");
-        // Refresh the user list
-        setCreatedUsers((prevUsers) =>
-          prevUsers.filter((user) => user.mobileNo !== mobileNoToDelete)
-        );
-      } else {
-        setAlertMessage("Failed to delete user.");
-      }
     } catch (error) {
-      console.error("Error deleting user:", error);
-      setAlertMessage("An error occurred while deleting user.");
+      setAlertMessage(error.message || "User could not be deleted.");
     }
   };
 
@@ -638,22 +583,9 @@ function PermissionAccess() {
 
   const fetchUsers = async () => {
     try {
-      const response = await fetch(`${process.env.REACT_APP_FIREBASE_DATABASE_URL}/user.json`);
-      const data = await response.json();
-
-      if (data) {
-        const filtered = Object.entries(data)
-          .map(([key, value]) => ({ mobileNo: key, ...value }))
-          .filter(
-            (user) =>
-              user.udiseNumber === udiseNumber &&
-              user.status !== adminStatus // Exclude the admin
-          );
-
-        setCreatedUsers(filtered);
-      }
+      setCreatedUsers(await getPermissionAccessUsers());
     } catch (error) {
-      console.error("Error fetching created users:", error);
+      setAlertMessage(error.message || "Could not load permission records.");
     }
   };
 

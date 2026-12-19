@@ -26,10 +26,7 @@ import {
   uploadBytes,
 } from "firebase/storage";
 
-const LEGACY_APP_NAME = "digital-school-legacy";
-const legacyApp =
-  firebase.apps.find((candidate) => candidate.name === LEGACY_APP_NAME) ||
-  firebase.initializeApp(firebaseConfig, LEGACY_APP_NAME);
+const legacyApp = firebase.app(configuredApp.name);
 
 const firebaseCompat = {
   apps: firebase.apps,

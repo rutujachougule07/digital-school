@@ -1,4 +1,5 @@
-import { getApp, getApps, initializeApp } from "firebase/app";
+import firebase from "firebase/compat/app";
+import { getApp } from "firebase/app";
 import {
   getAnalytics,
   isSupported as isAnalyticsSupported,
@@ -19,7 +20,16 @@ export const firebaseConfig = {
   measurementId: "G-JHVB1875QR"
 };
 
-export const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const existingDefaultApp = firebase.apps.find(
+  (candidate) => candidate.name === "[DEFAULT]"
+);
+const compatApp = existingDefaultApp || firebase.initializeApp(firebaseConfig);
+export const app = getApp(compatApp.name);
+if (app.options.projectId !== firebaseConfig.projectId) {
+  throw new Error(
+    `Firebase app project mismatch: expected ${firebaseConfig.projectId}.`
+  );
+}
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const realtimeDb = getDatabase(app);

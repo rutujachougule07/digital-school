@@ -70,6 +70,11 @@ const mockSignOut = jest.fn();
 jest.mock("../firebase", () => ({
   auth: { currentUser: { uid: "stale-user" } },
   db: null,
+  firebaseConfig: {
+    projectId: "digital-b1310",
+    databaseURL:
+      "https://digital-b1310-default-rtdb.asia-southeast1.firebasedatabase.app",
+  },
 }));
 
 jest.mock("firebase/auth", () => ({
@@ -196,8 +201,20 @@ describe("Stage 1 Firebase Authentication Bridge", () => {
       },
     }));
 
-    mockSignInWithCustomToken.mockResolvedValue({ user: { uid: "signed-in" } });
-    mockSignOut.mockResolvedValue(undefined);
+    mockSignInWithCustomToken.mockImplementation(async (_auth, token) => {
+      const user = {
+        uid:
+          token === "teacher.custom.token"
+            ? "ds_27250100101_9876543210"
+            : "ds_27250100101_9999999999",
+        getIdToken: jest.fn().mockResolvedValue("mock-firebase-id-token"),
+      };
+      mockAuthInstance.currentUser = user;
+      return { user };
+    });
+    mockSignOut.mockImplementation(async () => {
+      mockAuthInstance.currentUser = null;
+    });
   });
 
   afterAll(() => {
@@ -247,13 +264,41 @@ describe("Stage 1 Firebase Authentication Bridge", () => {
     expect(mockCreateCustomToken).not.toHaveBeenCalled();
   });
 
-  it("issues teacher custom token only for verified Teacher and never gives Teacher claims to Admin or invalid users", async () => {
+  it("rejects Firebase Admin credentials from a different project", async () => {
     process.env.FIREBASE_SERVICE_ACCOUNT_JSON = JSON.stringify({
-      project_id: "d-school-63164",
-      client_email: "test@d-school-63164.iam.gserviceaccount.com",
+      project_id: "another-firebase-project",
+      client_email: "test@another-firebase-project.iam.gserviceaccount.com",
       private_key: "-----BEGIN PRIVATE KEY-----\nTEST\n-----END PRIVATE KEY-----\n",
     });
-    process.env.FIREBASE_DATABASE_URL = "https://example-rtdb.firebaseio.com";
+    process.env.FIREBASE_DATABASE_URL =
+      "https://digital-b1310-default-rtdb.asia-southeast1.firebasedatabase.app/";
+
+    const res = createMockRes();
+    await firebaseSessionHandler(
+      {
+        method: "POST",
+        body: {
+          mobileNumber: "9876543210",
+          udiseNumber: "27250100101",
+          password: "secret",
+        },
+      },
+      res
+    );
+
+    expect(res.statusCode).toBe(503);
+    expect(res.body.error).toMatch(/must target project digital-b1310/i);
+    expect(mockCreateCustomToken).not.toHaveBeenCalled();
+  });
+
+  it("issues teacher custom token only for verified Teacher and never gives Teacher claims to Admin or invalid users", async () => {
+    process.env.FIREBASE_SERVICE_ACCOUNT_JSON = JSON.stringify({
+      project_id: "digital-b1310",
+      client_email: "test@digital-b1310.iam.gserviceaccount.com",
+      private_key: "-----BEGIN PRIVATE KEY-----\nTEST\n-----END PRIVATE KEY-----\n",
+    });
+    process.env.REACT_APP_FIREBASE_DATABASE_URL =
+      "https://digital-b1310-default-rtdb.asia-southeast1.firebasedatabase.app/";
 
     // Wrong password -> 401
     const badRes = createMockRes();
@@ -411,7 +456,8 @@ describe("Stage 1 Firebase Authentication Bridge", () => {
   });
 
   it("preserves live RTDB Teacher login, hydrates IndexedDB, and runs Firebase Auth bridge (failing closed on 503)", async () => {
-    process.env.REACT_APP_FIREBASE_DATABASE_URL = "https://example-rtdb.firebaseio.com";
+    process.env.REACT_APP_FIREBASE_DATABASE_URL =
+      "https://digital-b1310-default-rtdb.asia-southeast1.firebasedatabase.app/";
 
     const putRecords = [];
     const makeReq = (result) => {
@@ -525,12 +571,13 @@ describe("Stage 1 Firebase Authentication Bridge", () => {
       mockAuthInstance,
       "teacher.custom.token"
     );
+    expect(mockAuthInstance.currentUser.getIdToken).toHaveBeenCalled();
 
     unmount();
     jest.clearAllMocks();
     bridgeStatus = 503;
 
-    render(
+    const failedBridgeRender = render(
       <MemoryRouter initialEntries={["/"]}>
         <Routes>
           <Route path="/" element={<LoginForm />} />
@@ -543,9 +590,44 @@ describe("Stage 1 Firebase Authentication Bridge", () => {
       target: { value: "9876543210" },
     });
     await waitFor(() => {
-      expect(global.fetch).toHaveBeenCalledWith(
-        expect.stringContaining("/schoolData.json")
-      );
+      expect(screen.getByLabelText(/password/i)).toBeTruthy();
+    });
+    fireEvent.change(screen.getByLabelText(/password/i), {
+      target: { value: "secret" },
+    });
+    localStorage.setItem("udiseNumber", "stale-school");
+    localStorage.setItem("hu", "stale-hash");
+    fireEvent.click(screen.getByRole("button", { name: /login/i }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/secure sign-in could not be completed/i)
+      ).toBeTruthy();
+    });
+    expect(screen.queryByTestId("location-probe")).toBeNull();
+    expect(localStorage.getItem("udiseNumber")).toBeNull();
+    expect(mockSignInWithCustomToken).not.toHaveBeenCalled();
+    expect(mockSignOut).toHaveBeenCalledWith(mockAuthInstance);
+
+    failedBridgeRender.unmount();
+    jest.clearAllMocks();
+    bridgeStatus = 200;
+    mockSignInWithCustomToken.mockRejectedValue(
+      new Error("Invalid custom token")
+    );
+    const customTokenFailureRender = render(
+      <MemoryRouter initialEntries={["/"]}>
+        <Routes>
+          <Route path="/" element={<LoginForm />} />
+          <Route path="/home" element={<LocationProbe />} />
+        </Routes>
+      </MemoryRouter>
+    );
+    fireEvent.change(screen.getByLabelText(/mobile number/i), {
+      target: { value: "9876543210" },
+    });
+    await waitFor(() => {
+      expect(screen.getByLabelText(/password/i)).toBeTruthy();
     });
     fireEvent.change(screen.getByLabelText(/password/i), {
       target: { value: "secret" },
@@ -553,9 +635,44 @@ describe("Stage 1 Firebase Authentication Bridge", () => {
     fireEvent.click(screen.getByRole("button", { name: /login/i }));
 
     await waitFor(() => {
-      expect(screen.getByTestId("location-probe").textContent).toBe("/home");
+      expect(
+        screen.getByText(/secure sign-in could not be completed/i)
+      ).toBeTruthy();
     });
-    expect(mockSignInWithCustomToken).not.toHaveBeenCalled();
-    expect(mockSignOut).toHaveBeenCalledWith(mockAuthInstance);
+    expect(screen.queryByTestId("location-probe")).toBeNull();
+
+    customTokenFailureRender.unmount();
+    jest.clearAllMocks();
+    mockSignInWithCustomToken.mockImplementation(async () => ({
+      user: {
+        uid: "ds_27250100101_9876543210",
+        getIdToken: jest.fn().mockResolvedValue("mock-firebase-id-token"),
+      },
+    }));
+    mockAuthInstance.currentUser = null;
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <Routes>
+          <Route path="/" element={<LoginForm />} />
+          <Route path="/home" element={<LocationProbe />} />
+        </Routes>
+      </MemoryRouter>
+    );
+    fireEvent.change(screen.getByLabelText(/mobile number/i), {
+      target: { value: "9876543210" },
+    });
+    await waitFor(() => {
+      expect(screen.getByLabelText(/password/i)).toBeTruthy();
+    });
+    fireEvent.change(screen.getByLabelText(/password/i), {
+      target: { value: "secret" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /login/i }));
+    await waitFor(() => {
+      expect(
+        screen.getByText(/secure sign-in could not be completed/i)
+      ).toBeTruthy();
+    });
+    expect(screen.queryByTestId("location-probe")).toBeNull();
   });
 });

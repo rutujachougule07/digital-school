@@ -3,6 +3,8 @@ const { getAuth } = require("firebase-admin/auth");
 const { getDatabase } = require("firebase-admin/database");
 const { FieldValue, getFirestore } = require("firebase-admin/firestore");
 
+const FIREBASE_PROJECT_ID = "digital-b1310";
+
 function parseServiceAccountFromEnv() {
   const rawJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
   if (rawJson && String(rawJson).trim()) {
@@ -107,6 +109,43 @@ function getAdminConfigStatus() {
     };
   }
 
+  const configuredProjectId = String(
+    process.env.FIREBASE_PROJECT_ID ||
+      parsedAccount?.credential?.projectId ||
+      ""
+  ).trim();
+  if (
+    configuredProjectId !== FIREBASE_PROJECT_ID ||
+    parsedAccount?.credential?.projectId !== FIREBASE_PROJECT_ID
+  ) {
+    return {
+      configured: false,
+      missing,
+      reason: `Firebase Admin credentials must target project ${FIREBASE_PROJECT_ID}.`,
+      databaseURL,
+    };
+  }
+
+  try {
+    const parsedDatabaseUrl = new URL(databaseURL);
+    const databaseHost = parsedDatabaseUrl.hostname.toLowerCase();
+    const projectId = FIREBASE_PROJECT_ID.toLowerCase();
+    const isFirebaseProjectHost =
+      databaseHost === `${projectId}.firebaseio.com` ||
+      (databaseHost.startsWith(`${projectId}-default-rtdb.`) &&
+        databaseHost.endsWith(".firebasedatabase.app"));
+    if (parsedDatabaseUrl.protocol !== "https:" || !isFirebaseProjectHost) {
+      throw new Error("Database URL project mismatch.");
+    }
+  } catch {
+    return {
+      configured: false,
+      missing,
+      reason: `Firebase Realtime Database URL must target project ${FIREBASE_PROJECT_ID}.`,
+      databaseURL,
+    };
+  }
+
   if (missing.length > 0) {
     return {
       configured: false,
@@ -134,9 +173,14 @@ function getFirebaseAdminApp() {
     throw err;
   }
 
-  const existing = getApps();
-  if (existing.length > 0) {
-    return existing[0];
+  const existing = getApps().find((candidate) => candidate.name === "[DEFAULT]");
+  if (existing) {
+    if (existing.options.projectId !== FIREBASE_PROJECT_ID) {
+      throw new Error(
+        `Firebase Admin app project mismatch: expected ${FIREBASE_PROJECT_ID}.`
+      );
+    }
+    return existing;
   }
 
   return initializeApp({
@@ -202,6 +246,7 @@ async function verifyFirebaseBearerToken(req, checkRevoked = false) {
 }
 
 module.exports = {
+  FIREBASE_PROJECT_ID,
   FieldValue,
   getAdminAuth,
   getAdminConfigStatus,

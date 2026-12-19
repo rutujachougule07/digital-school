@@ -5,7 +5,7 @@ import schoolImage from "../assets/images/school.jpg";
 import CryptoJS from "crypto-js";
 import { signInWithCustomToken, signOut } from "firebase/auth";
 import loadingspinner from '../assets/images/loading.jpg.gif'
-import { auth } from "../firebase";
+import { auth, firebaseConfig } from "../firebase";
 import {
   hydrateSchoolFromFirestore,
   syncSchoolProfileToFirestore,
@@ -22,6 +22,12 @@ const INVENTORY_STORE = 'inventory';
 const LEAVING_CERTIFICATE_STORE = 'leavedStd';
 const BONAFIDE_CERTIFICATE_STORE = 'bonafideStd';
 const KIRD_STORE = 'kirdWithFeeattach';
+const firebaseDatabaseUrl = String(
+  String(process.env.REACT_APP_FIREBASE_DATABASE_URL || "").trim() ||
+    firebaseConfig.databaseURL
+)
+  .trim()
+  .replace(/\/+$/, "");
 
 
 function LoginForm() {
@@ -563,7 +569,7 @@ function LoginForm() {
       if (udiseNumber) {
         try {
           const departmentResponse = await fetch(
-            `${process.env.REACT_APP_FIREBASE_DATABASE_URL}/schoolRegister/${normalizeUdise(udiseNumber)}/department.json`
+            `${firebaseDatabaseUrl}/schoolRegister/${normalizeUdise(udiseNumber)}/department.json`
           );
           const departmentData = await departmentResponse.json();
 
@@ -599,7 +605,7 @@ function LoginForm() {
       if (mobileNumber.length === 10) {
         try {
           const userResponse = await fetch(
-            `${process.env.REACT_APP_FIREBASE_DATABASE_URL}/user/${mobileNumber}.json`
+            `${firebaseDatabaseUrl}/user/${mobileNumber}.json`
           );
           const userData = await userResponse.json();
 
@@ -642,7 +648,7 @@ function LoginForm() {
     try {
       // Fetch the complete school data
       const schoolResponse = await fetch(
-        `${process.env.REACT_APP_FIREBASE_DATABASE_URL}/schoolRegister/${String(udiseNumber)}/schoolData.json`
+        `${firebaseDatabaseUrl}/schoolRegister/${String(udiseNumber)}/schoolData.json`
       );
       const schoolData = await schoolResponse.json();
 
@@ -677,7 +683,7 @@ function LoginForm() {
         // 1. Try to fetch department data first if selected
         if (department) {
           const deptResponse = await fetch(
-            `${process.env.REACT_APP_FIREBASE_DATABASE_URL}/schoolRegister/${udiseNumber}/schoolData/department/${department}.json`
+            `${firebaseDatabaseUrl}/schoolRegister/${udiseNumber}/schoolData/department/${department}.json`
           );
 
           if (deptResponse.ok) {
@@ -719,7 +725,7 @@ function LoginForm() {
         // 2. If no department data, fetch main school data
         if (!schoolDataToStore) {
           const schoolResponse = await fetch(
-            `${process.env.REACT_APP_FIREBASE_DATABASE_URL}/schoolRegister/${udiseNumber}/schoolData.json`
+            `${firebaseDatabaseUrl}/schoolRegister/${udiseNumber}/schoolData.json`
           );
 
           if (schoolResponse.ok) {
@@ -847,6 +853,23 @@ function LoginForm() {
     }
   };
 
+  const clearStoredLoginSession = () => {
+    [
+      "hu",
+      "udiseNumber",
+      "userStatus",
+      "mobile",
+      "selectedPages",
+      "department",
+      "editable",
+      "role",
+      "assignedclass",
+      "userName",
+      "superAdminNumber",
+      "schoolName",
+    ].forEach((key) => localStorage.removeItem(key));
+  };
+
   const establishFirebaseAuthSession = async ({
     mobileNumber: loginMobile,
     udiseNumber: loginUdise,
@@ -884,7 +907,19 @@ function LoginForm() {
         return { ok: false, status: response.status, error: payload?.error };
       }
 
-      await signInWithCustomToken(auth, payload.customToken);
+      const credential = await signInWithCustomToken(auth, payload.customToken);
+      const signedInUser = auth.currentUser;
+      if (
+        !signedInUser ||
+        signedInUser.uid !== payload.uid ||
+        credential?.user?.uid !== payload.uid
+      ) {
+        throw new Error("Firebase did not establish the expected user session.");
+      }
+      const idToken = await signedInUser.getIdToken();
+      if (!idToken) {
+        throw new Error("Firebase did not issue an ID token for this session.");
+      }
       return {
         ok: true,
         uid: payload.uid,
@@ -908,7 +943,10 @@ function LoginForm() {
     setSavingData(true);
 
     // Frontend-only mode when no database URL is configured
-    if (!process.env.REACT_APP_FIREBASE_DATABASE_URL) {
+    if (
+      !process.env.REACT_APP_FIREBASE_DATABASE_URL &&
+      process.env.NODE_ENV !== "production"
+    ) {
       await clearFirebaseAuthSession();
       const demoUdise = normalizeUdise(udiseNumber) || "01234567890";
       const hu = CryptoJS.SHA256(String(demoUdise)).toString();
@@ -953,8 +991,24 @@ function LoginForm() {
     }
 
     try {
+      const databaseUrl = new URL(firebaseDatabaseUrl);
+      const databaseHost = databaseUrl.hostname.toLowerCase();
+      const projectId = firebaseConfig.projectId.toLowerCase();
+      const isFirebaseProjectHost =
+        databaseHost === `${projectId}.firebaseio.com` ||
+        (databaseHost.startsWith(`${projectId}-default-rtdb.`) &&
+          databaseHost.endsWith(".firebasedatabase.app"));
+      if (
+        databaseUrl.protocol !== "https:" ||
+        !isFirebaseProjectHost
+      ) {
+        throw new Error(
+          `Firebase Realtime Database URL must target ${firebaseConfig.projectId}.`
+        );
+      }
+
       const userResponse = await fetch(
-        `${process.env.REACT_APP_FIREBASE_DATABASE_URL}/user/${mobileNumber}.json`
+        `${firebaseDatabaseUrl}/user/${mobileNumber}.json`
       );
       const userData = await userResponse.json();
 
@@ -998,7 +1052,7 @@ function LoginForm() {
 
       // Fetch admin data to check plan status
       const adminResponse = await fetch(
-        `${process.env.REACT_APP_FIREBASE_DATABASE_URL}/Admin/${normalizedInputUdise}.json`
+        `${firebaseDatabaseUrl}/Admin/${normalizedInputUdise}.json`
       );
       const adminData = await adminResponse.json();
 
@@ -1037,7 +1091,7 @@ function LoginForm() {
       if (department) {
         // Specific department selected 
         const departmentResponse = await fetch(
-          `${process.env.REACT_APP_FIREBASE_DATABASE_URL}/schoolRegister/${normalizedInputUdise}/department/${department}.json`
+          `${firebaseDatabaseUrl}/schoolRegister/${normalizedInputUdise}/department/${department}.json`
         );
         if (!departmentResponse.ok) {
           throw new Error(`Failed to fetch data for department: ${department}`);
@@ -1053,7 +1107,7 @@ function LoginForm() {
       } else if (department === "") {
         // "All" selected - fetch all departments
         const allDepartmentsResponse = await fetch(
-          `${process.env.REACT_APP_FIREBASE_DATABASE_URL}/schoolRegister/${normalizedInputUdise}/department.json`
+          `${firebaseDatabaseUrl}/schoolRegister/${normalizedInputUdise}/department.json`
         );
         if (!allDepartmentsResponse.ok) {
           throw new Error('Failed to fetch all departments');
@@ -1083,7 +1137,7 @@ function LoginForm() {
       if (currentDate > deactivationDate) {
         // Update user status to Deactive in Admin node
         await fetch(
-          `${process.env.REACT_APP_FIREBASE_DATABASE_URL}/Admin/${normalizedInputUdise}/userStatus.json`,
+          `${firebaseDatabaseUrl}/Admin/${normalizedInputUdise}/userStatus.json`,
           {
             method: "PUT",
             headers: {
@@ -1102,9 +1156,25 @@ function LoginForm() {
         return;
       }
 
+      const firebaseSession = await establishFirebaseAuthSession({
+        mobileNumber,
+        udiseNumber: normalizedInputUdise,
+        password,
+      });
+      if (!firebaseSession.ok) {
+        clearStoredLoginSession();
+        setErrorMessage(
+          language === "English"
+            ? "Secure sign-in could not be completed. Please check your connection and sign in again."
+            : "सुरक्षित साइन-इन पूर्ण झाले नाही. कृपया कनेक्शन तपासून पुन्हा साइन इन करा."
+        );
+        setSavingData(false);
+        return;
+      }
+
       // Fetch and store student data
       const schoolResponse = await fetch(
-        `${process.env.REACT_APP_FIREBASE_DATABASE_URL}/schoolRegister/${normalizedInputUdise}/studentData.json`
+        `${firebaseDatabaseUrl}/schoolRegister/${normalizedInputUdise}/studentData.json`
       );
       const studentData = await schoolResponse.json();
       if (studentData && typeof studentData === 'object') {
@@ -1137,7 +1207,7 @@ function LoginForm() {
 
 
       // Store login count and timestamp
-      const loginCountRef = `${process.env.REACT_APP_FIREBASE_DATABASE_URL}/schoolLogin/${normalizedInputUdise}`;
+      const loginCountRef = `${firebaseDatabaseUrl}/schoolLogin/${normalizedInputUdise}`;
       const currentDate2 = new Date().toISOString();
       console.log("loginCountRef", loginCountRef);
 
@@ -1170,7 +1240,7 @@ function LoginForm() {
       });
 
       const defaultSettingsResponse = await fetch(
-        `${process.env.REACT_APP_FIREBASE_DATABASE_URL}/schoolRegister/${normalizedInputUdise}/defaultSettings.json`
+        `${firebaseDatabaseUrl}/schoolRegister/${normalizedInputUdise}/defaultSettings.json`
       );
       const defaultSettingsData = await defaultSettingsResponse.json();
 
@@ -1179,7 +1249,7 @@ function LoginForm() {
       }
 
       const AttendanceResponse = await fetch(
-        `${process.env.REACT_APP_FIREBASE_DATABASE_URL}/schoolRegister/${normalizedInputUdise}/Attendance.json`
+        `${firebaseDatabaseUrl}/schoolRegister/${normalizedInputUdise}/Attendance.json`
       );
       const AttendanceData = await AttendanceResponse.json();
 
@@ -1188,7 +1258,7 @@ function LoginForm() {
       }
 
       const inventoryResponse = await fetch(
-        `${process.env.REACT_APP_FIREBASE_DATABASE_URL}/schoolRegister/${normalizedInputUdise}/inventory.json`
+        `${firebaseDatabaseUrl}/schoolRegister/${normalizedInputUdise}/inventory.json`
       );
       const inventoryData = await inventoryResponse.json();
 
@@ -1237,7 +1307,7 @@ function LoginForm() {
 
       // In your fetch logic, call storeAttachFeeData with the fetched data
       const attachFeeResponse = await fetch(
-        `${process.env.REACT_APP_FIREBASE_DATABASE_URL}/schoolRegister/${udiseNumber}/kirdWithFeeattach.json`
+        `${firebaseDatabaseUrl}/schoolRegister/${udiseNumber}/kirdWithFeeattach.json`
       );
       const attachFeedata = await attachFeeResponse.json();
 
@@ -1248,7 +1318,7 @@ function LoginForm() {
 
 
       const response = await fetch(
-        `${process.env.REACT_APP_FIREBASE_DATABASE_URL}/schoolRegister/${udiseNumber}/leavedStd.json`
+        `${firebaseDatabaseUrl}/schoolRegister/${udiseNumber}/leavedStd.json`
       );
       const leavingCertificateData = await response.json();
       if (response.ok && leavingCertificateData) {
@@ -1256,7 +1326,7 @@ function LoginForm() {
       }
 
       const responseBona = await fetch(
-        `${process.env.REACT_APP_FIREBASE_DATABASE_URL}/schoolRegister/${udiseNumber}/BonafideStd.json`
+        `${firebaseDatabaseUrl}/schoolRegister/${udiseNumber}/BonafideStd.json`
       );
       const BonafideCertificateData = await responseBona.json();
       if (responseBona.ok && BonafideCertificateData) {
@@ -1299,11 +1369,6 @@ function LoginForm() {
         department: department === "" ? "All" : department,
         userName: selectedUserData.name || "",
         selectedPages,
-      });
-      await establishFirebaseAuthSession({
-        mobileNumber,
-        udiseNumber: normalizedInputUdise,
-        password,
       });
       hydrateSchoolFromFirestore(normalizedInputUdise);
 

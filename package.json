@@ -78,6 +78,9 @@
     "test": "react-app-rewired test",
     "eject": "react-scripts eject"
   },
+  "engines": {
+    "node": "22.x"
+  },
   "eslintConfig": {
     "extends": [
       "react-app",

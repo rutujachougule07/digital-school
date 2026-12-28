@@ -557,6 +557,9 @@ describe("Stage 1 Firebase Authentication Bridge", () => {
     };
 
     let bridgeStatus = 200;
+    let bridgeCode = "FIREBASE_ADMIN_NOT_CONFIGURED";
+    let bridgeError =
+      "Firebase Admin credentials must target project digital-b1310.";
     global.fetch = jest.fn(async (url) => {
       const target = String(url);
       if (target === "/api/auth/firebase-session") {
@@ -566,9 +569,8 @@ describe("Stage 1 Firebase Authentication Bridge", () => {
             status: bridgeStatus,
             json: async () => ({
               ok: false,
-              code: "FIREBASE_ADMIN_NOT_CONFIGURED",
-              error:
-                "Firebase Admin credentials must target project digital-b1310.",
+              code: bridgeCode,
+              error: bridgeError,
             }),
           };
         }
@@ -691,6 +693,37 @@ describe("Stage 1 Firebase Authentication Bridge", () => {
     expect(mockSignOut).toHaveBeenCalledWith(mockAuthInstance);
 
     failedBridgeRender.unmount();
+    jest.clearAllMocks();
+    bridgeStatus = 403;
+    bridgeCode = "SCHOOL_ADMIN_NOT_FOUND";
+    bridgeError = "School status could not be verified.";
+    const schoolRecordFailureRender = render(
+      <MemoryRouter initialEntries={["/"]}>
+        <Routes>
+          <Route path="/" element={<LoginForm />} />
+          <Route path="/home" element={<LocationProbe />} />
+        </Routes>
+      </MemoryRouter>
+    );
+    fireEvent.change(screen.getByLabelText(/mobile number/i), {
+      target: { value: "9876543210" },
+    });
+    await waitFor(() => {
+      expect(screen.getByLabelText(/password/i)).toBeTruthy();
+    });
+    fireEvent.change(screen.getByLabelText(/password/i), {
+      target: { value: "secret" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /login/i }));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/school record was not found for this udise number/i)
+      ).toBeTruthy();
+    });
+    expect(screen.queryByTestId("location-probe")).toBeNull();
+    schoolRecordFailureRender.unmount();
+
     jest.clearAllMocks();
     bridgeStatus = 200;
     mockSignInWithCustomToken.mockRejectedValue(

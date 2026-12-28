@@ -1048,6 +1048,10 @@ function LoginForm() {
               ? language === "English"
                 ? "Mobile number, UDISE number, or password is incorrect."
                 : "मोबाईल नंबर, UDISE नंबर किंवा पासवर्ड चुकीचा आहे."
+              : firebaseSession.code === "SCHOOL_ADMIN_NOT_FOUND"
+                ? language === "English"
+                  ? "School record was not found for this UDISE number. Select the correct UDISE number or contact support."
+                  : "या UDISE क्रमांकासाठी शाळेची नोंद सापडली नाही. योग्य UDISE क्रमांक निवडा किंवा सहाय्याशी संपर्क साधा."
               : firebaseSession.code === "USER_INACTIVE" ||
                   firebaseSession.code === "SCHOOL_INACTIVE" ||
                   firebaseSession.code === "PLAN_EXPIRED"

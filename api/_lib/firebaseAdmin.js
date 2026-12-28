@@ -191,6 +191,7 @@ function getFirebaseAdminApp() {
   return initializeApp({
     credential: cert(status.credential),
     databaseURL: status.databaseURL,
+    projectId: FIREBASE_PROJECT_ID,
   }, appName);
 }
 

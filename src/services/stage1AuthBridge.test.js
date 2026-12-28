@@ -313,9 +313,28 @@ describe("Stage 1 Firebase Authentication Bridge", () => {
       expect.objectContaining({
         databaseURL:
           "https://digital-b1310-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "digital-b1310",
       }),
       "digital-school-admin-digital-b1310-test_digital-b1310_iam_gserviceaccount_com"
     );
+  });
+
+  it("reuses the Firebase Admin app for the configured project", () => {
+    process.env.FIREBASE_SERVICE_ACCOUNT_JSON = JSON.stringify({
+      project_id: "digital-b1310",
+      client_email: "test@digital-b1310.iam.gserviceaccount.com",
+      private_key: "-----BEGIN PRIVATE KEY-----\nTEST\n-----END PRIVATE KEY-----\n",
+    });
+    process.env.FIREBASE_DATABASE_URL =
+      "https://digital-b1310-default-rtdb.asia-southeast1.firebasedatabase.app/";
+    const existingApp = {
+      name: "digital-school-admin-digital-b1310-test_digital-b1310_iam_gserviceaccount_com",
+      options: { projectId: "digital-b1310" },
+    };
+    mockGetApps.mockReturnValue([existingApp]);
+
+    expect(firebaseAdmin.getFirebaseAdminApp()).toBe(existingApp);
+    expect(mockInitializeApp).not.toHaveBeenCalled();
   });
 
   it("issues teacher custom token only for verified Teacher and never gives Teacher claims to Admin or invalid users", async () => {

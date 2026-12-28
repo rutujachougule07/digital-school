@@ -79,7 +79,7 @@
     "eject": "react-scripts eject"
   },
   "engines": {
-    "node": "22.x"
+    "node": "24.x"
   },
   "eslintConfig": {
     "extends": [

@@ -397,15 +397,7 @@ describe("Stage 1 Firebase Authentication Bridge", () => {
         voiceAiEligible: true,
       })
     );
-    expect(mockFirestoreSet).toHaveBeenCalledWith(
-      expect.objectContaining({
-        uid: "ds_27250100101_9876543210",
-        udiseNumber: "27250100101",
-        role: "teacher",
-        isActive: true,
-      }),
-      { merge: true }
-    );
+    expect(mockFirestoreCollection).not.toHaveBeenCalled();
 
     // Verified Admin -> role: admin, voiceAiEligible: true
     const adminRes = createMockRes();

@@ -1,10 +1,8 @@
 const crypto = require("crypto");
 const {
-  FieldValue,
   getAdminAuth,
   getAdminConfigStatus,
   getAdminDatabase,
-  getAdminFirestore,
 } = require("../_lib/firebaseAdmin");
 
 const ADMIN_STATUS_TOKEN =
@@ -196,7 +194,6 @@ async function handler(req, res) {
   try {
     const adminDb = getAdminDatabase();
     const adminAuth = getAdminAuth();
-    const adminFirestore = getAdminFirestore();
 
     const userSnap = await adminDb.ref(`user/${mobileNumber}`).get();
     if (!userSnap.exists()) {
@@ -280,25 +277,6 @@ async function handler(req, res) {
     };
 
     await adminAuth.setCustomUserClaims(uid, customClaims);
-
-    const userDocRef = adminFirestore.collection("users").doc(uid);
-    const existingDoc = await userDocRef.get();
-    const userPayload = {
-      uid,
-      udiseNumber,
-      role: firestoreRole,
-      mobileNumber,
-      isActive: true,
-      updatedAt: FieldValue.serverTimestamp(),
-    };
-    if (displayName) {
-      userPayload.displayName = displayName;
-    }
-    if (!existingDoc.exists) {
-      userPayload.createdAt = FieldValue.serverTimestamp();
-    }
-
-    await userDocRef.set(userPayload, { merge: true });
 
     const customToken = await adminAuth.createCustomToken(uid, customClaims);
 

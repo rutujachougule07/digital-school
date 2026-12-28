@@ -4,6 +4,7 @@ const { getDatabase } = require("firebase-admin/database");
 const { FieldValue, getFirestore } = require("firebase-admin/firestore");
 
 const FIREBASE_PROJECT_ID = "digital-b1310";
+const FIREBASE_ADMIN_APP_NAME = "digital-school-admin";
 
 function parseServiceAccountFromEnv() {
   const rawJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
@@ -173,7 +174,9 @@ function getFirebaseAdminApp() {
     throw err;
   }
 
-  const existing = getApps().find((candidate) => candidate.name === "[DEFAULT]");
+  const existing = getApps().find(
+    (candidate) => candidate.name === FIREBASE_ADMIN_APP_NAME
+  );
   if (existing) {
     if (existing.options.projectId !== FIREBASE_PROJECT_ID) {
       throw new Error(
@@ -186,7 +189,7 @@ function getFirebaseAdminApp() {
   return initializeApp({
     credential: cert(status.credential),
     databaseURL: status.databaseURL,
-  });
+  }, FIREBASE_ADMIN_APP_NAME);
 }
 
 function getAdminAuth() {

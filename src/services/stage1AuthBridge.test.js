@@ -291,7 +291,7 @@ describe("Stage 1 Firebase Authentication Bridge", () => {
     expect(mockCreateCustomToken).not.toHaveBeenCalled();
   });
 
-  it("uses a project-specific Firebase Admin app when another default app exists", () => {
+  it("uses a service-account-specific Firebase Admin app when a named app collision exists", () => {
     process.env.FIREBASE_SERVICE_ACCOUNT_JSON = JSON.stringify({
       project_id: "digital-b1310",
       client_email: "test@digital-b1310.iam.gserviceaccount.com",
@@ -301,6 +301,10 @@ describe("Stage 1 Firebase Authentication Bridge", () => {
       "https://digital-b1310-default-rtdb.asia-southeast1.firebasedatabase.app/";
     mockGetApps.mockReturnValue([
       { name: "[DEFAULT]", options: { projectId: "another-project" } },
+      {
+        name: "digital-school-admin",
+        options: { projectId: "another-project" },
+      },
     ]);
 
     firebaseAdmin.getFirebaseAdminApp();
@@ -310,7 +314,7 @@ describe("Stage 1 Firebase Authentication Bridge", () => {
         databaseURL:
           "https://digital-b1310-default-rtdb.asia-southeast1.firebasedatabase.app",
       }),
-      "digital-school-admin"
+      "digital-school-admin-digital-b1310-test_digital-b1310_iam_gserviceaccount_com"
     );
   });
 

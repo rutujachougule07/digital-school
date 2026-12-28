@@ -174,9 +174,11 @@ function getFirebaseAdminApp() {
     throw err;
   }
 
-  const existing = getApps().find(
-    (candidate) => candidate.name === FIREBASE_ADMIN_APP_NAME
-  );
+  const appName = `${FIREBASE_ADMIN_APP_NAME}-${FIREBASE_PROJECT_ID}-${status.credential.clientEmail.replace(
+    /[^A-Za-z0-9_-]/g,
+    "_"
+  )}`;
+  const existing = getApps().find((candidate) => candidate.name === appName);
   if (existing) {
     if (existing.options.projectId !== FIREBASE_PROJECT_ID) {
       throw new Error(
@@ -189,7 +191,7 @@ function getFirebaseAdminApp() {
   return initializeApp({
     credential: cert(status.credential),
     databaseURL: status.databaseURL,
-  }, FIREBASE_ADMIN_APP_NAME);
+  }, appName);
 }
 
 function getAdminAuth() {

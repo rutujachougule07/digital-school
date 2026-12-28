@@ -5,8 +5,24 @@ import {
   CardMembership,
   MonitorHeart,
   Restaurant,
+  Inventory,
+  ProductionQuantityLimits,
+  ListAlt,
+  MoveToInbox,
+  CalendarMonth,
+  Receipt,
+  Lock,
 } from "@mui/icons-material";
-import "../Student/StudentSectionCards.css";
+import "./MdmWorkspace.css";
+
+const operations = [
+  { path: "/praman", label: "Quantity", marathiLabel: "आहार प्रमाण", description: "Set monthly grain and ingredient quantities.", marathiDescription: "मासिक धान्य आणि साहित्य प्रमाण ठरवा.", icon: ProductionQuantityLimits },
+  { path: "/menu", label: "Menu", marathiLabel: "आहार मेनू", description: "Prepare the MDM menu by class and period.", marathiDescription: "वर्ग आणि कालावधी नुसार MDM मेनू तयार करा.", icon: ListAlt },
+  { path: "/aavaksatha", label: "Incoming Entry", marathiLabel: "आवक नोंद", description: "Record stock received by the school.", marathiDescription: "शाळेला मिळालेला साठा नोंदवा.", icon: MoveToInbox },
+  { path: "/dainandin", label: "Daily Register", marathiLabel: "दैनंदिन नोंदवही", description: "Record daily meal distribution and usage.", marathiDescription: "दैनंदिन आहार वाटप आणि वापर नोंदवा.", icon: CalendarMonth },
+  { path: "/sadhyachasatha", label: "Current Stock", marathiLabel: "सध्याचा साठा", description: "Review opening, incoming and remaining stock.", marathiDescription: "उघडणे, आवक आणि शिल्लक साठा तपासा.", icon: Inventory },
+  { path: "/magani", label: "Demand", marathiLabel: "मागणी", description: "Prepare and review MDM stock demand.", marathiDescription: "MDM साठ्याची मागणी तयार करा आणि तपासा.", icon: Receipt },
+];
 
 const reports = [
   {
@@ -43,63 +59,106 @@ const reports = [
   },
 ];
 
-const ADMIN_STATUS =
-  "DKglzhgYFYTDT141414HGCkkgfs22117785YFUTFybnujghhgtghghYFYVNOmC234567Omgkysfgvghyfjhyfvv56764";
-
-const MdmReports = ({ user }) => {
+const MdmReports = () => {
   const language = localStorage.getItem("language") || "English";
-  const isAdmin = user?.status === ADMIN_STATUS;
-  const availableReports = reports.filter(
-    (report) => isAdmin || user?.selectedPages?.includes(report.path)
-  );
+  const availableOperations = operations;
+  const availableReports = reports;
+  const allSections = [...availableOperations, ...availableReports];
 
   return (
-    <main className="main-content-of-page student-section-page">
-      <header className="student-section-header">
-        <span className="student-section-kicker">
-          {language === "English" ? "MID-DAY MEAL" : "पोषण आहार"}
-        </span>
-        <h1>{language === "English" ? "MDM Reports" : "MDM अहवाल"}</h1>
-        <p>
+    <main className="main-content-of-page mdm-workspace">
+      <div className="mdm-breadcrumb">
+        <span>{language === "English" ? "Module directory" : "मॉड्यूल निर्देशिका"}</span>
+        <b>/</b>
+        <span>{language === "English" ? "Operations" : "कामकाज"}</span>
+      </div>
+
+      <header className="mdm-workspace-header">
+        <span className="mdm-workspace-icon"><Restaurant /></span>
+        <div>
+          <span className="mdm-kicker">{language === "English" ? "OPERATIONS WORKSPACE" : "कामकाज कार्यक्षेत्र"}</span>
+          <h1>MDM<span>.</span></h1>
           {language === "English"
-            ? "Choose an MDM report or certificate."
-            : "MDM अहवाल किंवा प्रमाणपत्र निवडा."}
-        </p>
+            ? "Organize daily meal-program records and period summaries."
+            : "दैनंदिन पोषण आहार नोंदी आणि कालावधी सारांश व्यवस्थित करा."}
+        </div>
+        <span className="mdm-ready">
+          <span /> {language === "English" ? "Structure ready" : "रचना तयार"}
+        </span>
       </header>
 
-      {availableReports.length ? (
-        <section className="student-section-grid" aria-label="MDM reports">
-          {availableReports.map((report) => {
-            const Icon = report.icon;
-            return (
-              <Link className="student-section-card" to={report.path} key={report.path}>
-                <span className="student-section-icon">
-                  <Icon />
-                </span>
-                <span className="student-section-copy">
-                  <strong>
-                    {language === "English" ? report.label : report.marathiLabel}
-                  </strong>
-                  <span>
-                    {language === "English"
-                      ? report.description
-                      : report.marathiDescription}
-                  </span>
-                </span>
-                <span className="student-section-arrow" aria-hidden="true">
-                  &rarr;
-                </span>
-              </Link>
-            );
-          })}
+      <div className="mdm-workspace-grid">
+        <section className="mdm-panel mdm-overview">
+          <div className="mdm-panel-heading">
+            <div>
+              <span>{language === "English" ? "WORKSPACE OVERVIEW" : "कार्यक्षेत्र आढावा"}</span>
+              <h2>{language === "English" ? "Designed around your workflow" : "तुमच्या कामकाजानुसार तयार"}</h2>
+            </div>
+            <b>{language === "English" ? "FOUNDATION" : "पायाभूत"}</b>
+          </div>
+          <p className="mdm-panel-description">
+            {language === "English"
+              ? "This workspace structure is ready for school-specific forms, records, and reporting. Data storage and live actions are connected to this page."
+              : "हे कार्यक्षेत्र शाळा-विशिष्ट फॉर्म, नोंदी आणि अहवालांसाठी तयार आहे. डेटा संग्रह आणि थेट क्रिया या पृष्ठाशी जोडलेले आहेत."}
+          </p>
+
+          {allSections.length ? (
+            <div className="mdm-step-grid" aria-label="MDM sections">
+              {allSections.map((item, index) => {
+                const Icon = item.icon;
+                return (
+                  <Link className="mdm-step" to={item.path} key={item.path}>
+                    <span className="mdm-step-number">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="mdm-step-icon"><Icon /></span>
+                    <strong>{language === "English" ? item.label : item.marathiLabel}</strong>
+                  </Link>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="mdm-data-status">
+              <Lock />
+              <div>
+                <strong>{language === "English" ? "No MDM actions are enabled" : "कोणतीही MDM क्रिया सक्षम नाही"}</strong>
+                <span>{language === "English" ? "Ask the administrator to enable MDM sections." : "MDM विभाग सक्षम करण्यासाठी प्रशासकाला सांगा."}</span>
+              </div>
+            </div>
+          )}
         </section>
-      ) : (
-        <p className="student-section-empty">
-          {language === "English"
-            ? "No MDM reports are available for your account."
-            : "तुमच्या खात्यासाठी MDM अहवाल उपलब्ध नाहीत."}
-        </p>
-      )}
+
+        <aside className="mdm-side">
+          <section className="mdm-panel mdm-planned">
+            <span>{language === "English" ? "PLANNED AREAS" : "नियोजित विभाग"}</span>
+            <h2>{language === "English" ? "Inside this workspace" : "या कार्यक्षेत्रामध्ये"}</h2>
+            <div className="mdm-link-list">
+              {availableOperations.slice(0, 3).map((item) => (
+                <Link to={item.path} key={item.path}>
+                  <i /> <b>{language === "English" ? item.label : item.marathiLabel}</b><em>&nearr;</em>
+                </Link>
+              ))}
+              {!availableOperations.length && (
+                <div className="mdm-link-placeholder">
+                  <i /> <b>{language === "English" ? "Daily records" : "दैनंदिन नोंदी"}</b>
+                </div>
+              )}
+            </div>
+          </section>
+
+          <section className="mdm-panel mdm-foundation">
+            <span className="mdm-foundation-icon">?</span>
+            <div>
+              <h3>{language === "English" ? "Building the foundation" : "पायाभूत रचना तयार होत आहे"}</h3>
+              <p>{language === "English"
+                ? "Pages and data workflows for the module are connected in this implementation."
+                : "या मॉड्यूलच्या पृष्ठे आणि डेटा कामकाज या आवृत्तीत जोडलेली आहेत."}</p>
+            </div>
+          </section>
+
+          <Link className="mdm-explore" to="/home">
+            {language === "English" ? "Explore another module" : "दुसरे मॉड्यूल पहा"} <b>&nearr;</b>
+          </Link>
+        </aside>
+      </div>
     </main>
   );
 };

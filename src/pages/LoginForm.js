@@ -22,6 +22,7 @@ const INVENTORY_STORE = 'inventory';
 const LEAVING_CERTIFICATE_STORE = 'leavedStd';
 const BONAFIDE_CERTIFICATE_STORE = 'bonafideStd';
 const KIRD_STORE = 'kirdWithFeeattach';
+const FIREBASE_SESSION_TIMEOUT_MS = 15000;
 const firebaseDatabaseUrl = String(
   String(process.env.REACT_APP_FIREBASE_DATABASE_URL || "").trim() ||
     firebaseConfig.databaseURL
@@ -882,7 +883,7 @@ function LoginForm() {
     const controller =
       typeof AbortController !== "undefined" ? new AbortController() : null;
     const timeoutId = controller
-      ? setTimeout(() => controller.abort(), 4500)
+      ? setTimeout(() => controller.abort(), FIREBASE_SESSION_TIMEOUT_MS)
       : null;
 
     try {
@@ -904,7 +905,25 @@ function LoginForm() {
           "Firebase Auth session bridge skipped (fails closed):",
           payload?.error || `HTTP ${response.status}`
         );
-        return { ok: false, status: response.status, error: payload?.error };
+        return {
+          ok: false,
+          status: response.status,
+          code: payload?.code,
+          error: payload?.error,
+        };
+      }
+
+      if (
+        !payload.user ||
+        typeof payload.user !== "object" ||
+        Array.isArray(payload.user)
+      ) {
+        await clearFirebaseAuthSession();
+        return {
+          ok: false,
+          code: "INVALID_SESSION_RESPONSE",
+          error: "The authentication service returned an invalid user profile.",
+        };
       }
 
       const credential = await signInWithCustomToken(auth, payload.customToken);
@@ -925,6 +944,7 @@ function LoginForm() {
         uid: payload.uid,
         role: payload.role,
         voiceAiEligible: Boolean(payload.voiceAiEligible),
+        user: payload.user,
       };
     } catch (error) {
       await clearFirebaseAuthSession();
@@ -932,7 +952,11 @@ function LoginForm() {
         "Firebase Auth session bridge unavailable (fails closed):",
         error?.message || error
       );
-      return { ok: false, error: error?.message || "Bridge unavailable" };
+      return {
+        ok: false,
+        code: error?.name === "AbortError" ? "TIMEOUT" : error?.code,
+        error: error?.message || "Bridge unavailable",
+      };
     } finally {
       if (timeoutId) clearTimeout(timeoutId);
     }
@@ -1007,84 +1031,43 @@ function LoginForm() {
         );
       }
 
-      const userResponse = await fetch(
-        `${firebaseDatabaseUrl}/user/${mobileNumber}.json`
-      );
-      const userData = await userResponse.json();
-
-      if (!userResponse.ok || !userData) {
-        setErrorMessage(
-          language === "English"
-            ? "Mobile number is not registered."
-            : "मोबाईल नंबर नोंदणीकृत नाही."
-        );
-        setSavingData(false);
-        return;
-      }
-
       // Normalize the input UDISE number
       const normalizedInputUdise = normalizeUdise(udiseNumber);
-
-      // Find matching user data by comparing normalized UDISE numbers
-      const selectedUserData =
-        Object.values(userData).find((data) =>
-          normalizeUdise(data.udiseNumber) === normalizedInputUdise
-        ) ||
-        (normalizeUdise(userData.udiseNumber) === normalizedInputUdise ? userData : null);
-
-      if (!selectedUserData) {
-        setErrorMessage(
-          language === "English"
-            ? "Mobile number is incorrect or not found."
-            : "मोबाइल नंबर अयोग्य किंवा सापडला नाही."
-        );
+      const firebaseSession = await establishFirebaseAuthSession({
+        mobileNumber,
+        udiseNumber: normalizedInputUdise,
+        password,
+      });
+      if (!firebaseSession.ok) {
+        clearStoredLoginSession();
+        const message =
+          firebaseSession.code === "FIREBASE_ADMIN_NOT_CONFIGURED" &&
+          firebaseSession.error
+            ? firebaseSession.error
+            : firebaseSession.code === "INVALID_CREDENTIALS"
+              ? language === "English"
+                ? "Mobile number, UDISE number, or password is incorrect."
+                : "मोबाईल नंबर, UDISE नंबर किंवा पासवर्ड चुकीचा आहे."
+              : firebaseSession.code === "USER_INACTIVE" ||
+                  firebaseSession.code === "SCHOOL_INACTIVE" ||
+                  firebaseSession.code === "PLAN_EXPIRED"
+                ? language === "English"
+                  ? firebaseSession.error
+                  : firebaseSession.code === "PLAN_EXPIRED"
+                    ? "शाळेची योजना कालबाह्य झाली आहे."
+                    : "तुमचे खाते सक्रिय नाही. कृपया आमच्या टीमशी संपर्क साधा."
+                : firebaseSession.code === "TIMEOUT"
+                  ? language === "English"
+                    ? "Secure sign-in timed out. Please try again."
+                    : "सुरक्षित साइन-इनसाठी वेळ संपला. कृपया पुन्हा प्रयत्न करा."
+                  : language === "English"
+                    ? "Secure sign-in could not be completed. Please check your connection and sign in again."
+                    : "सुरक्षित साइन-इन पूर्ण झाले नाही. कृपया कनेक्शन तपासून पुन्हा साइन इन करा.";
+        setErrorMessage(message);
         setSavingData(false);
         return;
       }
-
-      if (selectedUserData.password !== password) {
-        setErrorMessage(
-          language === "English" ? "Incorrect password." : "अयोग्य पासवर्ड."
-        );
-        setSavingData(false);
-        return;
-      }
-
-      // Fetch admin data to check plan status
-      const adminResponse = await fetch(
-        `${firebaseDatabaseUrl}/Admin/${normalizedInputUdise}.json`
-      );
-      const adminData = await adminResponse.json();
-
-      if (!adminResponse.ok || !adminData) {
-        setErrorMessage(
-          language === "English"
-            ? "Unable to verify account status. Please contact support."
-            : "खाते स्थिती सत्यापित करण्यात अक्षम. कृपया समर्थनाशी संपर्क साधा."
-        );
-        setSavingData(false);
-        return;
-      }
-
-      // Check if account is active
-      if (adminData.userStatus?.toLowerCase() !== "active") {
-        alert(
-          language === "English"
-            ? "Your account is not active. Please contact our team to activate your plan."
-            : "तुमचे खाते सक्रिय नाही. कृपया आमच्या टीमशी संपर्क साधा."
-        );
-
-        // console.log("normalizedInputUdise",normalizedInputUdise);
-
-        // navigate("/plans-for-user", { 
-        //   state: { 
-        //     udiseNumber: normalizedInputUdise 
-        //   }
-        // });
-        setSavingData(false);
-        return;
-      }
-
+      const selectedUserData = firebaseSession.user;
 
       // Fetch department classes from Firebase
       let allowedClasses = [];
@@ -1128,48 +1111,6 @@ function LoginForm() {
           allowedClasses = Array.from(allClasses);
           console.log('Classes for all departments:', allowedClasses);
         }
-      }
-
-      // Check if plan has expired
-      const currentDate = new Date();
-      const deactivationDate = new Date(adminData.deactivationDate);
-
-      if (currentDate > deactivationDate) {
-        // Update user status to Deactive in Admin node
-        await fetch(
-          `${firebaseDatabaseUrl}/Admin/${normalizedInputUdise}/userStatus.json`,
-          {
-            method: "PUT",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify("Deactive"),
-          }
-        );
-
-        alert(
-          language === "English"
-            ? "Your free trial has expired. Please contact our team to activate your plan."
-            : "तुमची विनामूल्य चाचणी कालबाह्य झाली आहे. कृपया आमच्या टीमशी संपर्क साधा."
-        );
-        setSavingData(false);
-        return;
-      }
-
-      const firebaseSession = await establishFirebaseAuthSession({
-        mobileNumber,
-        udiseNumber: normalizedInputUdise,
-        password,
-      });
-      if (!firebaseSession.ok) {
-        clearStoredLoginSession();
-        setErrorMessage(
-          language === "English"
-            ? "Secure sign-in could not be completed. Please check your connection and sign in again."
-            : "सुरक्षित साइन-इन पूर्ण झाले नाही. कृपया कनेक्शन तपासून पुन्हा साइन इन करा."
-        );
-        setSavingData(false);
-        return;
       }
 
       // Fetch and store student data
@@ -1376,6 +1317,8 @@ function LoginForm() {
       navigate("/home");
     } catch (error) {
       console.error("Error logging in:", error);
+      await clearFirebaseAuthSession();
+      clearStoredLoginSession();
       setErrorMessage(
         language === "English"
           ? "An error occurred while logging in. Please try again later."

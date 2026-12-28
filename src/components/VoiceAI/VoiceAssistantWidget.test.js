@@ -2,7 +2,7 @@ import React from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import VoiceAssistantWidget, {
   formatReadResponse,
-  isEligibleTeacher,
+  isEligibleAssistant,
 } from "./VoiceAssistantWidget";
 
 const mockOnAuthStateChanged = jest.fn();
@@ -92,7 +92,7 @@ describe("VoiceAssistantWidget", () => {
     });
   });
 
-  it("shows only for authenticated eligible Teachers, not Admin or Demo claims", async () => {
+  it("shows for authenticated eligible Teachers and Admins, not Demo claims", async () => {
     render(<VoiceAssistantWidget />);
     expect(
       await screen.findByRole("button", { name: /open voice ai assistant/i })
@@ -102,15 +102,15 @@ describe("VoiceAssistantWidget", () => {
       claims: {
         appRole: "admin",
         role: "admin",
-        voiceAiEligible: false,
+        voiceAiEligible: true,
       },
     });
     await act(async () => {
       await authStateListener({ uid: "admin-uid" });
     });
     expect(
-      screen.queryByRole("button", { name: /open voice ai assistant/i })
-    ).toBeNull();
+      screen.getByRole("button", { name: /open voice ai assistant/i })
+    ).toBeTruthy();
 
     await act(async () => {
       await authStateListener(null);
@@ -118,22 +118,33 @@ describe("VoiceAssistantWidget", () => {
     expect(
       screen.queryByRole("button", { name: /open voice ai assistant/i })
     ).toBeNull();
-    expect(isEligibleTeacher({ appRole: "demo-admin", role: "admin" })).toBe(false);
+    expect(isEligibleAssistant({ appRole: "demo-admin", role: "admin" })).toBe(false);
     expect(
-      isEligibleTeacher({
+      isEligibleAssistant({
         appRole: "headmaster",
         role: "manager",
         voiceAiEligible: false,
       })
     ).toBe(false);
     expect(
-      isEligibleTeacher({
+      isEligibleAssistant({
         appRole: "Teacher",
         role: "Teacher",
         voiceAiEligible: true,
       })
     ).toBe(true);
     expect(mockCheckEligibility).toHaveBeenCalled();
+  });
+
+  it("opens from the sidebar event even while server eligibility is being verified", async () => {
+    mockCheckEligibility.mockResolvedValueOnce(false);
+    render(<VoiceAssistantWidget />);
+    await act(async () => {
+      window.dispatchEvent(new Event("open-ai-software-assistant"));
+    });
+    expect(
+      await screen.findByRole("heading", { name: "Voice AI Assistant" })
+    ).toBeTruthy();
   });
 
   it("hides the widget when the server does not confirm an active Teacher", async () => {

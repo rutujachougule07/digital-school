@@ -68,7 +68,7 @@ function resolveUserRoles(userRecord) {
     return {
       appRole: "admin",
       firestoreRole: "admin",
-      voiceAiEligible: false,
+      voiceAiEligible: true,
     };
   }
 
@@ -310,6 +310,29 @@ async function handler(req, res) {
       role: appRole,
       firestoreRole,
       voiceAiEligible,
+      user: {
+        udiseNumber,
+        mobileNumber,
+        role: appRole,
+        status: typeof matchedUser.status === "string" ? matchedUser.status : "",
+        name: String(matchedUser.name || "").trim().slice(0, 120),
+        selectedPages: Array.isArray(matchedUser.selectedPages)
+          ? matchedUser.selectedPages
+          : [],
+        editable: Boolean(matchedUser.editable),
+        assignedclass:
+          matchedUser.assignedclass &&
+          typeof matchedUser.assignedclass === "object" &&
+          !Array.isArray(matchedUser.assignedclass)
+            ? matchedUser.assignedclass
+            : {},
+        ...(typeof matchedUser.schoolName === "string"
+          ? { schoolName: matchedUser.schoolName }
+          : {}),
+        ...(typeof matchedUser.superAdminNumber === "string"
+          ? { superAdminNumber: matchedUser.superAdminNumber }
+          : {}),
+      },
     });
   } catch (error) {
     console.error("Firebase session bridge error:", error?.message || error);

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import HomeIcon from "@mui/icons-material/Home";
 import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 import ReceiptIcon from "@mui/icons-material/Receipt";
@@ -54,6 +54,7 @@ import StoreIcon from '@mui/icons-material/Store';
 import VpnKeyIcon from '@mui/icons-material/VpnKey';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import WbSunnyIcon from '@mui/icons-material/WbSunny';
+import SmartToyIcon from '@mui/icons-material/SmartToy';
 
 const studentReportPages = [
   "/all-student-report",
@@ -96,6 +97,7 @@ const mdmReportPages = [
 ];
 
 const Sidebar = ({ user }) => {
+  const navigate = useNavigate();
   const [language, setLanguage] = useState(
     localStorage.getItem("language") || "English"
   );
@@ -332,6 +334,7 @@ useEffect(() => {
       setShowTeacherDropdown(false);
       setShowFeeDropdown(false)
       setShowKirdDropdown(false);
+      navigate("/mdm-reports");
     }
   };
 
@@ -662,6 +665,48 @@ useEffect(() => {
           >
             <EventNoteIcon />
             <span><b>{getLabel("Teaching Diary", "शिक्षण दैनंदिनी")}</b></span>
+          </Link>
+        </Tooltip>
+      )}
+
+      {["admin", "teacher"].includes((localStorage.getItem("role") || "").toLowerCase()) && (
+        <Tooltip title={getLabel("AI Software Assistant", "एआय सॉफ्टवेअर सहाय्यक")} arrow>
+          <button
+            type="button"
+            onClick={() => {
+              handleSubmenuClick("ai-software-assistant");
+              window.dispatchEvent(new Event("open-ai-software-assistant"));
+            }}
+            className={`main-menus ${selectedSubmenu === "ai-software-assistant" ? "active" : ""}`}
+          >
+            <SmartToyIcon />
+            <span><b>{getLabel("AI Software Assistant", "एआय सॉफ्टवेअर सहाय्यक")}</b></span>
+          </button>
+        </Tooltip>
+      )}
+
+      {(localStorage.getItem("role") || "").toLowerCase() === "teacher" && (
+        <Tooltip title={getLabel("AI Audio Lessons", "एआय ऑडिओ धडे")} arrow>
+          <Link
+            onClick={() => handleSubmenuClick("ai-audio-lessons")}
+            className={`main-menus ${selectedSubmenu === "ai-audio-lessons" ? "active" : ""}`}
+            to="/ai-audio-lessons"
+          >
+            <MenuBookIcon />
+            <span><b>{getLabel("AI Audio Lessons", "एआय ऑडिओ धडे")}</b></span>
+          </Link>
+        </Tooltip>
+      )}
+
+      {(localStorage.getItem("role") || "").toLowerCase() === "student" && (
+        <Tooltip title={getLabel("Student Audio Lessons", "विद्यार्थी ऑडिओ धडे")} arrow>
+          <Link
+            onClick={() => handleSubmenuClick("student-audio-lessons")}
+            className={`main-menus ${selectedSubmenu === "student-audio-lessons" ? "active" : ""}`}
+            to="/student-audio-lessons"
+          >
+            <MenuBookIcon />
+            <span><b>{getLabel("Student Audio Lessons", "विद्यार्थी ऑडिओ धडे")}</b></span>
           </Link>
         </Tooltip>
       )}

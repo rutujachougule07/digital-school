@@ -1,0 +1,388 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { ChevronLeft, Description, Save, School } from "@mui/icons-material";
+import { getClassDivData } from "../Attendance/attendanceService";
+import {
+  POSITIVE_LEARNING_HABITS_RUBRIC,
+  completeHpcPositiveLearningHabitsAssessment,
+  createInitialHpcProfileRecord,
+  fetchHpcSettingsAndStudents,
+  getHpcPositiveLearningHabitsAssessment,
+  getHpcRecord,
+  getHpcStageById,
+  saveHpcPositiveLearningHabitsAssessment,
+} from "./hpcService";
+import "./HpcDashboard.css";
+import HpcClass1PageNav from "./HpcClass1PageNav";
+
+const RESPONSE_OPTIONS = [
+  { id: "yes", label: "होय", emoji: "😄" },
+  { id: "no", label: "नाही", emoji: "😐" },
+  { id: "unknown", label: "माहिती नाही", emoji: "🤔" },
+];
+const PARENT_OPTIONS = [
+  { id: "books", label: "पुस्तके / मासिके" },
+  { id: "newspaper", label: "वृत्तपत्र" },
+  { id: "toysGames", label: "खेळणी / खेळ" },
+  { id: "phoneComputer", label: "फोन / संगणक" },
+  { id: "internet", label: "इंटरनेट" },
+  { id: "library", label: "सार्वजनिक ग्रंथालय" },
+  { id: "disabledResources", label: "दिव्यांग संसाधने" },
+  { id: "other", label: "इतर" },
+];
+const TEACHER_OPTIONS = [
+  { id: "classmate", label: "वर्गमित्र" },
+  { id: "teacher", label: "शिक्षक" },
+  { id: "book", label: "पुस्तक" },
+  { id: "computer", label: "संगणक" },
+  { id: "none", label: "यापैकी नाही" },
+];
+
+const getStudentKey = (student) =>
+  String(student.id || student.registerNo || student.srNo || student.serialNo || student.rollNo || "");
+const getStudentName = (student) =>
+  [student.stdName, student.stdFather, student.stdSurname].filter(Boolean).join(" ").trim() ||
+  student.fullName || student.name || student.studentName || "Unnamed student";
+const getRollNumber = (student) =>
+  student.rollNo || student.registerNo || student.srNo || student.serialNo || "-";
+
+const HpcPositiveLearningHabits = ({ user }) => {
+  const navigate = useNavigate();
+  const { stageId, classNumber, studentKey } = useParams();
+  const [searchParams] = useSearchParams();
+  const language = localStorage.getItem("language") || "English";
+  const udiseNumber = localStorage.getItem("udiseNumber");
+  const academicYear = searchParams.get("academicYear") || localStorage.getItem("academicYear") || "";
+  const stage = getHpcStageById(stageId);
+  const classData = useMemo(() => getClassDivData(), []);
+  const [selectedSession, setSelectedSession] = useState(searchParams.get("session") || "Session 1");
+  const [student, setStudent] = useState(null);
+  const [record, setRecord] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [savedMessage, setSavedMessage] = useState("");
+  const [form, setForm] = useState({
+    objectives: "",
+    competencies: "",
+    activities: "",
+    questions: "",
+    teacherFeedback: "",
+    rubric: {},
+    selfAssessment: {},
+    peerAssessment: {},
+    teacherAssessment: [],
+    parentObservation: [],
+    parentComment: "",
+  });
+
+  const isAdmin =
+    user?.status === "DKglzhgYFYTDT141414HGCkkgfs22117785YFUTFybnujghhgtghghYFYVNOmC234567Omgkysfgvghyfjhyfvv56764" ||
+    user?.status === "admin" || user?.role === "admin" ||
+    user?.selectedPages?.includes("/hpc-dashboard");
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      setLoading(true);
+      setErrorMessage("");
+      try {
+        const { students, defaultSettings } = await fetchHpcSettingsAndStudents();
+        if (cancelled) return;
+        const selectedYear = academicYear || defaultSettings.defaultYear || "";
+        const decodedKey = decodeURIComponent(studentKey);
+        const matchedStudent = students.find((item) => getStudentKey(item) === decodedKey) || null;
+        const savedRecord =
+          getHpcRecord(udiseNumber, selectedYear, classNumber, decodedKey);
+        setStudent(matchedStudent);
+        setRecord(savedRecord);
+        setForm(
+          getHpcPositiveLearningHabitsAssessment(savedRecord, selectedSession) ||
+            {
+              objectives: "",
+              competencies: "",
+              activities: "",
+              questions: "",
+              teacherFeedback: "",
+              rubric: {},
+              selfAssessment: {},
+              peerAssessment: {},
+              teacherAssessment: [],
+              parentObservation: [],
+              parentComment: "",
+            }
+        );
+      } catch (error) {
+        console.error("Unable to load positive learning habits:", error);
+        if (!cancelled) setErrorMessage(language === "English" ? "This assessment could not be loaded." : "हे मूल्यांकन लोड करता आले नाही.");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    load();
+    return () => { cancelled = true; };
+  }, [academicYear, classNumber, language, selectedSession, studentKey, udiseNumber]);
+
+  if (!isAdmin) {
+    return (
+      <main className="main-content-of-page hpc-dashboard-page">
+        <section className="hpc-empty-state" role="alert">
+          <h1>{language === "English" ? "HPC access unavailable" : "HPC प्रवेश उपलब्ध नाही"}</h1>
+        </section>
+      </main>
+    );
+  }
+
+  const decodedStudentKey = decodeURIComponent(studentKey);
+  const studentName = student ? getStudentName(student) : "";
+  const rollNumber = getRollNumber(student || {});
+  const className =
+    student?.currentClass ||
+    classData.classes.find((item) => String(item).match(/\d+/)?.[0] === String(classNumber)) ||
+    `Class ${classNumber}`;
+
+  const updateText = (event) => {
+    const { name, value } = event.target;
+    setForm((current) => ({ ...current, [name]: value }));
+    setSavedMessage("");
+  };
+  const updateRubric = (rowId, level) =>
+    setForm((current) => ({
+      ...current,
+      rubric: { ...(current.rubric || {}), [rowId]: level },
+    }));
+  const updateSelfPeer = (sectionId, criterionId, value) =>
+    setForm((current) => ({
+      ...current,
+      [sectionId]: { ...(current[sectionId] || {}), [criterionId]: value },
+    }));
+  const toggleId = (field, id) =>
+    setForm((current) => {
+      const selected = Array.isArray(current[field]) ? current[field] : [];
+      return {
+        ...current,
+        [field]: selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id],
+      };
+    });
+
+  const ensureRecord = () => {
+    if (record) return record;
+    return createInitialHpcProfileRecord({
+      udiseNumber,
+      student,
+      studentKey: decodedStudentKey,
+      studentName,
+      academicYear,
+      className,
+      division: student?.division || "-",
+      stageId,
+    });
+  };
+  const backToProfile = () =>
+    navigate(
+      `/hpc-profile/${stageId}/${classNumber}/${encodeURIComponent(decodedStudentKey)}?academicYear=${encodeURIComponent(academicYear)}&studentName=${encodeURIComponent(studentName)}`
+    );
+  const saveDraft = () => {
+    setErrorMessage("");
+    setSavedMessage("");
+    try {
+      const nextRecord = saveHpcPositiveLearningHabitsAssessment(
+        udiseNumber, ensureRecord(), selectedSession, form
+      );
+      setRecord(nextRecord);
+      setSavedMessage(language === "English" ? "Assessment draft saved successfully." : "मूल्यमापन मसुदा यशस्वीरित्या जतन झाला.");
+    } catch (error) {
+      console.error("Unable to save positive learning habits draft:", error);
+      setErrorMessage(language === "English" ? "Assessment draft could not be saved." : "मूल्यमापन मसुदा जतन करता आला नाही.");
+    }
+  };
+  const saveAndContinue = () => {
+    setErrorMessage("");
+    try {
+      completeHpcPositiveLearningHabitsAssessment(
+        udiseNumber, ensureRecord(), selectedSession, form
+      );
+      backToProfile();
+    } catch (error) {
+      console.error("Unable to complete positive learning habits:", error);
+      setErrorMessage(language === "English" ? "Assessment could not be saved." : "मूल्यांकन जतन करता आले नाही.");
+    }
+  };
+
+  if (loading) {
+    return (
+      <main className="main-content-of-page hpc-dashboard-page">
+        <section className="hpc-loading" role="status">
+          <Description />
+          <span>{language === "English" ? "Loading assessment..." : "मूल्यांकन लोड होत आहे..."}</span>
+        </section>
+      </main>
+    );
+  }
+
+  return (
+    <main className="main-content-of-page hpc-dashboard-page">
+      <section className="hpc-selection-toolbar">
+        <button type="button" className="hpc-back-button" onClick={backToProfile}>
+          <ChevronLeft /> {language === "English" ? "Back to HPC Profile" : "HPC प्रोफाइलवर परत"}
+        </button>
+      </section>
+
+      <header className="hpc-form-header hpc-physical-header">
+        <span className="hpc-kicker">{language === "English" ? "DEVELOPMENT AREA 5.1" : "विकास क्षेत्र क्र. ५.१"}</span>
+        <h1>क्षेत्र क्र. 5.1 – सकारात्मक अध्ययन सवयी</h1>
+        <p>{language === "English" ? "Positive Learning Habits" : "सकारात्मक अध्ययन सवयी"}</p>
+      </header>
+
+      <section className="hpc-surroundings-profile-strip hpc-physical-profile-strip">
+        <div><strong>{studentName || "-"}</strong><span>विद्यार्थ्याचे नाव</span></div>
+        <div><strong>{className}</strong><span>वर्ग</span></div>
+        <div><strong>{rollNumber}</strong><span>हजेरी क्रमांक</span></div>
+        <div><strong>{academicYear || "-"}</strong><span>शैक्षणिक वर्ष</span></div>
+      </section>
+
+      <section className="hpc-session-selector" aria-label="Academic session">
+        <span>{language === "English" ? "Selected Academic Session" : "सत्र निवडा"}</span>
+        <div>
+          {["Session 1", "Session 2"].map((session) => (
+            <button type="button" key={session} className={selectedSession === session ? "active" : ""} onClick={() => setSelectedSession(session)}>
+              {session === "Session 1" ? "सत्र १" : "सत्र २"}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {errorMessage && <p className="hpc-error" role="alert">{errorMessage}</p>}
+      {savedMessage && <p className="hpc-action-message" role="status">{savedMessage}</p>}
+
+      <form className="hpc-introduction-form" onSubmit={(event) => event.preventDefault()}>
+        <section className="hpc-form-section hpc-objectives-section">
+          <div className="hpc-section-heading"><div><span>अध्ययन-अध्यापन उद्देश</span><h2>अध्ययन-अध्यापनाचे उद्देश</h2></div></div>
+          <div className="hpc-objectives-grid">
+            <label className="hpc-form-field">
+              <span>अभ्यासक्रमाची व्याप्ती (अध्ययन-अध्यापनाचे उद्देश)</span>
+              <textarea name="objectives" rows="3" placeholder="अभ्यासक्रमाची व्याप्ती : — (या सत्राचे ध्येय अद्याप निवडलेले नाही)" value={form.objectives || ""} onChange={updateText} />
+            </label>
+            <label className="hpc-form-field">
+              <span>क्षमता</span>
+              <textarea name="competencies" rows="3" placeholder="क्षमता : — (या सत्राची क्षमता अद्याप निवडलेली नाही)" value={form.competencies || ""} onChange={updateText} />
+            </label>
+          </div>
+        </section>
+
+        <section className="hpc-form-section">
+          <div className="hpc-section-heading"><div><span>कृती व प्रश्न</span><h2>मूल्यमापनासाठी कृती / उपक्रम</h2></div></div>
+          <div className="hpc-form-grid hpc-activity-grid">
+            <label className="hpc-form-field hpc-form-field-wide">
+              <span>मूल्यमापनासाठी केलेली कृती / उपक्रम</span>
+              <textarea name="activities" rows="5" value={form.activities || ""} onChange={updateText} />
+            </label>
+            <label className="hpc-form-field hpc-form-field-wide">
+              <span>मूल्यमापनाचे प्रश्न</span>
+              <textarea name="questions" rows="5" value={form.questions || ""} onChange={updateText} />
+            </label>
+          </div>
+        </section>
+
+        <section className="hpc-form-section">
+          <div className="hpc-section-heading"><div><span>क्षमता स्तर</span><h2>मूल्यमापन निष्कर्ष</h2></div></div>
+          <div className="hpc-rubric-wrap">
+            <table className="hpc-rubric-table">
+              <thead><tr><th>क्षमता</th><th>सिद्ध</th><th>प्रगती</th><th>आरंभ</th></tr></thead>
+              <tbody>
+                {POSITIVE_LEARNING_HABITS_RUBRIC.map((row) => (
+                  <tr key={row.id}>
+                    <th>{row.name}</th>
+                    {["सिद्ध", "प्रगती", "आरंभ"].map((level) => (
+                      <td key={level}>
+                        <label>
+                          <input type="radio" name={`rubric-${row.id}`} checked={form.rubric?.[row.id] === level} onChange={() => updateRubric(row.id, level)} />
+                          <span>{row.levels[level]}</span>
+                        </label>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="hpc-form-section hpc-choice-section">
+          <div className="hpc-section-heading"><div><span>शिक्षक अभिप्राय</span><h2>शिक्षक अभिप्राय</h2></div></div>
+          <label className="hpc-form-field hpc-parent-comment">
+            <span>शिक्षक अभिप्राय</span>
+            <textarea name="teacherFeedback" rows="5" value={form.teacherFeedback || ""} onChange={updateText} />
+          </label>
+        </section>
+
+        <AssessmentBlock title="स्वयंमूल्यांकन" englishTitle="Self Assessment" sectionId="selfAssessment" value={form.selfAssessment} onChange={updateSelfPeer} />
+        <AssessmentBlock title="सहाध्यायी मूल्यांकन" englishTitle="Peer Assessment" sectionId="peerAssessment" value={form.peerAssessment} onChange={updateSelfPeer} />
+
+        <section className="hpc-form-section hpc-choice-section hpc-parent-section">
+          <div className="hpc-section-heading"><div><span>पालकांचे निरीक्षण</span><h2>पालकांचे निरीक्षण</h2></div></div>
+          <p>घरातील अध्ययन अध्यापनासाठी सहाय्याची साधने निवडा.</p>
+          <div className="hpc-choice-grid hpc-parent-choice-grid">
+            {PARENT_OPTIONS.map((option) => (
+              <ChoiceCard key={option.id} checked={(form.parentObservation || []).includes(option.id)} onChange={() => toggleId("parentObservation", option.id)} label={option.label} />
+            ))}
+          </div>
+          <label className="hpc-form-field hpc-parent-comment">
+            <span>पालकांचा अभिप्राय</span>
+            <textarea name="parentComment" rows="4" value={form.parentComment || ""} onChange={updateText} />
+          </label>
+        </section>
+
+        <div className="hpc-form-actions">
+          <button type="button" className="hpc-secondary-action" onClick={backToProfile}><ChevronLeft /> Back to HPC Profile</button>
+          <button type="button" className="hpc-secondary-action" onClick={saveDraft}><Save /> Save Draft</button>
+          <button type="button" className="hpc-primary-action" onClick={saveAndContinue}><School /> Save & Continue</button>
+        </div>
+        <HpcClass1PageNav
+          currentRoute="/hpc-positive-learning"
+          stageId={stageId}
+          classNumber={classNumber}
+          studentKey={studentKey}
+          academicYear={academicYear}
+          studentName={record?.studentName || ""}
+          language={language}
+        />
+      </form>
+    </main>
+  );
+};
+
+const ASSESSMENT_CRITERIA = [
+  { id: "enjoyed", label: "करायला आवडले." },
+  { id: "easy", label: "सोपे वाटले." },
+  { id: "neededHelp", label: "मदत लागली." },
+];
+const AssessmentBlock = ({ title, englishTitle, sectionId, value, onChange }) => (
+  <section className="hpc-form-section hpc-self-peer-section">
+    <div className="hpc-section-heading"><div><span>{englishTitle}</span><h2>{title}</h2></div></div>
+    <p>तू या कृतीत काय केले हे दाखवण्यासाठी योग्य पर्याय निवडा.</p>
+    <div className="hpc-self-peer-grid">
+      {ASSESSMENT_CRITERIA.map((criterion) => (
+        <div className="hpc-self-peer-card" key={criterion.id}>
+          <strong>{criterion.label}</strong>
+          <div>
+            {RESPONSE_OPTIONS.map((option) => (
+              <label key={option.id}>
+                <input type="radio" name={`${sectionId}-${criterion.id}`} checked={value?.[criterion.id] === option.id} onChange={() => onChange(sectionId, criterion.id, option.id)} />
+                <span className="hpc-emoji">{option.emoji}</span>
+                <span>{option.label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+);
+const ChoiceCard = ({ checked, onChange, label }) => (
+  <label className={`hpc-choice-card${checked ? " active" : ""}`}>
+    <input type="checkbox" checked={checked} onChange={onChange} />
+    <span>{label}</span>
+  </label>
+);
+
+export default HpcPositiveLearningHabits;

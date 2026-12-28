@@ -42,7 +42,7 @@ export async function checkVoiceAssistantEligibility(
     });
   } catch {
     throw new VoiceAiServiceError(
-      "Could not verify the active Teacher session. The assistant is unavailable.",
+      "Could not verify the active school account. The assistant is unavailable.",
       { code: "NETWORK_ERROR" }
     );
   }
@@ -53,7 +53,7 @@ export async function checkVoiceAssistantEligibility(
     payload = await response.json();
   } catch {
     throw new VoiceAiServiceError(
-      "The secure Teacher verification returned an invalid response.",
+      "The secure school verification returned an invalid response.",
       { code: "INVALID_RESPONSE", status: response.status }
     );
   }

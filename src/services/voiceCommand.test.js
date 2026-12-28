@@ -402,7 +402,7 @@ describe("Gemini voice command API and teacher permission guard", () => {
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
-  it("rejects Admin, Demo Admin, and other non-teacher identities before Gemini", async () => {
+  it("rejects uneligible Admin, Demo Admin, and non-eligible identities before Gemini", async () => {
     decodedToken = {
       ...decodedToken,
       role: "admin",
@@ -416,7 +416,7 @@ describe("Gemini voice command API and teacher permission guard", () => {
     let response = createResponse();
     await voiceCommandHandler(makeRequest(), response);
     expect(response.statusCode).toBe(403);
-    expect(response.body.code).toBe("TEACHER_IDENTITY_REQUIRED");
+    expect(response.body.code).toBe("ADMIN_IDENTITY_REQUIRED");
 
     decodedToken = {
       ...decodedToken,

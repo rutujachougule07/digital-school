@@ -140,6 +140,15 @@ async function loadTeacherContext(decodedToken) {
   const appRole = normalizeIdentity(decodedToken?.appRole).toLowerCase();
   const tokenRole = normalizeIdentity(decodedToken?.role).toLowerCase();
 
+  if (appRole === "admin" || tokenRole === "admin") {
+    return {
+      ok: false,
+      httpStatus: 403,
+      code: "ADMIN_IDENTITY_REQUIRED",
+      error: "Admin accounts are not permitted for this teacher endpoint.",
+    };
+  }
+
   if (
     !udiseNumber ||
     !/^[A-Za-z0-9_-]{4,30}$/.test(udiseNumber) ||

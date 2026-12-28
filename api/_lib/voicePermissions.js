@@ -113,6 +113,10 @@ function isTeacherRecord(userRecord) {
   return normalizeComparison(userRecord?.role) === "teacher";
 }
 
+function isAdminRecord(userRecord) {
+  return normalizeComparison(userRecord?.role) === "admin";
+}
+
 function isModuleLocked(schoolRecord, moduleName) {
   const modules = [
     schoolRecord?.lockedModule,
@@ -281,11 +285,12 @@ function authorizeVoiceIntent(
   schoolRecord,
   options = {}
 ) {
-  if (!isTeacherRecord(userRecord)) {
+  const isAdmin = isAdminRecord(userRecord);
+  if (!isTeacherRecord(userRecord) && !isAdmin) {
     return {
       ok: false,
-      code: "TEACHER_ROLE_REQUIRED",
-      error: "Only an authenticated teacher can use this endpoint.",
+      code: "ASSISTANT_ROLE_REQUIRED",
+      error: "Only an authenticated Teacher or Admin can use this endpoint.",
     };
   }
   const moduleName =
@@ -302,7 +307,7 @@ function authorizeVoiceIntent(
   }
 
   const pageAccess = checkSelectedPageAccess(userRecord, module);
-  if (!pageAccess.ok) return pageAccess;
+  if (!isAdmin && !pageAccess.ok) return pageAccess;
 
   if (
     module.lockedModule &&
@@ -315,7 +320,7 @@ function authorizeVoiceIntent(
     };
   }
 
-  if (WRITE_INTENTS.has(intentResult.intent) && userRecord.editable !== true) {
+  if (!isAdmin && WRITE_INTENTS.has(intentResult.intent) && userRecord.editable !== true) {
     return {
       ok: false,
       code: "EDIT_PERMISSION_REQUIRED",

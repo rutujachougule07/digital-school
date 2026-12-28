@@ -32,6 +32,7 @@ function findVoice(voices, language) {
 export default function useVoiceSynthesis() {
   const utteranceRef = useRef(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -40,9 +41,24 @@ export default function useVoiceSynthesis() {
     if (api) api.synthesis.cancel();
     utteranceRef.current = null;
     setIsSpeaking(false);
+    setIsPaused(false);
   }, []);
 
-  const speak = useCallback((text, language) => {
+  const pauseSpeaking = useCallback(() => {
+    const api = getSpeechApi();
+    if (!api || !utteranceRef.current || !api.synthesis.speaking) return;
+    api.synthesis.pause();
+    setIsPaused(true);
+  }, []);
+
+  const resumeSpeaking = useCallback(() => {
+    const api = getSpeechApi();
+    if (!api || !utteranceRef.current || !api.synthesis.paused) return;
+    api.synthesis.resume();
+    setIsPaused(false);
+  }, []);
+
+  const speak = useCallback((text, language, rate = 1) => {
     const api = getSpeechApi();
     if (!api) {
       setError("Speech output is not supported in this browser. The text response is still available.");
@@ -56,20 +72,30 @@ export default function useVoiceSynthesis() {
       setNotice("");
       const utterance = new api.Utterance(text);
       utterance.lang = LANGUAGE_NAMES[language] ? language : "en-IN";
+      utterance.rate = Math.min(2, Math.max(0.5, Number(rate) || 1));
       const voice = findVoice(api.synthesis.getVoices(), utterance.lang);
       if (voice) {
         utterance.voice = voice;
-      } else if (utterance.lang === "mr-IN") {
-        setNotice("A Marathi voice is not installed. The browser's default voice will be used if available.");
+      } else {
+        setNotice(
+          `A ${LANGUAGE_NAMES[utterance.lang]} voice is unavailable. The browser's default voice will be used if available.`
+        );
       }
-      utterance.onstart = () => setIsSpeaking(true);
+      utterance.onstart = () => {
+        setIsSpeaking(true);
+        setIsPaused(false);
+      };
+      utterance.onpause = () => setIsPaused(true);
+      utterance.onresume = () => setIsPaused(false);
       utterance.onend = () => {
         utteranceRef.current = null;
         setIsSpeaking(false);
+        setIsPaused(false);
       };
       utterance.onerror = () => {
         utteranceRef.current = null;
         setIsSpeaking(false);
+        setIsPaused(false);
         setError("The browser could not speak this response. The text remains available.");
       };
       utteranceRef.current = utterance;
@@ -78,6 +104,7 @@ export default function useVoiceSynthesis() {
     } catch {
       utteranceRef.current = null;
       setIsSpeaking(false);
+      setIsPaused(false);
       setError("The browser could not speak this response. The text remains available.");
       return false;
     }
@@ -91,7 +118,16 @@ export default function useVoiceSynthesis() {
     []
   );
 
-  return { error, isSpeaking, notice, speak, stopSpeaking };
+  return {
+    error,
+    isPaused,
+    isSpeaking,
+    notice,
+    pauseSpeaking,
+    resumeSpeaking,
+    speak,
+    stopSpeaking,
+  };
 }
 
 export { findVoice };

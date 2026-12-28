@@ -333,6 +333,15 @@ describe("Stage 1 Firebase Authentication Bridge", () => {
     expect(teacherRes.body.customToken).toBe("mock.firebase.custom.token");
     expect(teacherRes.body.role).toBe("teacher");
     expect(teacherRes.body.voiceAiEligible).toBe(true);
+    expect(teacherRes.body.user).toEqual(
+      expect.objectContaining({
+        udiseNumber: "27250100101",
+        mobileNumber: "9876543210",
+        role: "teacher",
+        name: "Meera Joshi",
+      })
+    );
+    expect(teacherRes.body.user).not.toHaveProperty("password");
     expect(mockSetCustomUserClaims).toHaveBeenCalledWith(
       "ds_27250100101_9876543210",
       expect.objectContaining({
@@ -352,7 +361,7 @@ describe("Stage 1 Firebase Authentication Bridge", () => {
       { merge: true }
     );
 
-    // Verified Admin -> role: admin, voiceAiEligible: false (NO teacher token)
+    // Verified Admin -> role: admin, voiceAiEligible: true
     const adminRes = createMockRes();
     await firebaseSessionHandler(
       {
@@ -367,12 +376,12 @@ describe("Stage 1 Firebase Authentication Bridge", () => {
     );
     expect(adminRes.statusCode).toBe(200);
     expect(adminRes.body.role).toBe("admin");
-    expect(adminRes.body.voiceAiEligible).toBe(false);
+    expect(adminRes.body.voiceAiEligible).toBe(true);
     expect(mockSetCustomUserClaims).toHaveBeenLastCalledWith(
       "ds_27250100101_9999999999",
       expect.objectContaining({
         role: "admin",
-        voiceAiEligible: false,
+        voiceAiEligible: true,
       })
     );
 
@@ -509,7 +518,12 @@ describe("Stage 1 Firebase Authentication Bridge", () => {
           return {
             ok: false,
             status: bridgeStatus,
-            json: async () => ({ ok: false, error: "Not configured" }),
+            json: async () => ({
+              ok: false,
+              code: "FIREBASE_ADMIN_NOT_CONFIGURED",
+              error:
+                "Firebase Admin credentials must target project digital-b1310.",
+            }),
           };
         }
         return {
@@ -521,11 +535,27 @@ describe("Stage 1 Firebase Authentication Bridge", () => {
             uid: "ds_27250100101_9876543210",
             role: "teacher",
             voiceAiEligible: true,
+            user: {
+              udiseNumber: "27250100101",
+              mobileNumber: "9876543210",
+              role: "teacher",
+              status: "teacher-user",
+              name: "Meera Joshi",
+              selectedPages: ["/home", "/PresentySheet", "/homework"],
+              editable: true,
+              assignedclass: {
+                "2026-2027": { "Class V": { division: { A: { 1: "Marathi" } } } },
+              },
+            },
           }),
         };
       }
       if (target.includes("/user/9876543210.json")) {
-        return { ok: true, json: async () => rtdbTree["user/9876543210"] };
+        const clientUserData = JSON.parse(
+          JSON.stringify(rtdbTree["user/9876543210"])
+        );
+        clientUserData.key1.password = "different-password";
+        return { ok: true, json: async () => clientUserData };
       }
       if (target.includes("/Admin/27250100101.json")) {
         return { ok: true, json: async () => rtdbTree["Admin/27250100101"] };
@@ -572,6 +602,11 @@ describe("Stage 1 Firebase Authentication Bridge", () => {
       "teacher.custom.token"
     );
     expect(mockAuthInstance.currentUser.getIdToken).toHaveBeenCalled();
+    expect(
+      global.fetch.mock.calls.filter(([url]) =>
+        String(url).includes("/user/9876543210.json")
+      )
+    ).toHaveLength(1);
 
     unmount();
     jest.clearAllMocks();
@@ -601,7 +636,7 @@ describe("Stage 1 Firebase Authentication Bridge", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(/secure sign-in could not be completed/i)
+        screen.getByText(/must target project digital-b1310/i)
       ).toBeTruthy();
     });
     expect(screen.queryByTestId("location-probe")).toBeNull();

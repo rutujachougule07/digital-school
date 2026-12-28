@@ -1,0 +1,61 @@
+/* Sadhyachasatha.css */
+.form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px; /* Adds space between form groups */
+    margin-bottom: 20px;
+  }
+  
+  .form-group {
+    flex: 1;
+    min-width: 10px; /* Ensures each form group has a minimum width */
+  }
+  
+  .form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 1.1em; /* Increases label font size */
+  }
+  
+  .form-group select {
+    width: 100%;
+    padding: 10px;
+    font-size: 1em; /* Increases font size of select options */
+    box-sizing: border-box;
+  }
+  
+ 
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.80em; /* Increases the font size for better readability */
+  }
+ 
+th, td {
+    border: 1px solid #ddd;
+    padding: 15px; /* Adds padding inside table cells */
+  }
+  
+  th {
+    background-color: #f4f4f4;
+    font-weight: bold;
+  }
+  
+  tbody tr:nth-child(even) {
+    background-color: #f9f9f9; /* Adds alternate row coloring */
+  }
+  
+  tbody tr:hover {
+    background-color: #f1f1f1; /* Adds a hover effect for rows */
+  }
+  
+  .class-input-container {
+    display: flex;
+    align-items: center;
+  }
+  
+  .class-input-container select {
+    margin-right: 10px; /* Add space between the select and the button */
+  }
+  
+  

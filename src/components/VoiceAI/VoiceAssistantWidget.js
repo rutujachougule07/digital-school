@@ -102,11 +102,13 @@ const RESPONSE_COPY = {
   },
 };
 
-function isEligibleTeacher(claims) {
+function isEligibleAssistant(claims) {
+  const appRole = String(claims?.appRole || "").toLowerCase();
+  const role = String(claims?.role || "").toLowerCase();
   return (
-    String(claims?.appRole || "").toLowerCase() === "teacher" &&
-    String(claims?.role || "").toLowerCase() === "teacher" &&
-    claims?.voiceAiEligible === true
+    claims?.voiceAiEligible === true &&
+    ((appRole === "teacher" && role === "teacher") ||
+      (appRole === "admin" && role === "admin"))
   );
 }
 
@@ -395,6 +397,7 @@ function formatReadResponse(result, language = "en-IN") {
 
 export default function VoiceAssistantWidget() {
   const [isEligible, setIsEligible] = useState(false);
+  const [sidebarOpened, setSidebarOpened] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [language, setLanguage] = useState("mr-IN");
   const [input, setInput] = useState("");
@@ -411,6 +414,17 @@ export default function VoiceAssistantWidget() {
   const { stopSpeaking } = synthesis;
 
   useEffect(() => {
+    const openFromSidebar = () => {
+      setSidebarOpened(true);
+      setIsOpen(true);
+    };
+    window.addEventListener("open-ai-software-assistant", openFromSidebar);
+    return () => {
+      window.removeEventListener("open-ai-software-assistant", openFromSidebar);
+    };
+  }, []);
+
+  useEffect(() => {
     aliveRef.current = true;
     if (!auth) return () => {
       aliveRef.current = false;
@@ -419,17 +433,20 @@ export default function VoiceAssistantWidget() {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       const currentGeneration = ++authGenerationRef.current;
       setIsEligible(false);
-      setIsOpen(false);
       setInput("");
       setResponseText("");
       setResponseDetails([]);
       setRequestError("");
       stopListening();
       stopSpeaking();
-      if (!user) return;
+      if (!user) {
+        setSidebarOpened(false);
+        setIsOpen(false);
+        return;
+      }
       try {
         const tokenResult = await getIdTokenResult(user, true);
-        if (!isEligibleTeacher(tokenResult.claims)) return;
+        if (!isEligibleAssistant(tokenResult.claims)) return;
         const eligible = await checkVoiceAssistantEligibility();
         if (
           aliveRef.current &&
@@ -437,7 +454,6 @@ export default function VoiceAssistantWidget() {
         ) {
           setIsEligible(eligible);
           if (!eligible) {
-            setIsOpen(false);
             stopListening();
             stopSpeaking();
           }
@@ -470,7 +486,7 @@ export default function VoiceAssistantWidget() {
     }
   }, [isOpen, stopListening, stopSpeaking]);
 
-  if (!isEligible) return null;
+  if (!isEligible && !sidebarOpened) return null;
 
   const closeAssistant = () => {
     recognition.stopListening();
@@ -739,5 +755,5 @@ export default function VoiceAssistantWidget() {
 export {
   formatIntentResponse,
   formatReadResponse,
-  isEligibleTeacher,
+  isEligibleAssistant,
 };

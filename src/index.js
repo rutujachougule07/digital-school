@@ -167,12 +167,14 @@ import TimetableDashboard from './pages/Timetable/TimetableDashboard.js';
 import WeekdayForm from './pages/Timetable/WeekdayForm.js';
 import PromoteStd from './pages/PromoteStd.js';
 import StudentDashboard from './pages/Student/StudentDashboard.js';
+import StudentAudioLessons from './pages/Student/StudentAudioLessons.js';
 import StudentReports from './pages/Student/StudentReports';
 import StudentForms from './pages/Student/StudentForms';
 import StudentCumulativeRecord from './pages/StudentCumulativeRecord';
 import HomeworkManagement from './pages/Homework/HomeworkManagement';
 import TeacherServiceBook from './pages/Teacher/TeacherServiceBook';
 import TeachingDiary from './pages/Teacher/TeachingDiary';
+import AudioLessonCreator from './pages/Teacher/AudioLessonCreator';
 import AcademicEventManagement from './pages/AcademicEvents/AcademicEventManagement';
 import DailyParipathManagement from './pages/DailyParipathManagement';
 import SchoolAdmissionForm from './pages/Student/SchoolAdmissionForm.js';
@@ -354,6 +356,8 @@ const AuthenticatedApp = () => {
         <Route path="/homework" element={<HomeworkManagement />} />
         <Route path="/teacher-service-book" element={<TeacherServiceBook />} />
         <Route path="/teaching-diary" element={<TeachingDiary />} />
+        <Route path="/ai-audio-lessons" element={<AudioLessonCreator />} />
+        <Route path="/student-audio-lessons" element={<StudentAudioLessons />} />
         <Route path="/academic-events" element={<AcademicEventManagement />} />
         <Route path="/academic-events/:section" element={<AcademicEventManagement />} />
         <Route path="/daily-paripath" element={<DailyParipathManagement />} />
@@ -572,6 +576,11 @@ const AuthenticatedApp = () => {
           </ProtectedRoute>
         } />
         <Route path="/mdm-reports" element={
+          <ProtectedRoute requiredModule="MDM">
+            <MdmReports user={user} />
+          </ProtectedRoute>
+        } />
+        <Route path="/mdm" element={
           <ProtectedRoute requiredModule="MDM">
             <MdmReports user={user} />
           </ProtectedRoute>

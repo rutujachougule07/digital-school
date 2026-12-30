@@ -1,0 +1,114 @@
+@media (max-width: 767.98px) {
+  .all-marks-path.main-content-of-page {
+    box-sizing: border-box;
+    float: none;
+    width: 100%;
+    margin: 70px 0 0 !important;
+    padding: 12px !important;
+  }
+
+  .all-marks-path button {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 340px;
+    min-height: 46px;
+    margin: 6px auto !important;
+    padding: 12px 14px !important;
+    font-size: 15px !important;
+    line-height: 1.35;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .guna-marks-entry-page.main-content-of-page {
+    box-sizing: border-box;
+    float: none;
+    width: 100%;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 12px !important;
+  }
+
+  .guna-marks-entry-page > h1 {
+    margin: 0 0 1rem;
+    font-size: 1.5rem;
+  }
+
+  .guna-marks-form-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+    min-width: 0;
+  }
+
+  .guna-marks-filter-table,
+  .guna-marks-default-subjects table {
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: 100%;
+    table-layout: fixed;
+  }
+
+  .guna-marks-filter-table th,
+  .guna-marks-filter-table td {
+    box-sizing: border-box;
+    padding: 8px 6px;
+  }
+
+  .guna-marks-filter-table th {
+    width: 36%;
+    font-size: 0.875rem;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .guna-marks-filter-table td {
+    width: 64%;
+    min-width: 0;
+  }
+
+  .guna-marks-filter-table select,
+  .guna-marks-filter-table input {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    font-size: 0.9rem;
+  }
+
+  .guna-marks-filter-table td > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch !important;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .guna-marks-filter-table td > div > select,
+  .guna-marks-filter-table td > div > .btn {
+    flex: 1 1 100%;
+    width: 100%;
+    margin: 0 !important;
+  }
+
+  .guna-marks-filter-table td[colspan="2"] .btn {
+    display: block;
+    width: 100%;
+    margin: 0 !important;
+  }
+
+  .guna-marks-default-subjects {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .guna-marks-default-subjects th,
+  .guna-marks-default-subjects td {
+    overflow-wrap: anywhere;
+  }
+
+}

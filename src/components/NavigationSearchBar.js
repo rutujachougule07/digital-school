@@ -255,14 +255,24 @@ const menuItems = [
         access: hasAccess("/magani"),
       },
       {
-        label: getLabel("MDM Reports", "MDM अहवाल"),
-        path: "/mdm-reports",
-        access: hasAccessToDropdown([
-          "/eggandbananaReport",
-          "/chavreport",
-          "/BMIReport",
-          "/certificate",
-        ]),
+        label: getLabel("Egg/Banana Report", "अंडी/केळी अहवाल"),
+        path: "/eggandbananaReport",
+        access: hasAccess("/eggandbananaReport"),
+      },
+      {
+        label: getLabel("Taste Report", "चव अहवाल"),
+        path: "/chavreport",
+        access: hasAccess("/chavreport"),
+      },
+      {
+        label: getLabel("BMI Report", "BMI अहवाल"),
+        path: "/BMIReport",
+        access: hasAccess("/BMIReport"),
+      },
+      {
+        label: getLabel("Certificate", "प्रमाणपत्र"),
+        path: "/certificate",
+        access: hasAccess("/certificate"),
       },
     ],
   },

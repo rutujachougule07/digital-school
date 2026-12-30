@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import TIdDoc from './TIdDoc';
 import AlertMessage from '../../AlertMessage';
+import './TeacherIdCard.css';
 
 const TIdCard = () => {
   const [formData, setFormData] = useState({}); // Keep formData as an object
@@ -232,7 +233,7 @@ const TIdCard = () => {
   };
 
   return (
-    <div className="home">
+    <div className="home main-content-of-page teacher-id-card-page">
       <AlertMessage message={alertMessage} show={showAlert} />
       {showDuplicatePopup && (
         <div className="popup-container">
@@ -261,20 +262,19 @@ const TIdCard = () => {
         </div>
       )}
 
-      <div className="id-container" style={{ float: 'center', left: '0', marginLeft: '150px' }}>
-        <h3 className='text-center mb-5' style={{ color: '#03365e', fontWeight: '600', marginTop: '20px' }}>{language === "English" ? "Staff Identity Card" : "कर्मचारी ओळख पत्र"}</h3>
-        <div className="form-output">
-          <form>
-            <br />
-            <div className="form-buttons" style={{ float: 'right', right: '0' }}>
-              <button className="reset-btn" type="button" onClick={handleReset} style={{ marginLeft: '30px', marginTop: '-9px', padding: '8px 10px' }}>{language === "English" ? "Reset" : "रीसेट करा"}</button>
-            </div>
-            <div>
-            </div>
-          </form>
-        </div>
-      </div>
-      <div style={{ width: '70%' }}>
+      <section className="teacher-id-card-panel">
+        <header className="teacher-id-card-heading">
+          <h3>{language === "English" ? "Staff Identity Card" : "कर्मचारी ओळख पत्र"}</h3>
+          <button
+            className="teacher-id-card-reset"
+            type="button"
+            onClick={handleReset}
+          >
+            {language === "English" ? "Reset" : "रीसेट करा"}
+          </button>
+        </header>
+      </section>
+      <div className="teacher-id-card-preview-area">
         <TIdDoc
           submitted={submitted}
           formData={formData}

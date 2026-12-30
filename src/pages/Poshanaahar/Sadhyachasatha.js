@@ -4,6 +4,7 @@ import Footer from '../../components/Footer';
 // import Sidebar from '../../components/Sidebar';
 import AlertMessage from '../../AlertMessage';
 import loading from '../../assets/images/loading.jpg.gif';
+import './MdmFormLayout.css';
 function Sadhyachasatha() {
   const [data, setData] = useState([]);
   const [isTableVisible, setIsTableVisible] = useState(false);
@@ -650,14 +651,14 @@ const handlePrint = () => {
     <div>
       {/* <Sidebar /> */}
       <AlertMessage message={alertMessage} show={showAlert} />
-     <div className="main-content-of-page">
+     <div className="main-content-of-page mdm-form-page">
 
-     <div>
+     <div className="mdm-form-card">
         <h3 className='text-center mb-5' style={{ color: '#03365e', fontWeight: '600' }}>
           {language === "English" ? "Current Stock" : "सध्याचा साठा"}
         </h3>
-        <form style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '20px' }}>
-          <div className="form-group" style={{ flex: '1', minWidth: '10px' }}>
+        <form className="mdm-form-grid mdm-stock-form">
+          <div className="form-group mdm-form-field">
             <label htmlFor="year" style={{ display: 'block', marginBottom: '5px', fontSize: '1.1em' }}>
               {language === "English" ? "Year" : "वर्ष"}:
             </label>
@@ -669,7 +670,7 @@ const handlePrint = () => {
               })}
             </select>
           </div>
-          <div className="form-group" style={{ flex: '1', minWidth: '120px' }}>
+          <div className="form-group mdm-form-field">
             <label htmlFor="month" style={{ display: 'block', marginBottom: '5px', fontSize: '1.1em' }}>
               {language === "English" ? "Month" : "महिना"}:
             </label>
@@ -680,7 +681,7 @@ const handlePrint = () => {
               ))}
             </select>
           </div>
-          <div className="form-group" style={{ flex: '1', minWidth: '120px' }}>
+          <div className="form-group mdm-form-field">
             <label htmlFor="class" style={{ display: 'block', marginBottom: '5px', fontSize: '1.1em' }}>
               {language === "English" ? "Class" : "वर्ग"}:
             </label>
@@ -691,13 +692,12 @@ const handlePrint = () => {
             </select>
           </div>
         </form>
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap:'70px' ,margin
-        : '30px auto' }}>
+        <div className="mdm-form-actions mdm-stock-actions">
     <button 
         onClick={handleArrowClick} 
         style={{ 
             padding: '10px 20px', 
-            backgroundColor: '#4CAF50', 
+            backgroundColor: '#0876d1',
             color: 'white', 
             border: 'none', 
             borderRadius: '4px', 
@@ -712,7 +712,7 @@ const handlePrint = () => {
         onClick={handleReport} 
         style={{ 
             padding: '10px 20px', 
-            backgroundColor: '#d4a017', 
+            backgroundColor: '#0876d1',
             color: 'white', 
             border: 'none', 
             borderRadius: '4px', 
@@ -729,7 +729,8 @@ const handlePrint = () => {
         )}
         {isTableVisible && (
           <div>
-          <table style={{ width: '98%',margin:'20px 1% ', borderCollapse: 'collapse', marginBottom:'45px'}}>
+          <div className="mdm-table-scroll">
+          <table className="mdm-data-table mdm-stock-table" style={{ marginBottom:'45px'}}>
             <thead>
               <tr>
                 <th style={{ border: '1px solid black', padding: '8px', textAlign:'center' }}>{language === "English" ? "Goods" : "वस्तू"}</th>
@@ -757,6 +758,7 @@ const handlePrint = () => {
               ))}
             </tbody>
           </table>
+          </div>
           </div>
         )}
 </div>

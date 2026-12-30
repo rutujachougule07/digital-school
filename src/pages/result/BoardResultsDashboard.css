@@ -178,20 +178,25 @@
 
 @media (max-width: 768px) {
   .board-results-page {
-    width: 91%;
+    width: 100%;
   }
 
   .board-results-tabs {
     grid-template-columns: 1fr;
   }
 
-  @media (max-width: 400px) {
-    .board-results-page {
-      width: 88%;
-    }
-  }
-
   .board-results-tab {
     min-height: 96px;
+  }
+}
+
+@media (max-width: 400px) {
+  .board-results-page {
+    width: 100%;
+    padding: 1.25rem 0.75rem 2rem;
+  }
+
+  .board-results-panel {
+    padding: 1rem;
   }
 }

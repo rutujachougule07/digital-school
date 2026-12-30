@@ -10,6 +10,7 @@ import {
   saveExamTest,
 } from "./testStorage";
 import { downloadQuestionPaperPdf } from "./examPrint";
+import "./TeacherAndQuestionForm.css";
 
 const createEmptyQuestion = () => ({
   id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
@@ -480,7 +481,12 @@ const TeacherAndQuestionForm = () => {
             </div>
           </div>
         )}
-        <button type="button" onClick={addQuestion} style={buttonStyle}>
+        <button
+          type="button"
+          onClick={addQuestion}
+          className="teacher-question-add-button"
+          style={buttonStyle}
+        >
           <FaPlus /> {label("Add Question", "प्रश्न जोडा")}
         </button>
 
@@ -528,14 +534,32 @@ const TeacherAndQuestionForm = () => {
         {errorMessage && <p role="alert" style={messageStyle.error}>{errorMessage}</p>}
         {successMessage && <p role="status" style={messageStyle.success}>{successMessage}</p>}
 
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 18 }}>
-          <button type="button" onClick={saveTest} style={{ ...buttonStyle, backgroundColor: "#218838" }}>
+        <div
+          className="teacher-question-actions"
+          style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 18 }}
+        >
+          <button
+            type="button"
+            onClick={saveTest}
+            className="teacher-question-action"
+            style={{ ...buttonStyle, backgroundColor: "#218838" }}
+          >
             <FaSave /> {label("Save Test", "चाचणी जतन करा")}
           </button>
-          <button type="button" onClick={downloadTest} style={buttonStyle}>
+          <button
+            type="button"
+            onClick={downloadTest}
+            className="teacher-question-action"
+            style={buttonStyle}
+          >
             <FaDownload /> {label("Download PDF", "PDF डाउनलोड")}
           </button>
-          <button type="button" onClick={clearForm} style={{ ...buttonStyle, backgroundColor: "#6c757d" }}>
+          <button
+            type="button"
+            onClick={clearForm}
+            className="teacher-question-action"
+            style={{ ...buttonStyle, backgroundColor: "#6c757d" }}
+          >
             {label("Clear Form", "फॉर्म पुसून टाका")}
           </button>
         </div>

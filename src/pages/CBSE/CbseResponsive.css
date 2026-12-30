@@ -1,0 +1,218 @@
+.cbse-responsive-page {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.cbse-responsive-page .cbse-filter-table {
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+.cbse-subject-wise-page .cbse-filter-table {
+  max-width: 700px;
+}
+
+.cbse-result-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cbse-mark-entry-layout {
+  min-width: 0;
+}
+
+.cbse-mark-entry-page .cbse-filter-table td > div {
+  min-width: 0;
+}
+
+.cbse-default-subjects {
+  min-width: 0;
+}
+
+@media (max-width: 767.98px) {
+  .cbse-responsive-page {
+    padding: 12px !important;
+  }
+
+  .cbse-responsive-page h3 {
+    margin-bottom: 1rem;
+    font-size: 1.25rem;
+  }
+
+  .cbse-responsive-page .cbse-filter-table {
+    width: 100% !important;
+    max-width: none !important;
+    table-layout: fixed;
+  }
+
+  .cbse-responsive-page .cbse-filter-table th,
+  .cbse-responsive-page .cbse-filter-table td {
+    padding: 8px 6px;
+  }
+
+  .cbse-responsive-page .cbse-filter-table th {
+    width: 36% !important;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 0.875rem;
+  }
+
+  .cbse-responsive-page .cbse-filter-table td {
+    width: 64%;
+    min-width: 0;
+  }
+
+  .cbse-responsive-page .cbse-filter-table select,
+  .cbse-responsive-page .cbse-filter-table input {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    font-size: 0.9rem;
+  }
+
+  .cbse-responsive-page .cbse-filter-table td[colspan="2"] {
+    text-align: left;
+  }
+
+  .cbse-responsive-page .cbse-filter-table td[colspan="2"] button,
+  .cbse-responsive-page .cbse-filter-table td[colspan="2"] .btn {
+    display: block;
+    width: 100%;
+    margin: 0 !important;
+  }
+
+  .cbse-responsive-page .cbse-filter-table td[colspan="2"] button + button {
+    margin-top: 8px !important;
+  }
+
+  .cbse-mark-entry-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  .cbse-mark-entry-layout > table,
+  .cbse-mark-entry-layout > div {
+    width: 100%;
+    flex: 1 1 auto !important;
+  }
+
+  .cbse-mark-entry-page .cbse-filter-table td > div {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cbse-mark-entry-page .cbse-filter-table td > div select {
+    flex: 1 1 100%;
+    margin: 0 !important;
+  }
+
+  .cbse-mark-entry-page .cbse-filter-table td > div .btn {
+    flex: 1 1 100%;
+    width: 100%;
+    margin: 0 !important;
+  }
+
+  .cbse-default-subjects,
+  .cbse-default-subjects table {
+    width: 100%;
+  }
+
+  .cbse-responsive-page .cbse-result-table-scroll table {
+    min-width: 560px;
+  }
+
+  .cbse-responsive-page .custom-table {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .promote-responsive-page {
+    padding-top: 12px !important;
+  }
+
+  .promote-flow-row {
+    margin-right: 0;
+    margin-left: 0;
+  }
+
+  .promote-flow-row > [class*="col-"] {
+    flex: 0 0 100%;
+    max-width: 100%;
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .promote-flow-row h5 {
+    margin: 0 0 0.75rem;
+    font-size: 1rem;
+  }
+
+  .promote-direction {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 8px 0;
+  }
+
+  .promote-direction svg {
+    transform: rotate(90deg);
+  }
+
+  .promote-direction svg[style] {
+    margin-top: 0 !important;
+  }
+
+  .promote-target-division {
+    display: flex;
+    gap: 8px;
+  }
+
+  .promote-target-division select {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-right: 0 !important;
+  }
+
+  .promote-target-division button {
+    flex: 0 0 44px;
+    min-height: 42px;
+  }
+
+  .promote-student-list {
+    box-sizing: border-box;
+    width: 100% !important;
+    margin: 1.5rem 0 !important;
+    padding: 16px 10px !important;
+  }
+
+  .promote-student-list .btn {
+    width: 100%;
+    min-height: 42px;
+  }
+
+  .cbse-entry-modal .modal-body,
+  .cbse-grade-modal .modal-body,
+  .cbse-result-modal .modal-body {
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cbse-entry-modal .modal-body table,
+  .cbse-grade-modal .modal-body table,
+  .cbse-result-modal .modal-body table {
+    min-width: 680px;
+  }
+
+  .cbse-entry-modal .modal-title > div,
+  .cbse-grade-modal .modal-title > div {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

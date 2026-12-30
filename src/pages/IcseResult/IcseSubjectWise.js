@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import "../result/result.css";
+import "./IcseResultsResponsive.css";
 
 const SubjectWiseResult = () => {
     const [academicYear, setAcademicYear] = useState("");
@@ -462,13 +463,13 @@ const hasMarksData = () => {
     return (
         <div>
    
-            <div className="p-3 main-content-of-page">
+            <div className="p-3 main-content-of-page icse-responsive-page icse-subject-wise-page">
               <h3 style={{color:'rgb(3, 54, 94)'}} className="title"> {language === "English" ? "Subject Wise" : "विषय निहाय निकाल"}</h3>
 
-              <table className="table table-bordered" style={{maxWidth:'700px'}}>
+              <table className="table table-bordered icse-filter-table">
                 <tbody>
                   <tr>
-                    <th style={{width:'200px'}}>{language === "English" ? "Academic Year " : "शैक्षणिक वर्ष"}</th>
+                    <th>{language === "English" ? "Academic Year " : "शैक्षणिक वर्ष"}</th>
                     <td>
                       <select
                         id="academicYear"

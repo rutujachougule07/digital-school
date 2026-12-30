@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import "./MarksEntryResponsive.css";
 
 function AllMarksPath() {
   const navigate = useNavigate();
@@ -74,7 +75,7 @@ function AllMarksPath() {
   };
 
   return (
-    <div style={{ textAlign: "center", padding: "20px", marginBottom:'-60px' }} className="main-content-of-page">
+    <div style={{ textAlign: "center", padding: "20px", marginBottom:'-60px' }} className="main-content-of-page all-marks-path">
       {buttons.map(renderButton)}
     </div>
   );

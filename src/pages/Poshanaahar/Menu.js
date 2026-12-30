@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 // import Sidebar from '../../components/Sidebar';
 import AlertMessage from '../../AlertMessage';
+import './MdmFormLayout.css';
 
 const DropdownExample = () => {
   const [selectedDay, setSelectedDay] = useState(''); 
@@ -340,76 +341,66 @@ const openDB = () => {
   };
 
   const handlePrint = () => {
-    const printContent = document.querySelector('.modal-content');
-  
-    if (printContent) {
+    const printContent = document.querySelector('.mdm-menu-report-content');
+    if (!printContent) {
+      console.error('Food Menu report content not found');
+      setAlertMessage(language === 'English' ? 'Report content is unavailable. Please reopen the report and try again.' : 'अहवाल उपलब्ध नाही. कृपया अहवाल पुन्हा उघडून प्रयत्न करा.');
+      return;
+    }
+
+    const printWindow = window.open('', '_blank', 'height=600,width=830');
+    if (!printWindow) {
+      setAlertMessage(language === 'English' ? 'Allow pop-ups to print the report.' : 'अहवाल प्रिंट करण्यासाठी पॉप-अपला परवानगी द्या.');
+      return;
+    }
+
+    try {
       const cloneContent = printContent.cloneNode(true);
-  
-      const schoolName = cloneContent.querySelector('p');
-      const otherDetails = cloneContent.querySelectorAll('p');
-  
-      otherDetails.forEach((p, index) => {
-        if (index !== 0) {
-          p.style.fontWeight = 'normal';
-        }
-      });
-  
-      if (schoolName) {
-        schoolName.innerHTML = `<h5 style="font-size: 16px; margin-top: 10px;">${schoolData.schoolName}</h5>`;
+      const schoolHeading = cloneContent.querySelector('thead th[colspan="3"] p');
+      if (schoolHeading && schoolData?.schoolName) {
+        const heading = printWindow.document.createElement('h5');
+        heading.textContent = schoolData.schoolName;
+        heading.style.cssText = 'font-size: 16px; margin: 10px 0;';
+        schoolHeading.replaceChildren(heading);
       }
-  
-      const printWindow = window.open('', '', 'height=600,width=830');
+
+      cloneContent.querySelectorAll('p').forEach((paragraph, index) => {
+        if (index !== 0) paragraph.style.fontWeight = 'normal';
+      });
+
+      printWindow.addEventListener('afterprint', () => printWindow.close(), { once: true });
+      printWindow.document.open();
       printWindow.document.write(`
+        <!doctype html>
         <html>
           <head>
-            <title>Print Modal Content</title>
+            <meta charset="utf-8">
+            <title>Food Menu Report</title>
             <style>
-              @page {
-                size: A4 portrait;
-                margin: 3mm;
-              }
-              body {
-                font-family: Arial, sans-serif;
-                margin: 0;
-              }
-              table {
-                width: 100%;
-                border-collapse: separate; /* Change to separate */
-                border-spacing: 0; /* No spacing */
-                margin: 0;
-              }
-              th, td {
-                border: 1px solid black; /* Ensure borders are applied */
-                padding: 12px;
-                text-align: center;
-              }
-              thead {
-                background-color: #F0F0F0;
-              }
-              th:nth-child(1) {
-                width: 10%; /* First column width */
-              }
-              th:nth-child(2) {
-                width: 20%; /* Second column width */
-              }
-              th:nth-child(3) {
-              padding: 0;
-              margin:0;
-                width: 70%; /* Third column width */
-              }
+              @page { size: A4 portrait; margin: 10mm; }
+              body { font-family: Arial, sans-serif; margin: 0; color: #111; }
+              .mdm-menu-report-content { width: 100%; }
+              table { width: 100%; border-collapse: collapse; margin: 0; }
+              th, td { border: 1px solid #111; padding: 8px; text-align: center; }
+              thead { display: table-header-group; }
+              tr { break-inside: avoid; page-break-inside: avoid; }
+              thead th[colspan="3"] { line-height: 1.4 !important; }
+              thead th[colspan="3"] p { margin: 6px 0; }
+              @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
             </style>
           </head>
-          <body>
-            ${cloneContent.outerHTML}
-          </body>
+          <body>${cloneContent.outerHTML}</body>
         </html>
       `);
       printWindow.document.close();
-      printWindow.focus();
-      printWindow.print();
+      window.setTimeout(() => {
+        printWindow.focus();
+        printWindow.print();
+      }, 250);
+    } catch (error) {
       printWindow.close();
-    } else {
-      console.error('Print content not found');
+      console.error('Failed to prepare Food Menu report for printing:', error);
+      setAlertMessage(language === 'English' ? 'Could not prepare the report for printing. Please try again.' : 'अहवाल प्रिंटसाठी तयार करता आला नाही. कृपया पुन्हा प्रयत्न करा.');
     }
   };
  const handleDeleteMenu = (menuName) => {
@@ -457,7 +448,7 @@ const buttonStyle = {
   marginTop: '20px',
   padding: '8px 20px',
   fontSize: '14px',
-  backgroundColor: '#4CAF50',
+  backgroundColor: '#0876d1',
   color: 'white',
   border: 'none',
   borderRadius: '4px',
@@ -467,7 +458,7 @@ const buttonStyleReport = {
   marginTop: '20px',
   padding: '8px 20px',
   fontSize: '14px',
-  backgroundColor: '#d4a017',
+  backgroundColor: '#0876d1',
   color: 'white',
   border: 'none',
   borderRadius: '4px',
@@ -479,24 +470,24 @@ const buttonStyleReport = {
     {/* <Sidebar /> */}
     
  <AlertMessage message={alertMessage} show={showAlert}/>
-    <div className="main-content-of-page" >
-    <div style={{ maxWidth: "800px", margin: "1% auto", padding: "30px", boxShadow: "rgba(0, 0, 0, 0.2) 0px 4px 8px",  borderRadius: "5px", backgroundColor: "rgb(255, 255, 255)", border: "1px solid gray"}}>
-      <h3  className='text-center mb-5' style={{ color:'#03365e', fontWeight:'600'}}>  {language === "English" ? " Food Menu  " : " आहार मेनू "}</h3>
+    <div className="main-content-of-page mdm-form-page">
+    <div className="mdm-form-card mdm-menu-card">
+      <h3 className='text-center mb-5'>{language === "English" ? " Food Menu  " : " आहार मेनू "}</h3>
       
-      <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '20px' }}>
+      <div className="mdm-form-grid mdm-menu-fields">
        
 
-        <div>
-  <label style={{ marginBottom: '5px', fontSize: '14px' }}>{language === "English" ? " Day " : "वार "}: </label>
-  <select style={inputStyle} value={selectedDay} onChange={(e) => setSelectedDay(e.target.value)}>
+        <div className="mdm-form-field">
+  <label htmlFor="menu-day">{language === "English" ? " Day " : "वार "}: </label>
+  <select id="menu-day" style={inputStyle} value={selectedDay} onChange={(e) => setSelectedDay(e.target.value)}>
     <option value="">{language === "English" ? " Select Day " : "वार निवडा"}</option>
     {getDropdownOptions(menuData)}
   </select>
 </div>
 
-        <div>
-          <label style={{ marginBottom: '5px', fontSize:'14px'}}>{language === "English" ? " Menu  " : " मेनू "}:</label>
-          <select style={inputStyle} value={selectedAaharMenu} onChange={handleAaharMenuChange}>
+        <div className="mdm-form-field">
+          <label htmlFor="menu-name">{language === "English" ? " Menu  " : " मेनू "}:</label>
+          <select id="menu-name" style={inputStyle} value={selectedAaharMenu} onChange={handleAaharMenuChange}>
             <option value="">{language === "English" ? " Select Menu   " : "मेनू निवडा"}</option>
             {aaharMenuOptions.map((option) => (
               <option key={option.value} value={option.value}>
@@ -508,9 +499,9 @@ const buttonStyleReport = {
       </div>
 
       {isOtherOption && (
-        <div style={{ marginBottom: '25px', alignItems:'center', display: 'flex', justifyContent: 'center',}}>
-          <label style={{  fontSize:'14px'}}>{language === "English" ? " Other Menu content  " : "इतर मेनू सामग्री "}:</label>
-          <input  style={inputStyle} type="text" value={inputValue} onChange={(e) => setInputValue(e.target.value)} />
+        <div className="mdm-form-field mdm-menu-other-field">
+          <label htmlFor="other-menu-content">{language === "English" ? " Other Menu content  " : "इतर मेनू सामग्री "}:</label>
+          <input id="other-menu-content" style={inputStyle} type="text" value={inputValue} onChange={(e) => setInputValue(e.target.value)} />
         </div>
       )}
       <div>
@@ -523,9 +514,9 @@ const buttonStyleReport = {
       const menuOption = aaharMenuOptions.find(option => option.value === menu.name);
       const displayName = menuOption ? menuOption.label : menu.name; // Get the label based on language
       return (
-        <div key={menu.name} style={{ marginBottom: '10px', display: 'flex', alignItems: 'center' }}>
+        <div key={menu.name} className="mdm-menu-saved-row">
           <strong style={{ flexGrow: 1 , fontSize:'14px'}}>{displayName}</strong>
-          <div style={{ display: 'flex', gap: '2px', marginRight:'60%' }}> {/* Reduced gap for buttons */}
+          <div className="mdm-menu-saved-actions">
             <button onClick={() => handleEditMenu(menu)} style={buttonStyle2}>Edit</button>
             <button onClick={() => handleDeleteMenu(menu.name)} style={{ ...buttonStyle2, backgroundColor: 'red' }}>Delete</button>
           </div>
@@ -539,22 +530,8 @@ const buttonStyleReport = {
 
       <hr/>
 
-      <div style={{
-  display: 'flex',
-  justifyContent: 'center',
-  gap: '10%',
-  padding: '35px',
-  width: '100%',
-  boxSizing: 'border-box',
-  backgroundColor: 'rgb(242, 242, 242)',
-  border: '1px solid black', // Add border here
-  borderRadius: '5px',      // Optional: Add border radius for rounded corners
-  transition: 'transform 0.3s ease', // Smooth transition for scale effect
-  ':hover': {
-    transform: 'scale(1.02)', // Slightly increase size on hover
-  }
-}}>
-  <div style={{
+      <div className="mdm-menu-checklist">
+  <div className="mdm-menu-report-modal" style={{
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'flex-start',
@@ -601,7 +578,7 @@ const buttonStyleReport = {
 
 
 
-  <div style={{ display: 'flex',justifyContent: 'space-between', margin:'auto 180px' }}>
+  <div className="mdm-form-actions mdm-menu-actions">
     <button style={buttonStyle} onClick={handleSaveOrUpdate}>
       {isMenuSaved ? 'Update' : 'Save'}
     </button>
@@ -647,7 +624,7 @@ const buttonStyleReport = {
               position: 'relative',
             }}>
 
-              <div className="modal-content">
+              <div className="modal-content mdm-menu-report-content">
             
                 <table style={{
                   width: '100%',
@@ -839,7 +816,7 @@ const tdstylemy={
 const buttonStyle2={
   padding: '4px 8px', // Smaller padding for closer buttons
   fontSize: '12px', // Smaller font size
-  backgroundColor: '#007BFF', // Default button color
+  backgroundColor: '#0876d1', // Default button color
   color: 'white',
   border: 'none',
   borderRadius: '4px',

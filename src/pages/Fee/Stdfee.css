@@ -1,0 +1,150 @@
+.students-fee-page {
+  min-height: calc(100vh - 70px);
+  padding: clamp(14px, 2.2vw, 30px);
+  background: #f4f7fb;
+}
+
+.students-fee-page .students-fee-title {
+  margin: 0 0 20px !important;
+  color: #123b62;
+  font-size: clamp(1.45rem, 2vw, 1.8rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.students-fee-form .students-fee-bus-option {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #34445a;
+}
+
+.students-fee-form .students-fee-bus-option input {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+.students-fee-form label,
+.students-fee-form .form-label {
+  color: #34445a;
+}
+
+.students-fee-form .form-control,
+.students-fee-form .form-select {
+  min-height: 38px;
+  border-color: #cbd5e1;
+  border-radius: 6px;
+}
+
+.students-fee-form .form-control:focus,
+.students-fee-form .form-select:focus,
+.students-fee-form input[style]:focus,
+.students-fee-form select[style]:focus {
+  border-color: #78a7d3;
+  box-shadow: 0 0 0 3px rgba(21, 86, 138, 0.12);
+}
+
+.students-fee-form .students-fee-primary-actions {
+  flex-wrap: wrap;
+  margin-top: 4px !important;
+}
+
+.students-fee-form .students-fee-primary-actions > div {
+  display: flex;
+}
+
+.students-fee-form .students-fee-secondary-actions {
+  margin-top: 0 !important;
+}
+
+.students-fee-form .students-fee-secondary-actions .btn {
+  min-height: 38px;
+}
+
+.students-fee-form .students-fee-table-container {
+  max-height: 55vh !important;
+  overflow-x: auto !important;
+  overflow-y: auto;
+  border: 1px solid #d5deea !important;
+  border-radius: 8px;
+  margin-top: 2px !important;
+}
+
+.students-fee-form .students-fee-table {
+  min-width: 650px;
+}
+
+.students-fee-form .students-fee-table thead th {
+  background: #15568a !important;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.students-fee-form .students-fee-table tbody tr:nth-child(even) {
+  background: #f7f9fc;
+}
+
+.students-fee-form .students-fee-table tbody tr:hover {
+  background: #edf4fb;
+}
+
+.students-fee-form .students-fee-status {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.students-fee-form .students-fee-action-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.students-fee-form .students-fee-action-buttons button {
+  width: 30px;
+  height: 30px;
+}
+
+@media (max-width: 768px) {
+  .students-fee-page {
+    padding: 14px;
+  }
+
+  .students-fee-form {
+    padding: 18px !important;
+  }
+
+  .students-fee-form .students-fee-primary-actions,
+  .students-fee-form .students-fee-secondary-actions {
+    justify-content: flex-start !important;
+  }
+
+  .students-fee-form .students-fee-primary-actions > div {
+    flex: 1 1 145px;
+  }
+
+  .students-fee-form .students-fee-primary-actions button,
+  .students-fee-form .students-fee-secondary-actions .btn {
+    width: 100% !important;
+  }
+
+  .students-fee-form .students-fee-secondary-actions .btn {
+    flex: 1 1 180px;
+  }
+}
+
+@media (max-width: 480px) {
+  .students-fee-page {
+    padding: 10px;
+  }
+
+  .students-fee-form {
+    padding: 14px !important;
+  }
+}

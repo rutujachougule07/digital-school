@@ -1,0 +1,18 @@
+.teacher-question-add-button,
+.teacher-question-action {
+  box-sizing: border-box;
+  min-height: 48px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+@media (max-width: 575px) {
+  .teacher-question-add-button,
+  .teacher-question-action {
+    width: 100%;
+  }
+
+  .teacher-question-actions {
+    flex-direction: column;
+  }
+}

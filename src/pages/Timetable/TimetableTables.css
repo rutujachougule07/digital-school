@@ -1,0 +1,1229 @@
+.timetable-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.timetable-aligned-table {
+  width: 100%;
+  margin-bottom: 0;
+  border-collapse: collapse;
+  text-align: center;
+}
+
+.timetable-aligned-table th,
+.timetable-aligned-table td {
+  padding: 0.65rem;
+  text-align: center !important;
+  vertical-align: middle;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.timetable-subjects-table {
+  min-width: 420px;
+  table-layout: fixed;
+}
+
+.timetable-assignment-table {
+  min-width: 620px;
+  table-layout: fixed;
+}
+
+.timetable-period-grid {
+  min-width: max-content;
+  table-layout: auto;
+}
+
+.timetable-period-grid th:first-child,
+.timetable-period-grid td:first-child {
+  min-width: 110px;
+}
+
+.timetable-period-grid th:not(:first-child),
+.timetable-period-grid td:not(:first-child) {
+  min-width: 135px;
+}
+
+.timetable-all-classes-grid th:first-child,
+.timetable-all-classes-grid td:first-child {
+  min-width: 38px;
+}
+
+.timetable-all-classes-grid th:not(:first-child),
+.timetable-all-classes-grid td:not(:first-child) {
+  min-width: 74px;
+}
+
+.timetable-period-assignment-table {
+  min-width: 980px;
+  table-layout: auto;
+}
+
+.timetable-period-assignment-table th:nth-child(1),
+.timetable-period-assignment-table td:nth-child(1) {
+  min-width: 90px;
+}
+
+.timetable-period-assignment-table th:nth-child(2),
+.timetable-period-assignment-table td:nth-child(2),
+.timetable-period-assignment-table th:nth-child(3),
+.timetable-period-assignment-table td:nth-child(3),
+.timetable-period-assignment-table th:nth-child(4),
+.timetable-period-assignment-table td:nth-child(4) {
+  min-width: 110px;
+}
+
+.timetable-period-assignment-table th:nth-child(5),
+.timetable-period-assignment-table td:nth-child(5),
+.timetable-period-assignment-table th:nth-child(6),
+.timetable-period-assignment-table td:nth-child(6) {
+  min-width: 95px;
+}
+
+.timetable-period-assignment-table th:nth-child(7),
+.timetable-period-assignment-table td:nth-child(7),
+.timetable-period-assignment-table th:nth-child(8),
+.timetable-period-assignment-table td:nth-child(8) {
+  min-width: 130px;
+}
+
+.timetable-period-assignment-table th:last-child,
+.timetable-period-assignment-table td:last-child {
+  min-width: 100px;
+}
+
+.timetable-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.timetable-primary-action,
+.timetable-secondary-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 120px;
+  min-height: 42px;
+  margin: 0 !important;
+  font-weight: 600;
+}
+
+.timetable-subject-page,
+.timetable-assignment-page,
+.timetable-weekday-page,
+.timetable-class-page,
+.timetable-teacher-page,
+.timetable-all-page {
+  box-sizing: border-box;
+  padding-bottom: 80px;
+}
+
+.timetable-subject-page {
+  padding: 36px clamp(16px, 4vw, 40px) 80px !important;
+  background: #f4f7fb;
+}
+
+.timetable-subject-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 820px;
+  color: #173653;
+}
+
+.timetable-page-heading {
+  margin: 0 0 28px;
+  color: #07365f;
+  font-size: clamp(24px, 2.5vw, 30px);
+  font-weight: 700;
+  text-align: center;
+}
+
+.timetable-subject-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 24px;
+}
+
+.timetable-subject-form > div {
+  min-width: 0;
+  margin-bottom: 0 !important;
+}
+
+.timetable-subject-form input,
+.timetable-subject-form select {
+  box-sizing: border-box;
+  min-height: 44px;
+}
+
+.timetable-subject-form input:focus,
+.timetable-subject-form select:focus {
+  border-color: #3b82a8;
+  outline: 3px solid rgba(59, 130, 168, 0.16);
+  outline-offset: 1px;
+}
+
+.timetable-subject-form input::placeholder {
+  color: #94a3b8;
+}
+
+.timetable-subject-form .timetable-form-actions {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+}
+
+.timetable-subject-form .timetable-primary-action {
+  border-radius: 8px;
+  box-shadow: 0 3px 8px rgba(11, 91, 148, 0.18);
+  transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.timetable-subject-form .timetable-primary-action:hover {
+  transform: translateY(-1px);
+  background-color: #084b7a !important;
+  box-shadow: 0 5px 12px rgba(11, 91, 148, 0.24);
+}
+
+.timetable-subject-page .timetable-section-heading {
+  margin: 36px 0 16px !important;
+  color: #173653 !important;
+  font-size: 21px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.timetable-subjects-table {
+  overflow: hidden;
+  border: 1px solid #d7e2ee;
+  border-radius: 10px;
+}
+
+.timetable-subjects-table th {
+  background: #eaf3fb;
+  color: #173653;
+  font-weight: 700;
+}
+
+.timetable-subjects-table td {
+  color: #334155;
+}
+
+.timetable-subjects-table td.timetable-empty-state {
+  padding: 24px;
+  background: #f8fafc;
+  color: #64748b;
+  font-style: italic;
+  text-align: center !important;
+}
+
+.timetable-subjects-table tbody tr:hover td {
+  background: #f6faff;
+}
+
+.timetable-assignment-page {
+  box-sizing: border-box;
+  display: block !important;
+  padding: 40px clamp(16px, 4vw, 40px) 120px !important;
+  background: #f4f7fb;
+  color: #173653;
+  font-family: Arial, sans-serif;
+}
+
+.timetable-assignment-heading {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto 8px;
+  color: #07365f;
+  font-family: "Poppins", Arial, sans-serif;
+  font-size: clamp(24px, 2.5vw, 32px);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.timetable-assignment-intro {
+  max-width: 640px;
+  margin: 0 auto 24px;
+  color: #64748b;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.timetable-assignment-page .timetable-assignment-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: clamp(22px, 3vw, 36px);
+  border: 1px solid #dfe7ef;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(25, 66, 102, 0.08);
+}
+
+.timetable-assignment-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 20px 24px;
+}
+
+.timetable-assignment-form .timetable-form-field {
+  min-width: 0;
+  margin-bottom: 0 !important;
+}
+
+.timetable-assignment-form label {
+  display: block;
+  margin: 0 0 8px !important;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.timetable-assignment-form select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #173653;
+  font-size: 15px;
+  box-shadow: none;
+}
+
+.timetable-assignment-form select:focus {
+  border-color: #3b82a8;
+  outline: 3px solid rgba(59, 130, 168, 0.16);
+  outline-offset: 1px;
+}
+
+.timetable-assignment-form select:disabled {
+  background: #f1f5f9;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.timetable-assignment-form .timetable-primary-action {
+  grid-column: 1 / -1;
+  justify-self: end;
+  width: auto !important;
+  min-width: 136px;
+  min-height: 46px;
+  border: 0;
+  border-radius: 8px;
+  background: #0b5b94;
+  box-shadow: 0 4px 10px rgba(11, 91, 148, 0.18);
+  transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.timetable-assignment-form .timetable-primary-action:hover {
+  transform: translateY(-1px);
+  background: #084b7a;
+  box-shadow: 0 6px 14px rgba(11, 91, 148, 0.24);
+}
+
+.timetable-assignment-data-heading {
+  margin: 32px 0 16px;
+  color: #173653;
+  font-size: 22px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.timetable-assignment-table {
+  overflow: hidden;
+  border: 1px solid #d7e2ee;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(25, 66, 102, 0.05);
+}
+
+.timetable-assignment-table th {
+  padding: 13px 16px;
+  border: 1px solid #d7e2ee;
+  background: #eaf3fb;
+  color: #173653;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.timetable-assignment-table td {
+  padding: 12px 16px;
+  border: 1px solid #e2e8f0;
+  color: #334155;
+}
+
+.timetable-assignment-table tbody tr:hover td {
+  background: #f6faff;
+}
+
+.timetable-assignment-table td.timetable-assignment-empty-state {
+  padding: 24px;
+  background: #f8fafc;
+  color: #64748b;
+  text-align: center !important;
+}
+
+.timetable-weekday-page {
+  display: block !important;
+  padding: 20px 24px 80px;
+  background: #f4f7fb;
+}
+
+.timetable-weekday-page > .card {
+  border: 1px solid #e3eaf1;
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(25, 66, 102, 0.08) !important;
+}
+
+.timetable-weekday-page .card-title {
+  margin-bottom: 32px !important;
+  color: #07365f;
+  font-family: "Poppins", Arial, sans-serif;
+  font-size: clamp(24px, 2.5vw, 30px);
+  font-weight: 700;
+}
+
+.timetable-period-settings {
+  display: grid !important;
+  grid-template-columns: minmax(200px, 0.9fr) minmax(240px, 1.2fr) auto;
+  align-items: end !important;
+  justify-content: stretch !important;
+  gap: 18px 24px;
+  margin-bottom: 28px !important;
+}
+
+.timetable-period-count-field {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch !important;
+  gap: 0;
+  margin: 0 !important;
+}
+
+.timetable-period-count-field label,
+.timetable-year-field label {
+  margin: 0 0 7px !important;
+  color: #334155;
+  font-weight: 600;
+}
+
+.timetable-period-count-field input,
+.timetable-year-field select {
+  box-sizing: border-box;
+  width: 100% !important;
+  min-height: 46px;
+}
+
+.timetable-year-field {
+  min-width: 0;
+}
+
+.timetable-save-actions {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  margin: 0 !important;
+}
+
+.timetable-save-actions button {
+  min-width: 120px;
+  min-height: 46px;
+  border-radius: 8px;
+  background: #0b5b94;
+  border-color: #0b5b94;
+}
+
+.timetable-period-form-panel {
+  margin-top: 24px;
+  padding: clamp(16px, 2.4vw, 28px);
+  border: 1px solid #e3eaf1;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgba(25, 66, 102, 0.08);
+}
+
+.timetable-period-form-panel label {
+  display: block;
+  margin: 0 0 7px;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.timetable-period-form-panel .form-control,
+.timetable-period-form-panel .form-select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #173653;
+  font-size: 15px;
+}
+
+.timetable-period-form-panel .form-control:focus,
+.timetable-period-form-panel .form-select:focus {
+  border-color: #3b82a8;
+  outline: 3px solid rgba(59, 130, 168, 0.16);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+
+.timetable-period-form-panel .form-control:disabled,
+.timetable-period-form-panel .form-select:disabled {
+  background: #f1f5f9;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.timetable-period-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  justify-content: flex-end !important;
+}
+
+.timetable-period-form-actions button {
+  min-width: 120px;
+  min-height: 44px;
+  border-radius: 8px;
+}
+
+.timetable-period-form-actions .timetable-primary-action {
+  background: #0b5b94;
+  border-color: #0b5b94;
+}
+
+.timetable-period-form-actions .timetable-primary-action:hover,
+.timetable-save-actions button:hover {
+  background: #084b7a;
+  border-color: #084b7a;
+}
+
+.timetable-period-table-wrapper {
+  margin-top: 32px !important;
+}
+
+.timetable-period-table-heading {
+  margin: 0 0 14px;
+  color: #173653;
+  font-size: 21px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.timetable-period-assignment-table {
+  border: 1px solid #d7e2ee;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(25, 66, 102, 0.05);
+}
+
+.timetable-period-assignment-table th {
+  padding: 12px 14px;
+  border: 1px solid #d7e2ee;
+  background: #eaf3fb;
+  color: #173653;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.timetable-period-assignment-table td {
+  padding: 11px 14px;
+  border: 1px solid #e2e8f0;
+  color: #334155;
+}
+
+.timetable-period-assignment-table tbody tr:hover td {
+  background: #f6faff;
+}
+
+.timetable-period-assignment-table .btn-sm {
+  min-width: 76px;
+  min-height: 34px;
+  border-radius: 7px;
+  font-weight: 600;
+}
+
+.timetable-class-page {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px 24px 80px;
+}
+
+.timetable-class-page h1 {
+  font-family: Poppins, Arial, sans-serif;
+  font-weight: 700;
+}
+
+.timetable-class-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 900px;
+  margin: 0 auto 24px;
+}
+
+.timetable-filter-field {
+  display: grid;
+  gap: 7px;
+  font-weight: 600;
+}
+
+.timetable-filter-field select {
+  box-sizing: border-box;
+  width: 100% !important;
+  min-height: 44px;
+  margin: 0 !important;
+}
+
+.timetable-empty-state {
+  padding: 16px;
+  border-radius: 8px;
+  background: #fff4f4;
+  font-weight: 600;
+  text-align: center;
+}
+
+.timetable-class-print-button {
+  display: flex !important;
+  margin: 16px 0 0 auto !important;
+}
+
+.timetable-teacher-page {
+  box-sizing: border-box;
+  padding: 32px clamp(16px, 3vw, 40px) 100px;
+  background: #f4f7fb;
+}
+
+.timetable-teacher-header {
+  width: min(100%, 620px);
+  margin: 0 auto 32px;
+}
+
+.timetable-teacher-heading {
+  margin: 0 0 18px;
+  color: #07365f;
+  font-family: "Poppins", Arial, sans-serif;
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.timetable-teacher-filter.card {
+  width: min(100%, 440px);
+  margin: 0 auto;
+  border: 1px solid #dfe7ef;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgba(25, 66, 102, 0.08);
+}
+
+.timetable-teacher-filter .card-body {
+  padding: 20px 22px;
+}
+
+.timetable-teacher-filter label {
+  display: block;
+  margin: 0 0 8px;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.timetable-teacher-filter select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #173653;
+  font-size: 15px;
+}
+
+.timetable-teacher-filter select:focus {
+  border-color: #3b82a8;
+  outline: 3px solid rgba(59, 130, 168, 0.16);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+
+.timetable-teacher-page .card {
+  border: 1px solid #e3eaf1;
+  border-radius: 12px;
+}
+
+.timetable-teacher-results {
+  box-sizing: border-box;
+  width: min(100%, 1300px);
+  margin: 0 auto !important;
+  padding: clamp(16px, 2.4vw, 28px);
+  border: 1px solid #dfe7ef;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(25, 66, 102, 0.07);
+}
+
+.timetable-teacher-school {
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+.timetable-teacher-school-name {
+  margin: 0 0 4px;
+  color: #07365f;
+  font-family: "Poppins", Arial, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.timetable-teacher-school-location {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.timetable-teacher-selected-name {
+  display: inline-flex;
+  margin: 10px 0 0;
+  padding: 5px 12px;
+  border: 1px solid #d7e6f4;
+  border-radius: 999px;
+  background: #f3f8fc;
+  color: #174b73;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.timetable-teacher-table-scroll {
+  border: 1px solid #d7e2ee;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.timetable-teacher-results .timetable-form-actions {
+  justify-content: flex-end;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #e8eef5;
+}
+
+.timetable-teacher-results .timetable-form-actions .timetable-primary-action {
+  min-width: 170px;
+  min-height: 46px;
+  border: 0;
+  border-radius: 8px;
+  background: #0b5b94;
+  font-weight: 600;
+}
+
+.timetable-teacher-results .timetable-form-actions .timetable-primary-action:hover {
+  background: #084b7a;
+}
+
+.timetable-pdf-error {
+  margin: 0 auto 0 0;
+  color: #b91c1c;
+  font-size: 14px;
+}
+
+.timetable-pdf-success {
+  margin: 0 auto 0 0;
+  color: #166534;
+  font-size: 14px;
+}
+
+.timetable-teacher-results .timetable-period-grid th,
+.timetable-teacher-results .timetable-period-grid td {
+  padding: 12px 14px;
+  border: 1px solid #d7e2ee;
+}
+
+.timetable-teacher-results .timetable-period-grid {
+  width: 100%;
+  min-width: 1055px;
+  table-layout: fixed;
+}
+
+.timetable-teacher-results .timetable-period-grid thead th {
+  height: 48px;
+  background: #eaf3fb;
+  color: #173653;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.timetable-teacher-results .timetable-period-grid tbody td {
+  min-height: 54px;
+  background: #fff;
+  color: #334155;
+  vertical-align: middle;
+}
+
+.timetable-teacher-results .timetable-period-grid tbody tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+.timetable-teacher-results .timetable-period-grid tbody tr:hover td {
+  background: #f1f7fc;
+}
+
+.timetable-teacher-results .timetable-period-grid .timetable-period-day {
+  background: #f1f6fb;
+  color: #173653;
+  font-weight: 700;
+}
+
+.timetable-period-entry {
+  min-width: 0;
+  text-align: left;
+}
+
+.timetable-period-entry p {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: 5px;
+  margin: 0 0 5px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.timetable-period-entry p:last-child {
+  margin-bottom: 0;
+}
+
+.timetable-period-entry span {
+  color: #64748b;
+  font-weight: 600;
+}
+
+.timetable-period-entry strong {
+  min-width: 0;
+  color: #173653;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.timetable-all-page {
+  display: block !important;
+  padding: 28px clamp(16px, 3vw, 40px) 100px !important;
+  background: #f4f7fb;
+}
+
+.timetable-all-container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.timetable-all-heading {
+  margin: 0 0 24px;
+  color: #07365f;
+  font-family: "Poppins", Arial, sans-serif;
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.timetable-all-print-heading {
+  display: none;
+}
+
+.timetable-all-form {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto 20px;
+  padding: 24px;
+  border: 1px solid #dfe7ef;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(25, 66, 102, 0.08);
+}
+
+.timetable-all-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 18px 20px;
+}
+
+.timetable-all-form-empty .timetable-all-form-grid,
+.timetable-all-form-daywise .timetable-all-form-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.timetable-all-field {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+}
+
+.timetable-all-field label {
+  margin: 0;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.timetable-all-form select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #173653;
+  font-size: 15px;
+}
+
+.timetable-all-form select:focus {
+  border-color: #3b82a8;
+  outline: 3px solid rgba(59, 130, 168, 0.16);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+
+.timetable-all-actions {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto 24px;
+  justify-content: flex-end;
+}
+
+.timetable-all-actions .timetable-primary-action {
+  min-width: 170px;
+  min-height: 46px;
+  border: 0;
+  border-radius: 8px;
+  background: #0b5b94;
+  font-weight: 600;
+}
+
+.timetable-all-actions .timetable-primary-action:hover {
+  background: #084b7a;
+}
+
+.timetable-all-output {
+  min-width: 0;
+  width: 100%;
+}
+
+.timetable-pdf-export {
+  box-sizing: border-box;
+  padding: 8px;
+  background: #fff;
+}
+
+.timetable-pdf-export .timetable-table-scroll {
+  max-width: none;
+  overflow: visible !important;
+}
+
+.timetable-all-selection-heading {
+  margin: 0 0 16px;
+  color: #173653;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.timetable-all-state {
+  margin: 0 auto;
+  color: #64748b;
+  text-align: center;
+}
+
+.timetable-all-empty {
+  box-sizing: border-box;
+  width: min(100%, 680px);
+  padding: 28px 20px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 14px;
+  background: #fff;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.timetable-all-table-scroll {
+  border: 1px solid #d7e2ee;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.timetable-all-result-table {
+  background: #fff;
+}
+
+.timetable-all-output .timetable-all-result-table th,
+.timetable-all-output .timetable-all-result-table td {
+  padding: 12px 14px;
+  border: 1px solid #d7e2ee;
+}
+
+.timetable-all-output .timetable-all-result-table thead th {
+  background: #0b5b94;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.timetable-all-output .timetable-all-result-table tbody tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+.timetable-all-output .timetable-all-result-table tbody tr:hover td {
+  background: #f1f7fc;
+}
+
+.timetable-all-day-name,
+.timetable-all-class-name {
+  background: #f1f6fb !important;
+  color: #173653;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.timetable-all-period-details {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  text-align: center;
+}
+
+.timetable-all-period-details strong {
+  color: #173653;
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.timetable-all-period-details span {
+  color: #64748b;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.timetable-all-period-details .timetable-all-period-time {
+  color: #9a3412;
+  font-weight: 600;
+}
+
+.timetable-daywise-section {
+  margin-bottom: 24px;
+  padding: clamp(14px, 2vw, 22px);
+  border: 1px solid #dfe7ef;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(25, 66, 102, 0.06);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.timetable-daywise-heading {
+  margin: 0 0 14px;
+  color: #07365f;
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.timetable-all-classes-grid-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.timetable-all-class-card {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid #dfe7ef;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(25, 66, 102, 0.06);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.timetable-all-class-heading {
+  margin: 0 0 12px;
+  color: #173653;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.timetable-all-classes-grid th,
+.timetable-all-classes-grid td {
+  padding: 6px;
+  font-size: 11px;
+}
+
+.timetable-all-classes-grid thead th {
+  background: #0b5b94;
+  color: #fff;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.timetable-all-short-day {
+  color: #173653;
+  font-weight: 700;
+}
+
+.timetable-all-classes-grid .timetable-all-period-details {
+  gap: 2px;
+}
+
+.timetable-all-classes-grid .timetable-all-period-details strong,
+.timetable-all-classes-grid .timetable-all-period-details span {
+  font-size: 10px;
+}
+
+@media print {
+  .timetable-table-scroll {
+    overflow: visible !important;
+  }
+
+  .timetable-aligned-table {
+    min-width: 0 !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .timetable-subject-form,
+  .timetable-assignment-form,
+  .timetable-class-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .timetable-subject-page {
+    padding: 24px 12px 72px !important;
+  }
+
+  .timetable-subject-form .timetable-primary-action {
+    width: 100%;
+  }
+
+  .timetable-subjects-table {
+    min-width: 100%;
+    table-layout: auto;
+  }
+
+  .timetable-assignment-page {
+    padding: 24px 12px 100px !important;
+  }
+
+  .timetable-assignment-intro {
+    margin-bottom: 20px;
+    font-size: 14px;
+  }
+
+  .timetable-assignment-card {
+    padding: 18px !important;
+  }
+
+  .timetable-assignment-form .timetable-primary-action {
+    width: 100% !important;
+    justify-self: stretch;
+  }
+
+  .timetable-assignment-data-heading {
+    margin-top: 28px;
+  }
+
+  .timetable-weekday-page {
+    padding: 12px 12px 80px;
+  }
+
+  .timetable-weekday-page .card-body,
+  .timetable-period-form-panel {
+    padding: 16px !important;
+  }
+
+  .timetable-period-settings {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch !important;
+    gap: 14px;
+  }
+
+  .timetable-period-count-field {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .timetable-save-actions button,
+  .timetable-period-form-actions button {
+    min-width: 120px;
+  }
+
+  .timetable-period-form-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end !important;
+  }
+
+  .timetable-class-page,
+  .timetable-teacher-page {
+    padding: 16px 12px 80px;
+  }
+
+  .timetable-all-page {
+    padding: 24px 12px 100px !important;
+  }
+
+  .timetable-all-heading {
+    margin-bottom: 20px;
+    font-size: 28px;
+  }
+
+  .timetable-all-form {
+    padding: 18px;
+  }
+
+  .timetable-all-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .timetable-all-actions {
+    margin-bottom: 20px;
+  }
+
+  .timetable-all-empty {
+    padding: 22px 16px;
+  }
+
+  .timetable-all-classes-grid-container {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .timetable-daywise-section {
+    padding: 14px;
+  }
+}

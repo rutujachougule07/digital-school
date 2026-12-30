@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import AlertMessage from '../../AlertMessage';
+import './MdmFormLayout.css';
 
 
                  
@@ -369,7 +370,7 @@ setAlertMessage('Data deleted successfully!');
     marginTop: '20px',
     padding: '8px 20px',
     fontSize: '14px',
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#0876d1',
     color: 'white',
     border: 'none',
     borderRadius: '4px',
@@ -390,7 +391,7 @@ setAlertMessage('Data deleted successfully!');
     marginTop: '20px',
     padding: '8px 16px',
     fontSize: '14px',
-    backgroundColor: '#d4a017',
+    backgroundColor: '#0876d1',
     color: '#fff',
     border: 'none',
     borderRadius: '4px',
@@ -415,13 +416,6 @@ setAlertMessage('Data deleted successfully!');
     border: '1px solid black'
   };
 
-  const rowStyle = {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '20px',
-    marginBottom: '30px',
-  };
-
   return (
     <div>
       {/* <Sidebar /> */}
@@ -429,12 +423,12 @@ setAlertMessage('Data deleted successfully!');
  <AlertMessage message={alertMessage} show={showAlert}/>
 
  
-      <div className='main-content-of-page'>
-        <div style={containerStyle}>
-          <h3 className='text-center mb-5' style={{ color:'#03365e', fontWeight:'600'}}> {language === "English" ? "Daily register  " : "दैनंदिन नोंदवही"}</h3>
+      <div className='main-content-of-page mdm-form-page'>
+        <div className="mdm-form-card" style={containerStyle}>
+          <h3 className='text-center mb-5'>{language === "English" ? "Daily register  " : "दैनंदिन नोंदवही"}</h3>
 
-          <div style={rowStyle}>
-            <div>
+          <div className="mdm-form-grid mdm-daily-fields">
+            <div className="mdm-form-field">
               <label htmlFor="date" style={labelStyle}>{language === "English" ? " Date " : "दिनांक"} :</label>
               <input
                 type="date"
@@ -447,7 +441,7 @@ setAlertMessage('Data deleted successfully!');
             </div>
 
             {/* Class Dropdown */}
-            <div>
+            <div className="mdm-form-field">
               <label htmlFor="class-select" style={labelStyle}>{language === "English" ? " Class " : "वर्ग "} :</label>
               <select
                 id="class-select"
@@ -463,7 +457,7 @@ setAlertMessage('Data deleted successfully!');
                 ))}
               </select>
             </div>
-            <div>
+            <div className="mdm-form-field">
               <label htmlFor="day" style={labelStyle}> {language === "English" ? " Day " : "वार "} :</label>
               <input
                 type="text"
@@ -476,9 +470,9 @@ setAlertMessage('Data deleted successfully!');
             </div>
           </div>
 
-          <div style={rowStyle}>
+          <div className="mdm-form-grid mdm-daily-secondary-fields">
                      
-            <div>
+            <div className="mdm-form-field">
   <label htmlFor="labharthiInput" style={labelStyle}>{language === "English" ? " Beneficiary " : "लाभार्थी "}:</label>
   <input
   type="number"
@@ -495,7 +489,7 @@ setAlertMessage('Data deleted successfully!');
 />
 
 </div>
-    <div>
+    <div className="mdm-form-field">
   <label htmlFor="menu" style={labelStyle}> {language === "English" ? " Menu " : "मेनू "}:</label>
   <div >
     {Object.keys(menu).length > 0 ? (
@@ -511,6 +505,7 @@ setAlertMessage('Data deleted successfully!');
           <hr/>
 
 
+          <div className="mdm-form-actions mdm-daily-actions">
           <button onClick={handleSave} style={buttonStyle}>Save</button>
           {tableData.length > 0 && (tableData[0] && tableData[0].labharthi) > 0 && ( 
             <button onClick={handleDelete} style={buttonStyleDelete}>Delete</button>
@@ -518,9 +513,11 @@ setAlertMessage('Data deleted successfully!');
          
           <button style={buttonStyleReport} onClick={handleReport}>Report</button>
           <button style={buttonStyleReport} onClick={handleReport2}>Rice Report</button>
+          </div>
 
         
-          <table style={tableStyle}>
+          <div className="mdm-table-scroll">
+          <table className="mdm-data-table" style={tableStyle}>
             <thead style={tableHeaderStyle}>
               <tr>
                 <th className='text-center fw-bold '  style={{...tableCellStyle, color: 'black'}}>{language === "English" ? " Menu Content " : "मेन्यू मधील धान्य"}</th>
@@ -552,6 +549,7 @@ setAlertMessage('Data deleted successfully!');
               </tr>
             </tbody>
           </table>
+          </div>
 
           {error && <p style={{ color: 'red' }}>{error}</p>}
         </div>

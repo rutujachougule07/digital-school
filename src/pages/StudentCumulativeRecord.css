@@ -2017,10 +2017,13 @@
   .scr-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (max-width: 780px) {
+@media (max-width: 900px) {
   .scr-page { padding: 1.15rem 0.9rem 4rem; }
   .scr-page-header { padding: 1.15rem; }
+  .scr-header-main { flex-basis: 100%; }
   .scr-header-actions { width: 100%; margin-left: 0; justify-content: space-between; }
+  .scr-title-divider { display: none; }
+  .scr-page-heading h1 span:last-child { display: block; width: 100%; }
   .scr-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
   .scr-stat-card { min-height: 7.25rem; padding: 1rem; }
   .scr-list-top { padding: 1.1rem 1rem; }

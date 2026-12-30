@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { subscribeFirestoreSync } from "../services/firestoreService";
 import "./SectionBackButton.css";
 
@@ -40,12 +40,6 @@ const sectionRoutes = {
     "/cbsesubjectcwise",
     "/promote",
   ],
-  "/mdm-reports": [
-    "/eggandbananareport",
-    "/chavreport",
-    "/bmireport",
-    "/certificate",
-  ],
   "/timetable-dashboard": [
     "/addsubject",
     "/timetableform",
@@ -73,10 +67,6 @@ const sectionLabels = {
   "/board-results": {
     English: "Back to Board Results",
     Marathi: "बोर्ड निकालांकडे परत",
-  },
-  "/mdm-reports": {
-    English: "Back to MDM Reports",
-    Marathi: "MDM अहवालांकडे परत",
   },
   "/timetable-dashboard": {
     English: "Back to Time Table",
@@ -172,7 +162,6 @@ const MODULE_PAGE_FLOWS = [
   {
     id: "mdm",
     pages: [
-      { path: "/mdm-reports", label: "MDM Reports", marathi: "MDM अहवाल" },
       { path: "/sadhyachasatha", label: "Current Stock", marathi: "सध्याचा साठा" },
       { path: "/aavaksatha", label: "Inward Stock", marathi: "आवक साठा" },
       { path: "/magani", label: "Demand", marathi: "मागणी" },
@@ -227,7 +216,6 @@ const MODULE_PAGE_FLOWS = [
 
 const SectionBackButton = () => {
   const { pathname } = useLocation();
-  const navigate = useNavigate();
   const currentPath = pathname.toLowerCase();
   const isHpcRoute = currentPath.startsWith("/hpc");
   const sectionPath = Object.keys(sectionRoutes).find((path) =>
@@ -244,17 +232,9 @@ const SectionBackButton = () => {
       )
     : null;
 
-  const currentIdx = activeFlow
-    ? activeFlow.pages.findIndex((p) => p.path.toLowerCase() === currentPath)
-    : -1;
-  const prevPage =
-    activeFlow && currentIdx > 0 ? activeFlow.pages[currentIdx - 1] : null;
-  const nextPage =
-    activeFlow && currentIdx >= 0 && currentIdx < activeFlow.pages.length - 1
-      ? activeFlow.pages[currentIdx + 1]
-      : null;
-
-  const showBar = Boolean(sectionPath || activeFlow);
+  const showBar = Boolean(
+    sectionPath || (activeFlow && syncStatus.status !== "idle")
+  );
 
   useEffect(() => {
     document.body.classList.toggle("has-section-back-button", showBar);
@@ -265,8 +245,6 @@ const SectionBackButton = () => {
 
   const language =
     localStorage.getItem("language") === "English" ? "English" : "Marathi";
-  const pageTitle = (p) => (language === "English" ? p.label : p.marathi);
-
   return (
     <div className="section-back-button-row" aria-label="Page navigation">
       <div className="section-nav-left">
@@ -275,40 +253,6 @@ const SectionBackButton = () => {
             <span aria-hidden="true">&larr;</span>
             {sectionLabels[sectionPath][language]}
           </Link>
-        ) : null}
-        {activeFlow ? (
-          <div className="section-page-stepper">
-            <button
-              type="button"
-              className="section-step-btn"
-              disabled={!prevPage}
-              onClick={() => prevPage && navigate(prevPage.path)}
-            >
-              &larr;{" "}
-              {prevPage
-                ? `${language === "English" ? "Prev" : "मागील"}: ${pageTitle(prevPage)}`
-                : language === "English"
-                  ? "Previous"
-                  : "मागील"}
-            </button>
-            <span className="section-step-indicator">
-              {currentIdx + 1} / {activeFlow.pages.length} ·{" "}
-              {pageTitle(activeFlow.pages[currentIdx])}
-            </span>
-            <button
-              type="button"
-              className="section-step-btn section-step-btn-next"
-              disabled={!nextPage}
-              onClick={() => nextPage && navigate(nextPage.path)}
-            >
-              {nextPage
-                ? `${language === "English" ? "Next" : "पुढील"}: ${pageTitle(nextPage)}`
-                : language === "English"
-                  ? "Next"
-                  : "पुढील"}{" "}
-              &rarr;
-            </button>
-          </div>
         ) : null}
       </div>
       {syncStatus.status !== "idle" ? (

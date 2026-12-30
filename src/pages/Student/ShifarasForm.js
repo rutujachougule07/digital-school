@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import printJS from 'print-js';
 import moment from 'moment';
+import "./StudentResponsive.css";
 import AlertMessage from '../../AlertMessage';
 import { FiPrinter, FiSearch } from 'react-icons/fi';
 
@@ -396,10 +397,10 @@ const ShifarasForm = () => {
   };
 
   return (
-    <div className="main-content-of-page" style={{ background: '#f3f5f9', minHeight: 'calc(100vh - 100px)', padding: '20px' }}>
+    <div className="main-content-of-page student-a4-document-page" style={{ background: '#f3f5f9', minHeight: 'calc(100vh - 100px)', padding: '20px' }}>
       <AlertMessage message={alertMessage} show={showAlert} />
 
-      <div style={{
+      <div className="student-a4-document-layout" style={{
         display: 'flex',
         gap: '25px',
         flexWrap: 'wrap',
@@ -407,7 +408,7 @@ const ShifarasForm = () => {
         margin: '0 auto'
       }}>
         {/* Left Side: Editable Form Panel */}
-        <div style={{
+        <div className="student-a4-document-panel" style={{
           flex: '1 1 450px',
           background: '#ffffff',
           borderRadius: '12px',
@@ -609,7 +610,7 @@ const ShifarasForm = () => {
         </div>
 
         {/* Right Side: Interactive Preview Sheet */}
-        <div style={{
+        <div className="student-a4-document-preview-panel" style={{
           flex: '2 1 600px',
           display: 'flex',
           flexDirection: 'column',
@@ -622,6 +623,7 @@ const ShifarasForm = () => {
           {/* Container styled like an A4 paper for user visibility */}
           <div
             id="cv-print-content"
+            className="student-a4-document-preview-paper"
             style={{
               background: '#fff',
               width: '210mm',

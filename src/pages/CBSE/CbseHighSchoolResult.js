@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Modal, Button } from 'react-bootstrap';
 import "../result/result.css";
+import "./CbseResponsive.css";
 import printJS from 'print-js'; // If using npm
 import AlertMessage from "../../AlertMessage";
 
@@ -1155,9 +1156,9 @@ useEffect(() => {
     <div>
       <AlertMessage message={alertMessage} show={showAlert} />
 
-      <div className=' main-content-of-page'>
+      <div className='main-content-of-page cbse-responsive-page cbse-highschool-page'>
         <h3 style={{ color: 'rgb(3, 54, 94)', textAlign: 'center' }}> {language === "English" ? " Exam Result " : "परीक्षेचा निकाल"}</h3>
-        <table className="table table-striped table-bordered">
+        <table className="table table-striped table-bordered cbse-filter-table">
           <tbody>
             <tr>
               <th style={{ width: 'calc(100% / 7)' }}> {language === "English" ? "Year " : "शैक्षणिक वर्ष  "}</th>
@@ -1259,7 +1260,7 @@ useEffect(() => {
 
 
       {selectedStudents.length > 0 && (
-  <div className="mt-4">
+  <div className="mt-4 cbse-result-table-scroll">
     <table className="table table-striped table-bordered custom-table">
       <thead>
         <tr>
@@ -1302,7 +1303,7 @@ useEffect(() => {
 )}
 
 
-        <Modal show={showModal} onHide={handleCloseModal} dialogClassName='modal-80w'>
+        <Modal show={showModal} onHide={handleCloseModal} dialogClassName='modal-80w cbse-result-modal'>
           <Modal.Header closeButton>
             <Modal.Title>{language === "English" ? "Exam Result " : "विद्यार्थ्यांचे निकाल"}</Modal.Title>
           </Modal.Header>

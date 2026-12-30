@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { db } from "../firebase";
 import { ref, onValue, set, remove, off } from "firebase/database";
 import AlertMessage from "../../AlertMessage";
+import "./TimetableTables.css";
 
 const WeekdayForm = () => {
   const [schoolData, setSchoolData] = useState(null);
@@ -687,8 +688,7 @@ const WeekdayForm = () => {
 
   return (
     <div
-      className="main-content-of-page"
-      style={{ display: "flex" }}
+      className="main-content-of-page timetable-weekday-page"
     >
       <AlertMessage message={alertMessage} show={showAlert}/>
       <div className="card shadow w-100 p-3">
@@ -697,53 +697,30 @@ const WeekdayForm = () => {
             Period Assign Timetable
           </h3>
 
-          <div
-            className="mb-5"
-            style={{
-              display: "flex",
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "center",
-              width: "100%",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center", marginRight:'20px'
-              }}
-            >
+          <div className="timetable-period-settings">
+            <div className="timetable-period-count-field">
               <label htmlFor="number-periods" className="form-label">
                 Number of Periods:
               </label>
               <input
                 type="number"
-                id="number-periods" style={{width:'130px'}}
-                className="form-control "
+                id="number-periods"
+                className="form-control"
                 value={numberOfPeriods}
                 onChange={handleNumberOfPeriodsChange}
               />
             </div>
 
-            <div >
-              <label
-                style={{
-                  fontWeight: "bold",
-                }}
-              >
+            <div className="timetable-year-field">
+              <label htmlFor="timetable-year" className="form-label">
                 Year:
               </label>
               <select
+                id="timetable-year"
                 name="year"
+                className="form-select"
                 value={selectedYear}
                 onChange={(e) => handleYearChange(e.target.value)}
-                style={{
-                  width: "140px",
-                  padding: "5px",
-                  borderRadius: "5px",
-                  border: "1px solid #cdc3c3",
-                }}
               >
                 <option value="">Select a Year</option>
                 {getYearOptions().map((year, index) => (
@@ -754,9 +731,9 @@ const WeekdayForm = () => {
               </select>
             </div>
 
-            <div style={{ marginLeft: "15px" }}>
+            <div className="timetable-save-actions">
               <button
-                className="btn btn-success"
+                className="btn btn-primary timetable-primary-action"
                 onClick={handleSaveNumberOfPeriods}
               >
                 Save
@@ -764,7 +741,7 @@ const WeekdayForm = () => {
             </div>
           </div>
           
-<div style={{boxShadow:"0px 4px 10px rgba(0, 0, 0, 0.3)", padding:'25px'}}>
+<div className="timetable-period-form-panel">
 
           <div className="row mb-4 mt-4">
             <div className="col-md-6">
@@ -809,8 +786,9 @@ const WeekdayForm = () => {
           {/* Period Input Form */}
           <div className="row mt-4">
             <div className="col-md-3">
-              <label>Period Name</label>
+              <label htmlFor="period-name">Period Name</label>
               <select
+                id="period-name"
                 className="form-control"
                 value={newPeriod.periodName}
                 onChange={(e) =>
@@ -827,8 +805,9 @@ const WeekdayForm = () => {
             </div>
 
             <div className="col-md-3">
-              <label>Start Time</label>
+              <label htmlFor="period-start-time">Start Time</label>
               <input
+                id="period-start-time"
                 type="time"
                 className="form-control"
                 value={newPeriod.startTime}
@@ -839,8 +818,9 @@ const WeekdayForm = () => {
             </div>
 
             <div className="col-md-3">
-              <label>End Time</label>
+              <label htmlFor="period-end-time">End Time</label>
               <input
+                id="period-end-time"
                 type="time"
                 className="form-control"
                 value={newPeriod.endTime}
@@ -849,8 +829,9 @@ const WeekdayForm = () => {
             </div>
 
             <div className="col-md-3">
-              <label>Class</label>
+              <label htmlFor="period-class">Class</label>
               <select
+                id="period-class"
                 className="form-control"
                 value={newPeriod.className}
                 onChange={(e) => handleClassChange(e.target.value)}
@@ -872,8 +853,9 @@ const WeekdayForm = () => {
           {/* Division and Subject Input */}
           <div className="row mt-4">
             <div className="col-md-3">
-              <label>Division</label>
+              <label htmlFor="period-division">Division</label>
               <select
+                id="period-division"
                 className="form-control"
                 value={newPeriod.division}
                 onChange={(e) => handleDivisionChange(e.target.value)}
@@ -889,8 +871,9 @@ const WeekdayForm = () => {
             </div>
 
             <div className="col-md-3">
-              <label>Subject</label>
+              <label htmlFor="period-subject">Subject</label>
               <select
+                id="period-subject"
                 className="form-control"
                 value={newPeriod.subject}
                 onChange={(e) => handlePeriodChange("subject", e.target.value)}
@@ -909,18 +892,17 @@ const WeekdayForm = () => {
             </div>
 
             <div
-              className="col-md-6"
-              style={{ display: "flex", gap: "15px", justifyContent: "start" }}
+              className="col-md-6 timetable-period-form-actions"
             >
               <button
-                className="btn btn-primary mt-4 w-30 btn-md"
+                className="btn btn-primary timetable-primary-action"
                 onClick={handleAddPeriod}
               >
                 Add Period
               </button>
 
               <button
-                className="btn btn-danger mt-4 w-30 btn-md gap-4"
+                className="btn btn-danger timetable-secondary-action"
                 onClick={handleResetForm}
               >
                 Reset
@@ -928,21 +910,14 @@ const WeekdayForm = () => {
             </div>
           </div>
 </div>
-            <style jsx>{`
-                .table th, .table td {
-                  border:1px solid black;
-                }
-            `}</style>
             
           {filteredPeriods.length > 0 && (
             <div
-              className="mt-5"
-              style={{ overflowX: "auto" , paddingTop:'70px'}}
+              className="mt-5 timetable-table-scroll timetable-period-table-wrapper"
             >
-              <h5 className="text-center">Assigned Periods</h5>
+              <h5 className="timetable-period-table-heading">Assigned Periods</h5>
               <table
-                className="table table-bordered table-hover"
-                style={{ overflowX: "auto", display: "block", height: "280px" }}
+                className="table table-bordered table-hover timetable-aligned-table timetable-period-assignment-table"
               >
                 <thead>
                   <tr>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Modal, Button } from "react-bootstrap";
 import "../result/result.css";
+import "./IcseResultsResponsive.css";
 import SubjectAlignment from "../result/SubjectAlignment";
 import AlertMessage from "../../AlertMessage";
 import { useCallback } from 'react';
@@ -1064,10 +1065,10 @@ return (
          <SubjectAlignment onClose={() => setShowSubjectAlignment(false)} />
        )}
        <div>
-         <div className=" main-content-of-page" >
+         <div className="main-content-of-page icse-responsive-page icse-mark-entry-page">
            <h3 style={{color:'rgb(3, 54, 94)', textAlign:'center'}} > {language === "English" ? "Icse Marks Entry" : "गुण नोंदणी"}</h3>
-           <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', gap: '20px' }}>
-             <table className="table table-striped table-bordered" style={{ flex: '2' }}>
+           <div className="icse-mark-entry-layout" style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', gap: '20px' }}>
+             <table className="table table-striped table-bordered icse-filter-table" style={{ flex: '2' }}>
                <tbody>
                  <tr>
                    <th>{language === "English" ? "Academic Year " : "शैक्षणिक वर्ष"}</th>
@@ -1201,7 +1202,7 @@ return (
              </table>
  
              {showDefaultSubjects && (
-     <div style={{ flex: '1' }}>
+     <div className="icse-default-subjects" style={{ flex: '1' }}>
          {/* <h2 style={{ fontSize: '16px' }}>{language === "English" ? "Subjects" : "विषय"}</h2> */}
          <table className="table table-bordered" style={{ fontSize: '14px', borderCollapse: 'collapse' }}> {/* Set table font size and collapse borders */}
              <thead>
@@ -1273,7 +1274,7 @@ return (
          <Modal
            show={showModal}
            onHide={handleCloseModal}
-           dialogClassName="modal-90w"
+           dialogClassName="modal-90w icse-mark-entry-modal"
          >       
            <Modal.Header closeButton>
            
@@ -1445,7 +1446,7 @@ return (
          <Modal
            show={showGradeModal}
            onHide={() => setShowGradeModal(false)}
-           dialogClassName="modal-80w"
+           dialogClassName="modal-80w icse-mark-entry-modal"
          >
           <Modal.Header closeButton>
                     

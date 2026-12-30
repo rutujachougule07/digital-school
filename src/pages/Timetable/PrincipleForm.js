@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { db } from "../firebase";
 import { ref, onValue } from "firebase/database";
+import "./TimetableTables.css";
 
 const PrincipleForm = () => {
   const [selectedType, setSelectedType] = useState(""); // "class" or "teacher"
@@ -17,6 +18,9 @@ const PrincipleForm = () => {
   const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   const [currentTimetable, setCurrentTimetable] = useState({});
   const [isFieldsVisible, setIsFieldsVisible] = useState(false);
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
+  const [pdfDownloadError, setPdfDownloadError] = useState("");
+  const [pdfDownloadSuccess, setPdfDownloadSuccess] = useState("");
   const udiseNumber = localStorage.getItem("udiseNumber");
   const [boardType, setBoardType] = useState(localStorage.getItem("boardType") || ""); // Add boardType state
   const [allTimetables, setAllTimetables] = useState({});
@@ -247,82 +251,101 @@ const [isAllClassTimetable, setIsAllClassTimetable] = useState(false); // New st
     setSelectedDivision(e.target.value);
   };
 
-   const printStyles = `
-    @media print {
-      body * {
-        visibility: hidden;
-      }
-      #print-content, #print-content * {
-        visibility: visible;
-      }
-      #print-content {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        height: 100%;
-        margin: 0;
-        padding: 0;
-      }
-      .no-print {
-        display: none !important;
-      }
-      @page {
-        size: legal landscape;
-        margin: 5mm;
-      }
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        page-break-inside: avoid;
-        font-size: 10pt;
-      }
-      th, td {
-        border: 1px solid #000;
-        padding: 3px;
-        text-align: center;
-      }
-      th {
-        background-color:rgb(65, 143, 29) !important;
-      }
-      h3 {
-        margin: 5px 0;
-        page-break-after: avoid;
-      }
-    }
-  `;
+  const handleDownloadPdf = async () => {
+    setPdfDownloadError("");
+    setPdfDownloadSuccess("");
+    setIsDownloadingPdf(true);
 
-  // Modified handlePrint function
-  const handlePrint = () => {
-    const printContent = document.getElementById("print-content").outerHTML;
-    const originalContent = document.body.innerHTML;
-    
-    document.body.innerHTML = `
-      <style>${printStyles}</style>
-      <div id="print-content">
-        ${printContent}
-      </div>
-    `;
-    
-    window.print();
-    document.body.innerHTML = originalContent;
+    const pdfContent = document.getElementById("print-content");
+    let originalWidth = "";
+
+    try {
+      if (!pdfContent) {
+        throw new Error("Timetable content is unavailable.");
+      }
+
+      originalWidth = pdfContent.style.width;
+      const tableWidths = Array.from(
+        pdfContent.querySelectorAll("table"),
+        (table) => table.scrollWidth
+      );
+      const exportWidth = Math.max(pdfContent.clientWidth, ...tableWidths);
+      pdfContent.classList.add("timetable-pdf-export");
+      pdfContent.style.width = `${exportWidth}px`;
+
+      const module = await import("html2pdf.js");
+      const html2pdf = module.default || module;
+      if (typeof html2pdf !== "function") {
+        throw new Error("The PDF generator is unavailable.");
+      }
+
+      const selection =
+        selectedType === "class"
+          ? selectedClass === "All"
+            ? "all-classes"
+            : `${selectedClass || "class"}-${selectedDivision || "all-divisions"}`
+          : selectedType === "teacher"
+            ? selectedTeacher || "teacher"
+            : selectedType || "all";
+      const filenameSuffix =
+        String(selection)
+          .trim()
+          .replace(/[^a-zA-Z0-9_-]+/g, "-")
+          .replace(/^-+|-+$/g, "") || "all";
+
+      await html2pdf()
+        .set({
+          margin: 8,
+          filename: `all-timetable-${filenameSuffix}.pdf`,
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            logging: false,
+            backgroundColor: "#ffffff",
+            windowWidth: exportWidth,
+          },
+          jsPDF: {
+            unit: "mm",
+            format:
+              selectedType === "class" && selectedClass === "All"
+                ? "a3"
+                : "legal",
+            orientation: "landscape",
+          },
+          pagebreak: { mode: ["css", "legacy"] },
+        })
+        .from(pdfContent)
+        .save();
+
+      setPdfDownloadSuccess("Timetable PDF downloaded.");
+    } catch (error) {
+      console.error("All timetable PDF download failed:", error);
+      setPdfDownloadError("Could not download the PDF. Please try again.");
+    } finally {
+      if (pdfContent) {
+        pdfContent.style.width = originalWidth;
+        pdfContent.classList.remove("timetable-pdf-export");
+      }
+      setIsDownloadingPdf(false);
+    }
   };
 
   // Render timetable for class/division
   const renderClassTimetable = () => {
     return weekdays.map((weekday) => (
       <tr key={weekday}>
-        <td style={{fontSize:'14px', padding:'10px', border:'1px solid gray'}}>{weekday}</td>
+        <td className="timetable-all-day-name">{weekday}</td>
         {periods.map((period, colIndex) => {
           const periodData = currentTimetable[weekday]?.[period];
           return (
-            <td style={{border:'1px solid gray'}} key={colIndex}>
+            <td className="timetable-all-period-cell" key={colIndex}>
               {periodData && periodData.subject !== "-" ? (
-                <>
-                  <div style={{fontSize:'14px'}}><b>{periodData.subject}</b></div>
-                  <div style={{fontSize:'12px'}}>{periodData.teacher}</div>
-                  <div style={{fontSize:'14px', color:'#cf3030'}}>{periodData.time}</div>
-                </>
+                <div className="timetable-all-period-details">
+                  <strong>{periodData.subject}</strong>
+                  <span>{periodData.teacher}</span>
+                  <span className="timetable-all-period-time">{periodData.time}</span>
+                </div>
               ) : (
                 "-"
               )}
@@ -336,17 +359,19 @@ const [isAllClassTimetable, setIsAllClassTimetable] = useState(false); // New st
   const renderTeacherTimetable = () => {
     return weekdays.map((weekday) => (
       <tr key={weekday}>
-        <td  style={{fontSize:'14px', padding:'10px', border:'1px solid gray'}}>{weekday}</td>
+        <td className="timetable-all-day-name">{weekday}</td>
         {periods.map((period, colIndex) => {
           const periodData = timetableData.find((item) => item.day === weekday && item.period === period);
           return (
-            <td style={{border:'1px solid gray'}} key={colIndex}>
+            <td className="timetable-all-period-cell" key={colIndex}>
               {periodData ? (
-                <>
-                  <div style={{fontSize:'14px'}}><b>{periodData.subject}</b></div>
-                  <div style={{fontSize:'12px'}}>{periodData.class} {boardType !== "ICSE" ? periodData.division :  "DVCO"}</div>
-                  <div style={{fontSize:'14px'}}>{periodData.startTime} - {periodData.endTime}</div>
-                </>
+                <div className="timetable-all-period-details">
+                  <strong>{periodData.subject}</strong>
+                  <span>{periodData.class} {boardType !== "ICSE" ? periodData.division : "DVCO"}</span>
+                  <span className="timetable-all-period-time">
+                    {periodData.startTime} - {periodData.endTime}
+                  </span>
+                </div>
               ) : (
                 "-"
               )}
@@ -418,14 +443,15 @@ const [isAllClassTimetable, setIsAllClassTimetable] = useState(false); // New st
       if (!hasData) return null; // Skip rendering if no data for this day
   
       return (
-        <div key={day} style={{ marginBottom: "40px" }}>
-          <h3 style={{ textAlign: "center", color: "#2f792f" }}>{day}</h3>
-          <table style={{ borderCollapse: "collapse", width: "100%", backgroundColor: "#f9f9f9" }}>
+        <section key={day} className="timetable-daywise-section">
+          <h3 className="timetable-daywise-heading">{day}</h3>
+          <div className="timetable-table-scroll">
+          <table className="timetable-aligned-table timetable-period-grid timetable-all-result-table timetable-daywise-grid">
             <thead>
               <tr>
-                <th style={{ border: "1px solid gray", backgroundColor: "#2f792f", color: "white", padding: "10px" }}>Class</th>
+                <th>Class</th>
                 {periods.map((p) => (
-                  <th key={p} style={{ border: "1px solid gray", backgroundColor: "#2f792f", color: "white", padding: "10px" }}>Period {p}</th>
+                  <th key={p}>Period {p}</th>
                 ))}
               </tr>
             </thead>
@@ -442,17 +468,17 @@ const [isAllClassTimetable, setIsAllClassTimetable] = useState(false); // New st
 
     return (
       <tr key={classDiv}>
-        <td style={{ border: "1px solid gray", padding: "10px", fontWeight: "bold" }}>{classDiv}</td>
+        <td className="timetable-all-class-name">{classDiv}</td>
         {periods.map((p) => {
           const entry = classDayData?.[p];
           return (
-            <td key={p} style={{ border: "1px solid gray", padding: "8px", fontSize: "13px" }}>
+            <td key={p} className="timetable-all-period-cell">
               {entry?.subject && entry.subject !== "-" ? (
-                <>
-                  <div><strong>{entry.subject}</strong></div>
-                  <div>{entry.teacher}</div>
-                  <div style={{ color: "#cf3030" }}>{entry.time}</div>
-                </>
+                <div className="timetable-all-period-details">
+                  <strong>{entry.subject}</strong>
+                  <span>{entry.teacher}</span>
+                  <span className="timetable-all-period-time">{entry.time}</span>
+                </div>
               ) : ""}
             </td>
           );
@@ -463,61 +489,30 @@ const [isAllClassTimetable, setIsAllClassTimetable] = useState(false); // New st
 </tbody>
 
           </table>
-        </div>
+          </div>
+        </section>
       );
     });
   };
   
   const renderAllTimetables = () => {
     return (
-      <div style={{ 
-        display: 'grid', 
-        gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
-        gap: '10px',
-        fontSize: '10px'
-      }}>
+      <div className="timetable-all-classes-grid-container">
         {Object.keys(allTimetables).map((classDiv) => {
           const classDayData = allTimetables[classDiv];
 
           return (
-            <div key={classDiv} style={{ 
-              margin: "5px", 
-              breakInside: 'avoid',
-              pageBreakInside: 'avoid'
-            }}>
-              <h3 style={{ 
-                textAlign: "center", 
-                color: "#2f792f",
-                fontSize: '12px',
-                margin: '5px 0'
-              }}>
+            <section key={classDiv} className="timetable-all-class-card">
+              <h3 className="timetable-all-class-heading">
                 {classDiv}
               </h3>
-              <table style={{ 
-                borderCollapse: "collapse", 
-                width: "100%", 
-                backgroundColor: "#f9f9f9",
-                fontSize: '10px'
-              }}>
+              <div className="timetable-table-scroll">
+              <table className="timetable-aligned-table timetable-period-grid timetable-all-classes-grid">
                 <thead>
                   <tr>
-                    <th style={{ 
-                      border: "1px solid gray", 
-                      backgroundColor: "#2f792f", 
-                      color: "white", 
-                      padding: "3px",
-                      fontSize: '10px'
-                    }}>
-                      Day
-                    </th>
+                    <th>Day</th>
                     {periods.map((p) => (
-                      <th key={p} style={{ 
-                        border: "1px solid gray", 
-                        backgroundColor: "#2f792f", 
-                        color: "white", 
-                        padding: "3px",
-                        fontSize: '10px'
-                      }}>
+                      <th key={p}>
                         P{p}
                       </th>
                     ))}
@@ -526,36 +521,21 @@ const [isAllClassTimetable, setIsAllClassTimetable] = useState(false); // New st
                 <tbody>
                   {weekdays.map((day) => (
                     <tr key={day}>
-                      <td style={{ 
-                        fontSize: '10px', 
-                        padding: '5px', 
-                        border: '1px solid gray',
-                        fontWeight: 'bold'
-                      }}>
+                      <td className="timetable-all-short-day">
                         {day.slice(0,3)}
                       </td>
                       {periods.map((period) => {
                         const periodData = classDayData[day]?.[period];
                         return (
-                          <td style={{ 
-                            border: '1px solid gray',
-                            padding: '3px'
-                          }} key={period}>
+                          <td className="timetable-all-period-cell" key={period}>
                             {periodData && periodData.subject !== "-" ? (
-                              <>
-                                <div style={{ fontSize: '9px' }}>
-                                  <b>{periodData.subject}</b>
-                                </div>
-                                <div style={{ fontSize: '8px' }}>
-                                  {periodData.teacher}
-                                </div>
-                                <div style={{ 
-                                  fontSize: '8px', 
-                                  color: '#cf3030'
-                                }}>
+                              <div className="timetable-all-period-details">
+                                <strong>{periodData.subject}</strong>
+                                <span>{periodData.teacher}</span>
+                                <span className="timetable-all-period-time">
                                   {periodData.time}
-                                </div>
-                              </>
+                                </span>
+                              </div>
                             ) : (
                               "-"
                             )}
@@ -566,7 +546,8 @@ const [isAllClassTimetable, setIsAllClassTimetable] = useState(false); // New st
                   ))}
                 </tbody>
               </table>
-            </div>
+              </div>
+            </section>
           );
         })}
       </div>
@@ -576,105 +557,123 @@ const [isAllClassTimetable, setIsAllClassTimetable] = useState(false); // New st
 
 
   return (
-    <div className="main-content-of-page" style={{ display: "flex", flexDirection: "column"}}>
-      <div style={{ padding: "20px" }}>
-        <h2 style={{ fontFamily: "Arial, sans-serif", marginBottom: "20px", textAlign: "center" }}>
-          All Timetable
-        </h2>
-        <h3 id="print-heading" style={{ textAlign: "center" }}></h3> {/* Add this line */}
-        <form style={{ margin:"auto",display: "flex", flexDirection: "column", gap: "10px", marginBottom: "20px", maxWidth:'600px', boxShadow:'2px 1px 9px 2px gray', padding:'20px'}}>
-          <label className="no-print" style={{ fontWeight: "bold" }}>Select Type:</label>
-          <select
-            className="no-print"
-            onChange={(e) => setSelectedType(e.target.value)}
-            value={selectedType}
-            style={{ padding: "5px", border: "1px solid #ccc", borderRadius: "5px" }}
-          >
-            <option value="">--Select--</option>
-            <option value="class">Class</option>
-            <option value="teacher">Teacher</option>
-            <option value="daywise">Day Wise</option>
-
-          </select>
-
-          {selectedType === "class" && (
-            <>
-              <label className="no-print" style={{ fontWeight: "bold" }}>Select Class:</label>
+    <div className="main-content-of-page timetable-all-page">
+      <div className="timetable-all-container">
+        <h2 className="timetable-all-heading">All Timetable</h2>
+        <form className={`timetable-all-form no-print timetable-all-form-${selectedType || "empty"}`}>
+          <div className="timetable-all-form-grid">
+            <div className="timetable-all-field">
+              <label htmlFor="timetable-type" className="no-print">
+                Select Type:
+              </label>
               <select
+                id="timetable-type"
                 className="no-print"
-                onChange={handleClassChange}
-                value={selectedClass}
-                style={{ padding: "5px", border: "1px solid #ccc", borderRadius: "5px" }}
+                onChange={(e) => setSelectedType(e.target.value)}
+                value={selectedType}
               >
-                <option value="">--Select Class--</option>
-                <option value="All">All</option>
-                {classOptions.map((className) => (
-                  <option key={className} value={className}>
-                    {className}
-                  </option>
-                ))}
+                <option value="">--Select--</option>
+                <option value="class">Class</option>
+                <option value="teacher">Teacher</option>
+                <option value="daywise">Day Wise</option>
               </select>
+            </div>
 
-              <label className="no-print" style={{ fontWeight: "bold" }}>Select Division:</label>
-              <select
-                className="no-print"
-                onChange={handleDivisionChange}
-                value={selectedDivision}
-                style={{ padding: "5px", border: "1px solid #ccc", borderRadius: "5px" }}
-              >
-                <option value="">--Select Division--</option>
-                {divisionOptions.map((division) => (
-                  <option key={division} value={division}>
-                    {division}
-                  </option>
-                ))}
-              </select>
-            </>
-          )}
+            {selectedType === "class" && (
+              <>
+                <div className="timetable-all-field">
+                  <label htmlFor="timetable-class" className="no-print">
+                    Select Class:
+                  </label>
+                  <select
+                    id="timetable-class"
+                    className="no-print"
+                    onChange={handleClassChange}
+                    value={selectedClass}
+                  >
+                    <option value="">--Select Class--</option>
+                    <option value="All">All</option>
+                    {classOptions.map((className) => (
+                      <option key={className} value={className}>
+                        {className}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-          {selectedType === "teacher" && (
-            <>
-              <label className="no-print" style={{ fontWeight: "bold" }}>Select Teacher:</label>
-              <select
-                className="no-print"
-                onChange={handleTeacherChange}
-                value={selectedTeacher}
-                style={{ padding: "5px", border: "1px solid #ccc", borderRadius: "5px" }}
-              >
-                <option value="">--Select Teacher--</option>
-                {teacherOptions.map((teacher) => (
-                  <option key={teacher} value={teacher}>
-                    {teacher}
-                  </option>
-                ))}
-              </select>
-            </>
-          )}
+                <div className="timetable-all-field">
+                  <label htmlFor="timetable-division" className="no-print">
+                    Select Division:
+                  </label>
+                  <select
+                    id="timetable-division"
+                    className="no-print"
+                    onChange={handleDivisionChange}
+                    value={selectedDivision}
+                  >
+                    <option value="">--Select Division--</option>
+                    {divisionOptions.map((division) => (
+                      <option key={division} value={division}>
+                        {division}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </>
+            )}
+
+            {selectedType === "teacher" && (
+              <div className="timetable-all-field">
+                <label htmlFor="timetable-teacher" className="no-print">
+                  Select Teacher:
+                </label>
+                <select
+                  id="timetable-teacher"
+                  className="no-print"
+                  onChange={handleTeacherChange}
+                  value={selectedTeacher}
+                >
+                  <option value="">--Select Teacher--</option>
+                  {teacherOptions.map((teacher) => (
+                    <option key={teacher} value={teacher}>
+                      {teacher}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
         </form>
-         <button 
-        onClick={handlePrint} 
-        className="no-print"
-        style={{ 
-          padding: "8px 15px", 
-          backgroundColor: "#2f792f", 
-          color: "white", 
-          border: "none", 
-          borderRadius: "5px", 
-          cursor: "pointer", 
-          margin: "10px 0",
-          fontSize: '14px'
-        }}
-      >
-        Print Timetable
-      </button>
-        <div id="print-content">
+
+        <div className="timetable-form-actions timetable-all-actions no-print">
+          {pdfDownloadError && (
+            <p className="timetable-pdf-error" role="alert">
+              {pdfDownloadError}
+            </p>
+          )}
+          {pdfDownloadSuccess && (
+            <p className="timetable-pdf-success" role="status">
+              {pdfDownloadSuccess}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={handleDownloadPdf}
+            disabled={isDownloadingPdf}
+            className="no-print btn btn-primary timetable-primary-action"
+          >
+            {isDownloadingPdf ? "Generating PDF..." : "Download PDF"}
+          </button>
+        </div>
+
+        <div id="print-content" className="timetable-all-output">
         {selectedType === "daywise" && (boardType !== "icse" || boardType !== "cbse")? (
   renderDaywiseTables()
 ) : (selectedType === "class" && selectedClass && selectedDivision && (boardType !== "icse" || boardType !== "cbse") ) ||
    (selectedType === "teacher" && selectedTeacher && (boardType !== "icse" || boardType !== "cbse")) ? (
 
             <>
-            <h5>{selectedType === "class"  && (
+            <h5 className="timetable-all-selection-heading">{selectedType === "class"  && (
               <>
               <span>Class:- {selectedClass} {" "} {selectedDivision}</span>
               </>
@@ -686,12 +685,13 @@ const [isAllClassTimetable, setIsAllClassTimetable] = useState(false); // New st
               </>
             )}
             </h5>
-            <table style={{ borderCollapse: "collapse", height: "100%", overflowX: "auto", mwidth: "100%", textAlign: "center", backgroundColor: "#f9f9f9", boxShadow: "0 4px 8px rgba(0, 0, 0, 0.4)"}}>
+            <div className="timetable-table-scroll timetable-all-table-scroll">
+            <table className="timetable-aligned-table timetable-period-grid timetable-all-result-table">
               <thead>
                 <tr>
-                  <th style={{ padding: "7px", backgroundColor: "#2f792f", color: "white", border: "1px solid gray", textAlign: "center", minWidth: "120px" }}>Day</th>
+                  <th>Day</th>
                   {periods.map((period) => (
-                    <th key={period} style={{ padding: "7px", backgroundColor: "#2f792f", color: "white", border: "1px solid gray", textAlign: "center", minWidth: "120px" }}>
+                    <th key={period}>
                       Period {period}
                     </th>
                   ))}
@@ -701,13 +701,16 @@ const [isAllClassTimetable, setIsAllClassTimetable] = useState(false); // New st
                 {selectedType === "teacher" ? renderTeacherTimetable() : renderClassTimetable()}
               </tbody>
             </table>
+            </div>
              </>
             ) : (selectedType === "class" && selectedClass === "All") ? (
               renderAllTimetables() // Render all timetables when "All" is selected
             ) : isLoading ? (
-              <p>Loading...</p>
+              <p className="timetable-all-state" role="status">Loading timetable...</p>
             ) : (
-              <p>No data available</p>
+              <p className="timetable-all-state timetable-all-empty" role="status">
+                No data available
+              </p>
             )}
           </div>
 

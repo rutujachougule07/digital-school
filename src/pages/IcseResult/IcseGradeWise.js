@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import "../result/result.css";
+import "./IcseResultsResponsive.css";
 import AlertMessage from "../../AlertMessage";
 
 function IcseResult() {
@@ -513,11 +514,11 @@ function IcseResult() {
   return (
     <div>
       <AlertMessage message={alertMessage} show={showAlert} />
-      <div className='main-content-of-page'>
+      <div className='main-content-of-page icse-responsive-page icse-gradewise-page'>
         <h3 style={{ color: 'rgb(3, 54, 94)', textAlign: 'center' }}>
           {language === "English" ? "ICSE Gradewise Result" : " ICSE श्रेणीनिहाय निकाल"}
         </h3>
-        <table className="table table-striped table-bordered" style={{width:'60%'}}>
+        <table className="table table-striped table-bordered icse-filter-table">
           <tbody>
             <tr>
               <th>{language === "English" ? "Year " : "शैक्षणिक वर्ष  "}</th>
@@ -593,10 +594,10 @@ function IcseResult() {
           </tbody>
         </table>
         <div style={{textAlign:'right'}}>
-          <button onClick={handlePrint}>Print</button>
+          <button className="btn btn-primary icse-grade-print" onClick={handlePrint}>Print</button>
         </div>
         {gradeTableData.length > 0 && (
-          <div className="mt-4" style={{margin:'auto',marginBottom:'30px', padding:'30px 10px', boxShadow: '0 4px 15px rgba(0, 0, 0, 0.2)',width:'100%' , overflowX:'scroll'}}>
+          <div className="mt-4 icse-result-table-scroll" style={{margin:'auto',marginBottom:'30px', padding:'30px 10px', boxShadow: '0 4px 15px rgba(0, 0, 0, 0.2)',width:'100%' , overflowX:'scroll'}}>
             <div id='printableTable'>
               <h4 style={{textAlign:'center'}}>{selectedExamName} Result</h4>
               

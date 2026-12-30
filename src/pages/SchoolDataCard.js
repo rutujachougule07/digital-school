@@ -320,7 +320,7 @@ useEffect(() => {
     >
     <Container fluid className="p-4">
       <Row className="home-summary-cards mb-4">
-        <Col md={6} xl={3}>
+        <Col xs={6} md={6} xl={3}>
           <Card className="home-summary-card home-summary-card--students">
             <Card.Body>
               <div className="home-summary-card-top">
@@ -336,7 +336,7 @@ useEffect(() => {
             </Card.Body>
           </Card>
         </Col>
-        <Col md={6} xl={3}>
+        <Col xs={6} md={6} xl={3}>
           <Card className="home-summary-card home-summary-card--teachers">
             <Card.Body>
               <div className="home-summary-card-top">
@@ -352,7 +352,7 @@ useEffect(() => {
             </Card.Body>
           </Card>
         </Col>
-        <Col md={6} xl={3}>
+        <Col xs={6} md={6} xl={3}>
           <Card className="home-summary-card home-summary-card--attendance">
             <Card.Body>
               <div className="home-summary-card-top">
@@ -374,7 +374,7 @@ useEffect(() => {
             </Card.Body>
           </Card>
         </Col>
-        <Col md={6} xl={3}>
+        <Col xs={6} md={6} xl={3}>
           <Card className="home-summary-card home-summary-card--homework">
             <Card.Body>
               <div className="home-summary-card-top">

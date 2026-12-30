@@ -406,6 +406,7 @@ if (guest2) {
 
   return (
     <div
+      className="student-certificate-canvas-wrap"
       style={{
         display: 'flex',
         flexDirection: 'column',
@@ -699,6 +700,7 @@ if (guest2) {
       >
         <canvas
           ref={canvasRef}
+          className="student-certificate-canvas"
           style={{
             display: 'block',
           }}

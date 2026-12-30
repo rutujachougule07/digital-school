@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { db } from '../firebase';
 import { ref, set, onValue, update, get, push } from 'firebase/database';
+import './TimetableTables.css';
 
 function AddSubject() {
   const [boardType, setBoardType] = useState('');
@@ -168,13 +169,14 @@ function AddSubject() {
   };
 // ?
   const containerStyle = {
-    padding: '30px',
-    maxWidth: '700px',
-    margin: 'auto',
+    padding: 'clamp(20px, 3vw, 36px)',
+    maxWidth: '820px',
+    margin: '0 auto',
     fontFamily: 'Segoe UI, sans-serif',
-    backgroundColor: '#f9f9f9',
-    borderRadius: '12px',
-    boxShadow: '0 0 10px rgba(0,0,0,0.1)'
+    backgroundColor: '#fff',
+    border: '1px solid #e2e8f0',
+    borderRadius: '16px',
+    boxShadow: '0 12px 32px rgba(15, 54, 94, 0.1)'
   };
 
   const formGroupStyle = {
@@ -183,39 +185,46 @@ function AddSubject() {
 
   const labelStyle = {
     display: 'block',
-    marginBottom: '8px',
+    marginBottom: '7px',
+    color: '#334155',
     fontWeight: '600',
-    fontSize: '15px',
+    fontSize: '14px',
   };
 
   const inputStyle = {
     width: '100%',
-    padding: '10px',
-    borderRadius: '5px',
-    border: '1px solid #ccc',
-    fontSize: '14px',
+    minHeight: '46px',
+    padding: '10px 12px',
+    borderRadius: '8px',
+    border: '1px solid #cbd5e1',
+    backgroundColor: '#fff',
+    color: '#173653',
+    fontSize: '15px',
   };
 
   const buttonStyle = {
-    padding: '10px 20px',
+    minWidth: '130px',
+    minHeight: '44px',
+    padding: '10px 22px',
     fontSize: '15px',
-    backgroundColor: '#007bff',
+    fontWeight: '600',
+    backgroundColor: '#0b5b94',
     color: '#fff',
     border: 'none',
-    borderRadius: '5px',
+    borderRadius: '8px',
     cursor: 'pointer',
-    marginTop: '10px'
+    marginTop: '0'
   };
 
   const tableStyle = {
     width: '100%',
     borderCollapse: 'collapse',
-    marginTop: '30px',
+    marginTop: '16px',
   };
 
   const thTdStyle = {
-    border: '1px solid #ccc',
-    padding: '10px',
+    border: '1px solid #d7e2ee',
+    padding: '12px 16px',
     textAlign: 'left',
     fontSize: '14px',
   };
@@ -227,12 +236,13 @@ function AddSubject() {
   };
 
   return (
-    <div className="main-content-of-page">
-    <div style={containerStyle}>
+    <div className="main-content-of-page timetable-subject-page">
+    <div className="timetable-subject-card" style={containerStyle}>
       
-      <h3  style={{ color:'#03365e', fontWeight:'600', textAlign:'center'}}>{language==="English"? "Add Subject": "विषय भरा"}</h3>
+      <h3 className="timetable-page-heading">{language==="English"? "Add Subject": "विषय भरा"}</h3>
       
 
+      <div className="timetable-subject-form">
       <div style={formGroupStyle}>
         <label style={labelStyle}>{language==="English"? "Year": "वर्ष"} :</label>
         <select value={year} onChange={(e) => setYear(e.target.value)} style={inputStyle}>
@@ -270,14 +280,19 @@ function AddSubject() {
           type="text"
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
+          placeholder={language==="English" ? "Enter subject name" : "विषयाचे नाव लिहा"}
           style={inputStyle}
         />
       </div>
 
-      <button onClick={handleSaveSubject} style={buttonStyle}>Save</button>
+      <div className="timetable-form-actions">
+        <button className="timetable-primary-action" onClick={handleSaveSubject} style={buttonStyle}>Save</button>
+      </div>
+      </div>
 
-      <h3 style={{ marginTop: '40px', color: '#333' }}>{language==="English"? "All Subjects": "सर्व विषय"} </h3>
-      <table style={tableStyle}>
+      <h3 className="timetable-section-heading">{language==="English"? "All Subjects": "सर्व विषय"} </h3>
+      <div className="timetable-table-scroll">
+      <table className="timetable-aligned-table timetable-subjects-table" style={tableStyle}>
         <thead>
           <tr>
             <th style={{...thTdStyle, fontWeight:'bold'}}>ID </th>
@@ -285,14 +300,21 @@ function AddSubject() {
           </tr>
         </thead>
         <tbody>
-        {savedSubjects.map((savedSubject, index) => (
-    <tr key={index}>
-      <td style={thTdStyle}>{index + 1}</td> {/* Display serial number */}
-      <td style={thTdStyle}>{savedSubject.name}</td>
-    </tr>
-  ))}
+        {savedSubjects.length > 0 ? savedSubjects.map((savedSubject, index) => (
+          <tr key={index}>
+            <td style={thTdStyle}>{index + 1}</td>
+            <td style={thTdStyle}>{savedSubject.name}</td>
+          </tr>
+        )) : (
+          <tr>
+            <td className="timetable-empty-state" colSpan="2">
+              {language === "English" ? "No subjects added yet." : "अजून कोणतेही विषय जोडलेले नाहीत."}
+            </td>
+          </tr>
+        )}
         </tbody>
       </table>
+      </div>
     </div>
     </div>
   );

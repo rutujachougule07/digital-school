@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import printJS from 'print-js';
 import moment from 'moment';
+import "./StudentResponsive.css";
 import AlertMessage from '../../AlertMessage';
 import { FiPrinter, FiSearch } from 'react-icons/fi';
 
@@ -388,12 +389,12 @@ const Form15A = () => {
   };
 
   return (
-    <div className="main-content-of-page" style={{ background: '#f3f5f9', minHeight: 'calc(100vh - 100px)', padding: '20px' }}>
+    <div className="main-content-of-page student-a4-document-page" style={{ background: '#f3f5f9', minHeight: 'calc(100vh - 100px)', padding: '20px' }}>
       <AlertMessage message={alertMessage} show={showAlert} />
 
-      <div style={{ display: 'flex', gap: '25px', flexWrap: 'wrap', maxWidth: '1400px', margin: '0 auto' }}>
+      <div className="student-a4-document-layout" style={{ display: 'flex', gap: '25px', flexWrap: 'wrap', maxWidth: '1400px', margin: '0 auto' }}>
         {/* Form Panel */}
-        <div style={{ flex: '1 1 450px', background: '#ffffff', borderRadius: '12px', boxShadow: '0 4px 15px rgba(0,0,0,0.08)', padding: '25px' }}>
+        <div className="student-a4-document-panel" style={{ flex: '1 1 450px', background: '#ffffff', borderRadius: '12px', boxShadow: '0 4px 15px rgba(0,0,0,0.08)', padding: '25px' }}>
           <h3 style={{ color: '#03365e', marginBottom: '20px', fontWeight: 600 }}>Form 15A Generator</h3>
 
           <div style={{ marginBottom: '20px' }}>
@@ -505,12 +506,12 @@ const Form15A = () => {
         </div>
 
         {/* Preview Panel */}
-        <div style={{ flex: '2 1 600px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <div className="student-a4-document-preview-panel" style={{ flex: '2 1 600px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           <span style={{ background: '#03365e', color: '#fff', padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: 'bold', marginBottom: '10px' }}>
             LIVE PREVIEW
           </span>
 
-          <div id="form-15a-print-content" style={previewContainerStyle}>
+          <div id="form-15a-print-content" className="student-a4-document-preview-paper" style={previewContainerStyle}>
             <div style={{
               display: 'flex',
               alignItems: 'center',

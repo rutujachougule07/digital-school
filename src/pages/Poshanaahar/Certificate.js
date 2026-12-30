@@ -2,6 +2,8 @@ import {  useLocation } from 'react-router-dom';
 import React, { useState, useEffect } from 'react';
 // import Sidebar from '../../components/Sidebar'
 import axios from 'axios';
+import './MdmRecordBook.css';
+import { downloadMdmReportPdf } from './mdmReportPdf';
 
 function ChavReport() {
   const location = useLocation();
@@ -166,112 +168,23 @@ function ChavReport() {
       handleFetchStudentCount();
     }, [selectedMonth, selectedYear]); 
   
-  const handlePrint = () => {
-    const printContent = document.querySelector('.modal-content');
-  
-    if (printContent) {
-      const cloneContent = printContent.cloneNode(true);
-  
-      const schoolName = cloneContent.querySelector('p');
-      const otherDetails = cloneContent.querySelectorAll('p');
-  
-      otherDetails.forEach((p, index) => {
-        if (index !== 0) { // Exclude the school name
-          p.style.fontWeight = 'normal'; 
-        }
-      });
-  
-      if (schoolName) {
-        schoolName.innerHTML = `<h5 style="font-size: 16px; margin-top: 10px;">${schoolData.schoolName}</h5>`;
-      }
-  
-      // Add month and year to the print content
-      const monthYearSection = cloneContent.querySelector('.Monthname');
-      if (monthYearSection) {
-        monthYearSection.innerHTML = `
-          ${language === "English" ? "Month: " : "महिना: "} 
-          ${months[selectedMonth].label} 
-          ${selectedYear}
-        `;
-      }
-      const textareaElement = cloneContent.querySelector('textarea');
-      if (textareaElement) {
-        const valueDiv = document.createElement('div');
-        valueDiv.textContent = textareavalue; // Use the state value
-        textareaElement.parentNode.replaceChild(valueDiv, textareaElement);
-      }
-  
-      const printWindow = window.open('', '', 'height=600,width=840');
-      printWindow.document.write(`
-        <html>
-          <head>
-            <title>Print Modal Content</title>
-            <style>
-              @page {
-                size: A4 portrait;
-                margin: 3mm;
-              }
-              body {
-                font-family: Arial, sans-serif;
-                margin: 0;
-              }
-              .modal-content {
-                margin: 20px;
-              }
-              thead {
-                background-color: #F0F0F0;
-                align-text:center;
-              }
-                 tbody, textarea {
-                align-text:center;
-                color:black;
-                
-              }
-              .tip-style {
-                text-align: center;
-                font-size: 12px;
-                margin-top: 20px;
-              }
-              #month-select {
-                margin-right: -30px;
-              }
-              .Monthname {
-                margin-left: 20px;
-              }
-                td, th, tr{
-                border:1px solid black;
-              }
-               
-              .certmaindiv{
-                margin-top:80px !important;
-              }
-                .Dailyrgposhan{
-                margin-top:0;
-                }
-               
-            </style>
-          </head>
-          <body>
-            ${cloneContent.outerHTML}
-          </body>
-        </html>
-      `);
-      printWindow.document.close();
-      printWindow.focus();
-      printWindow.print();
-      printWindow.close();
-    } else {
-      console.error('Print content not found');
-    }
+  const handleDownload = async () => {
+    await downloadMdmReportPdf({
+      element: document.querySelector(".modal-content"),
+      filename: `Mdm_Certificate_${selectedYear}_${String(selectedMonth).padStart(2, "0")}.pdf`,
+      orientation: "landscape",
+      language,
+    });
   };
   
 
   return (
     <div>
       {/* <Sidebar /> */}
-      <div className="main-content-of-page">
+      <div className="main-content-of-page mdm-register-page mdm-certificate-page">
         {showModal && (
           <div
+            className="mdm-register-report-page"
             style={{
               position: "fixed",
               top: "0",
@@ -286,6 +199,7 @@ function ChavReport() {
             }}
           >
             <div
+              className="mdm-register-report-dialog"
               style={{
                 backgroundColor: "#fff",
                 padding: "30px",
@@ -297,8 +211,9 @@ function ChavReport() {
                 position: "relative",
               }}
             >
-              <div className="modal-content">
+              <div className="modal-content mdm-register-report-content">
                 <table
+                  className="mdm-register-report-table mdm-certificate-report-table"
                   style={{
                     width: "100%",
                     borderCollapse: "collapse",
@@ -314,6 +229,7 @@ function ChavReport() {
                       <tr>
                         <th
                           colSpan="10"
+                          className="mdm-register-report-heading"
                           style={{
                             color: "black",
                             padding: "5px",
@@ -689,9 +605,10 @@ function ChavReport() {
                 </div>
               </div>
 
-              <div style={{ textAlign: "right", marginTop: "20px" }}>
+              <div className="mdm-register-print-actions" style={{ textAlign: "right", marginTop: "20px" }}>
                 <button
-                  onClick={handlePrint}
+                  className="mdm-register-print-button"
+                  onClick={handleDownload}
                   style={{
                     padding: "12px 20px",
                     backgroundColor: "#007BFF",
@@ -705,7 +622,7 @@ function ChavReport() {
                     marginRight: "10px",
                   }}
                 >
-                  Print
+                  {language === "English" ? "Download PDF" : "PDF डाउनलोड करा"}
                 </button>
               </div>
             </div>

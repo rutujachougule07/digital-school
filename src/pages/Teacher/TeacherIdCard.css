@@ -1,0 +1,189 @@
+.teacher-id-card-page {
+  box-sizing: border-box;
+  min-height: calc(100vh - 70px);
+  padding: 28px 24px 96px;
+  background: #eef2f7;
+}
+
+.teacher-id-card-panel {
+  box-sizing: border-box;
+  width: min(100%, 1400px);
+  margin: 0 auto;
+  padding: 24px 28px;
+  border: 1px solid #dce5ef;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(15, 42, 70, 0.1);
+}
+
+.teacher-id-card-heading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+}
+
+.teacher-id-card-heading h3 {
+  margin: 0;
+  color: #173a5e;
+  font-size: clamp(23px, 2.5vw, 30px);
+  font-weight: 700;
+  text-align: center;
+}
+
+.teacher-id-card-reset,
+.teacher-id-card-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  transition: background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.teacher-id-card-reset {
+  position: absolute;
+  right: 0;
+  background: #dc3545;
+}
+
+.teacher-id-card-reset:hover {
+  background: #bd2736;
+}
+
+.teacher-id-card-preview-area {
+  width: min(100%, 1400px);
+  margin: 20px auto 0;
+}
+
+.teacher-id-card-document {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.teacher-id-card-document #print-content.main-content-of-page {
+  box-sizing: border-box;
+  float: none;
+  width: 100%;
+  max-width: 100%;
+  min-height: 230px;
+  margin: 0;
+  padding: 18px;
+  overflow-x: auto;
+  border: 1px solid #dce5ef;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(15, 42, 70, 0.07);
+}
+
+.teacher-id-card-print-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.teacher-id-card-empty {
+  display: grid;
+  box-sizing: border-box;
+  min-height: 190px;
+  margin: 0;
+  padding: 24px;
+  place-items: center;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  background: #f8fafc;
+  color: #64748b;
+  text-align: center;
+}
+
+.teacher-id-card-actions {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  gap: 12px;
+}
+
+.teacher-id-card-actions button {
+  min-width: 140px;
+}
+
+.teacher-id-card-next {
+  background: #64748b;
+}
+
+.teacher-id-card-next:hover {
+  background: #475569;
+}
+
+.teacher-id-card-print {
+  background: #176da8;
+}
+
+.teacher-id-card-print:hover {
+  background: #0e5689;
+}
+
+@media (max-width: 640px) {
+  .teacher-id-card-page {
+    padding: 16px 12px 78px;
+  }
+
+  .teacher-id-card-panel {
+    padding: 18px 14px;
+  }
+
+  .teacher-id-card-heading {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .teacher-id-card-reset {
+    position: static;
+    width: 100%;
+  }
+
+  .teacher-id-card-preview-area {
+    margin-top: 14px;
+  }
+
+  .teacher-id-card-document #print-content.main-content-of-page {
+    min-height: 200px;
+    padding: 12px;
+  }
+
+  .teacher-id-card-actions {
+    flex-direction: column;
+  }
+
+  .teacher-id-card-actions button {
+    width: 100%;
+  }
+}
+
+@media print {
+  .teacher-id-card-page,
+  .teacher-id-card-panel,
+  .teacher-id-card-preview-area,
+  .teacher-id-card-document #print-content.main-content-of-page {
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: #fff;
+  }
+}

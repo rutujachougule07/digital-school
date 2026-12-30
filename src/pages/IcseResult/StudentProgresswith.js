@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import 'chart.js/auto';
 import AlertMessage from "../../AlertMessage";
+import "./IcseResultsResponsive.css";
 import { Line, Bar } from 'react-chartjs-2';
 
 // import './fullreport.css';
@@ -671,17 +672,17 @@ function StudentProgress() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', marginTop: '80px' }}>
+    <div className="icse-student-progress-page">
       {/* <Sidebar /> */}
       <AlertMessage message={alertMessage} show={showAlert} />
 
-      <div style={{ flex: 1, overflow: 'hidden', display: 'flex', justifyContent: 'center', alignItems: 'flex-start' }}>
-        <div style={{ padding: '20px', fontFamily: 'Arial, sans-serif', width: '800px', height: '100%', overflowY: 'auto' }}>
-          <div className="p-4 bg-light rounded shadow">
+      <div className="icse-progress-shell">
+        <div className="icse-progress-content">
+          <div className="p-4 bg-light rounded shadow icse-progress-card">
             <h3 style={{ color: 'rgb(3, 54, 94)', fontWeight: '600' }} className="text-center mb-4">{language === "English" ? "Student Progress" : "विद्यार्थ्यांची प्रगती"}</h3>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-              <div style={{ width: '50%', paddingRight: '10px' }}>
+            <div className="icse-progress-filter-layout">
+              <div className="icse-progress-filter-column">
                 <table className="table table-bordered mb-4" style={{ width: '100%', marginLeft: '0px' }}>
                   <tbody>
                     <tr>
@@ -750,7 +751,7 @@ function StudentProgress() {
 
             </div>
 
-            <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
+            <div className="icse-progress-student-list">
               <table
                 className={`table table-bordered ${!(classValue && divisionValue) ? 'disabled-table' : ''
                   }`}
@@ -796,7 +797,7 @@ function StudentProgress() {
       </div>
 
       {showPopup && selectedStudent && (
-        <div style={{
+        <div className="icse-progress-popup" style={{
           position: 'fixed',
           top: 0,
           left: 0,
@@ -810,7 +811,7 @@ function StudentProgress() {
           zIndex: 1000,
           animation: 'fadeIn 0.3s ease-in-out',
         }}>
-          <div style={{
+          <div className="icse-progress-popup-card" style={{
             display: 'flex',
             flexDirection: 'column',
             background: 'linear-gradient(135deg, #f0f4ff, #dff6ff)',
@@ -848,7 +849,7 @@ function StudentProgress() {
               </div>
             ) : (
               <div>
-                <div style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between' }}>
+                <div className="icse-progress-popup-summary" style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between' }}>
                   <div style={{ flex: 1, paddingRight: '30px' }}>
                     <h2 style={{ marginBottom: '10px', color: '#333', fontWeight: 'bold' }}>
                       {`${selectedStudent.stdName} ${selectedStudent.stdFather} ${selectedStudent.stdSurname}`}
@@ -876,7 +877,7 @@ function StudentProgress() {
                     )}
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'start', justifyContent: 'start', width: '47%', height: '280px', marginRight: '20px' }}>
+                  <div className="icse-progress-chart" style={{ display: 'flex', alignItems: 'start', justifyContent: 'start', width: '47%', height: '280px', marginRight: '20px' }}>
                     <Line
                       data={generateAttendanceChartData(selectedStudent.attendanceRecords)}
                       options={{
@@ -909,8 +910,8 @@ function StudentProgress() {
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'row', justifyContent: 'start' }}>
-                  <div style={{ display: 'flex', alignItems: 'start', justifyContent: 'start', width: '47%', height: '280px', marginLeft: '20px' }}>
+                <div className="icse-progress-popup-charts" style={{ display: 'flex', flexDirection: 'row', justifyContent: 'start' }}>
+                  <div className="icse-progress-chart" style={{ display: 'flex', alignItems: 'start', justifyContent: 'start', width: '47%', height: '280px', marginLeft: '20px' }}>
                     <Line
                       data={{
                         datasets: [
@@ -988,7 +989,7 @@ function StudentProgress() {
                     />
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'end', justifyContent: 'end', width: '50%', height: '280px' }}>
+                  <div className="icse-progress-chart" style={{ display: 'flex', alignItems: 'end', justifyContent: 'end', width: '50%', height: '280px' }}>
                     {renderBarGraph(selectedStudent.totalMarks, selectedStudent.totalObtainedMarks, selectedStudent.percentages)}
                   </div>
                 </div>

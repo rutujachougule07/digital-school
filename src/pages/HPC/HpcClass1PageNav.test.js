@@ -59,7 +59,7 @@ describe("Page-to-page routing navigation", () => {
     );
   });
 
-  it("renders Previous and Next module page-to-page controls in SectionBackButton", () => {
+  it("hides page-to-page controls while retaining the section back link", () => {
     render(
       <MemoryRouter initialEntries={["/presentysheet"]}>
         <Routes>
@@ -76,8 +76,9 @@ describe("Page-to-page routing navigation", () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText("2 / 6 · Daily Sheet")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /Next: Attendance Report/i }));
-    expect(screen.getByTestId("location-probe").textContent).toBe("/presentyreport");
+    expect(screen.getByRole("link", { name: /Back to Attendance/i })).toBeTruthy();
+    expect(screen.queryByText("2 / 6 · Daily Sheet")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Next: Attendance Report/i })).toBeNull();
+    expect(screen.getByTestId("location-probe").textContent).toBe("/presentysheet");
   });
 });

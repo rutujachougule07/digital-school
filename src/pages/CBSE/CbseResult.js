@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Modal, Button } from 'react-bootstrap';
 import "../result/result.css";
+import "./CbseResponsive.css";
 import AlertMessage from "../../AlertMessage";
 import { db, ref, set } from '../firebase';
 import resultBackground from '../../assets/images/Result6.png';
@@ -1681,10 +1682,10 @@ const CbseResult = () => {
       {/* <Sidebar /> */}
       <AlertMessage message={alertMessage} show={showAlert} />
 
-      <div className=' main-content-of-page'>
+      <div className='main-content-of-page cbse-responsive-page cbse-primary-result-page'>
         <h3 style={{ color: 'rgb(3, 54, 94)' }} className="title"> {language === "English" ? " CBSE Progress Sheet" : "प्रगति पत्र"}</h3>
 
-        <table className="table table-striped table-bordered" >
+        <table className="table table-striped table-bordered cbse-filter-table" >
           <tbody>
             <tr>
               <th> {language === "English" ? "Academic Year " : "शैक्षणिक वर्ष"}</th>
@@ -1794,7 +1795,7 @@ const CbseResult = () => {
         </table>
 
         {selectedStudents.length > 0 && (
-          <div className="mt-4">
+          <div className="mt-4 cbse-result-table-scroll">
             <table className="table table-striped table-bordered custom-table">
               <thead>
                 <tr>
@@ -1822,7 +1823,7 @@ const CbseResult = () => {
             </table>
           </div>
         )}
-        <Modal show={showModal} onHide={handleCloseModal} dialogClassName='modal-80w'>
+        <Modal show={showModal} onHide={handleCloseModal} dialogClassName='modal-80w cbse-result-modal'>
           <Modal.Header closeButton>
             <Modal.Title>{language === "English" ? "Student Results " : "विद्यार्थ्यांचे निकाल"}</Modal.Title>
           </Modal.Header>

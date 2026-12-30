@@ -1,0 +1,270 @@
+.add-staff-page {
+  box-sizing: border-box;
+  padding-bottom: 96px;
+}
+
+.add-staff-card {
+  box-sizing: border-box;
+  width: min(100%, 900px);
+  margin: 24px auto 36px;
+  padding: 28px;
+  border: 1px solid #d6e0ea;
+  border-radius: 16px;
+  background: #f8fafc;
+  box-shadow: 0 8px 24px rgba(15, 42, 70, 0.1);
+}
+
+.add-staff-close-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+
+.add-staff-close,
+.add-staff-submit,
+.add-staff-cancel,
+.add-staff-row-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  border: 0;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.add-staff-close {
+  width: 42px;
+  min-height: 42px;
+  background: #dc3545;
+  color: #fff;
+  font-size: 18px;
+}
+
+.add-staff-heading,
+.add-staff-table-heading {
+  color: #173a5e;
+  font-weight: 700;
+  text-align: center;
+}
+
+.add-staff-heading {
+  margin: 0 0 24px;
+  font-size: 27px;
+}
+
+.add-staff-feedback {
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  border: 1px solid;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.add-staff-feedback--error {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.add-staff-feedback--success {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.add-staff-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.add-staff-field {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+
+.add-staff-field label {
+  margin: 0;
+  color: #334b63;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.add-staff-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #1e293b;
+  font: inherit;
+}
+
+.add-staff-input:focus {
+  border-color: #2c75a8;
+  outline: 3px solid rgba(44, 117, 168, 0.16);
+}
+
+.add-staff-form-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.add-staff-submit,
+.add-staff-cancel {
+  min-width: 120px;
+  padding: 10px 22px;
+  font-size: 16px;
+}
+
+.add-staff-submit {
+  background: #03365e;
+  color: #fff;
+}
+
+.add-staff-submit:hover {
+  background: #075081;
+}
+
+.add-staff-cancel {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.add-staff-table-section {
+  box-sizing: border-box;
+  width: min(100%, 1120px);
+  margin: 0 auto 32px;
+}
+
+.add-staff-table-heading {
+  margin: 0 0 16px;
+  font-size: 24px;
+}
+
+.add-staff-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #d9e2ec;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(15, 42, 70, 0.07);
+}
+
+.add-staff-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.add-staff-table th,
+.add-staff-table td {
+  padding: 12px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #334155;
+  text-align: center;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.add-staff-table th {
+  background: #eaf2f9;
+  color: #173a5e;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.add-staff-table th:nth-child(1) {
+  width: 28%;
+}
+
+.add-staff-table th:nth-child(2) {
+  width: 24%;
+}
+
+.add-staff-table th:nth-child(3) {
+  width: 28%;
+}
+
+.add-staff-table th:nth-child(4) {
+  width: 20%;
+}
+
+.add-staff-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.add-staff-table tbody tr:hover td {
+  background: #f8fbfe;
+}
+
+.add-staff-table .add-staff-empty {
+  padding: 20px;
+  color: #64748b;
+}
+
+.add-staff-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.add-staff-row-action {
+  min-height: 36px;
+  padding: 7px 12px;
+  color: #fff;
+}
+
+.add-staff-row-action--edit {
+  background: #1976d2;
+}
+
+.add-staff-row-action--delete {
+  background: #dc3545;
+}
+
+.add-staff-row-action--more {
+  background: #198754;
+}
+
+@media (max-width: 640px) {
+  .add-staff-card {
+    margin: 16px auto 28px;
+    padding: 20px 16px;
+  }
+
+  .add-staff-heading {
+    font-size: 23px;
+  }
+
+  .add-staff-field {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+
+  .add-staff-form-actions {
+    flex-direction: column;
+  }
+
+  .add-staff-submit,
+  .add-staff-cancel {
+    width: 100%;
+  }
+
+  .add-staff-table-heading {
+    font-size: 21px;
+  }
+}

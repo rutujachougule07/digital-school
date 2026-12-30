@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { db } from "../firebase";
 import { ref, push, set, onValue, getDatabase } from "firebase/database";
 import { ToastContainer, toast } from "react-toastify";
+import "./TimetableTables.css";
 
 const TimetableForm = () => {
   const [formData, setFormData] = useState({
@@ -311,65 +312,26 @@ const TimetableForm = () => {
 
 
   return (
-    <div
-      className="main-content-of-page"
-      style={{
-        padding: "90px 40px",
-        maxWidth: "90%",
-        margin: "auto",
-        fontFamily: "Arial, sans-serif",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-        alignItems: "center",
-      }}
-    >
+    <div className="main-content-of-page timetable-assignment-page">
       <ToastContainer />
-      <h2
-        style={{
-          textAlign: "center",
-          marginBottom: "20px",
-          color: "#333",
-          fontFamily: "noto naskh arabic",
-        }}
-      >
-        Assign Class & Subject to Teacher
+      <h2 className="timetable-assignment-heading">
+        Assign Class &amp; Subject to Teacher
       </h2>
-      <div
-        style={{
-          background: "#fff",
-          width: "50%",
-          padding: "20px",
-          borderRadius: "10px",
-          border: "1px solid black",
-          boxShadow: "0px 4px 10px rgba(0, 0, 0, 0.2)", 
-        }}
-      >
+      <p className="timetable-assignment-intro">
+        Select a year and connect a teacher with their class and subject.
+      </p>
+      <div className="timetable-assignment-card">
         <form
+          className="timetable-assignment-form"
           onSubmit={handleSubmit}
-          style={{ width: "50%", margin: "0 auto" }}
         >
-          <div style={{ marginBottom: "15px" }}>
-            <label
-              style={{
-                display: "block",
-                fontWeight: "bold",
-                marginBottom: "5px",
-              }}
-            >
-              Year:
-            </label>
+          <div className="timetable-form-field">
+            <label htmlFor="assignment-year">Year:</label>
             <select
+              id="assignment-year"
               name="year"
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
-              style={{
-                width: "100%",
-                padding: "10px",
-                borderRadius: "5px",
-                border: "1px solid black",
-                boxShadow: "0px 2px 5px rgba(0, 0, 0, 0.2)",
-              }}
             >
               <option value="">Select a Year</option>
               {getYearOptions().map((year, index) => (
@@ -380,27 +342,13 @@ const TimetableForm = () => {
             </select>
           </div>
 
-          <div style={{ marginBottom: "15px" }}>
-            <label
-              style={{
-                display: "block",
-                fontWeight: "bold",
-                marginBottom: "5px",
-              }}
-            >
-              Teacher:
-            </label>
+          <div className="timetable-form-field">
+            <label htmlFor="assignment-teacher">Teacher:</label>
             <select
+              id="assignment-teacher"
               name="teacher"
               value={formData.teacher}
               onChange={handleChange}
-              style={{
-                width: "100%",
-                padding: "10px",
-                borderRadius: "5px",
-                border: "1px solid black",
-                boxShadow: "0px 2px 5px rgba(0, 0, 0, 0.2)",
-              }}
             >
               <option value="">Select a Teacher</option>
               {teachers.map((teacherName, index) => (
@@ -411,88 +359,48 @@ const TimetableForm = () => {
             </select>
           </div>
 
-          <div style={{ marginBottom: "15px" }}>
-            <label
-              style={{
-                display: "block",
-                fontWeight: "bold",
-                marginBottom: "5px",
-              }}
-            >
-              Class:
-            </label>
+          <div className="timetable-form-field">
+            <label htmlFor="assignment-class">Class:</label>
             <select
-    name="class"
-    value={formData.class} // Ensure this is controlled by formData
-    onChange={handleChange}
-    style={{
-      width: "100%",
-      padding: "10px",
-      borderRadius: "5px",
-      border: "1px solid black",
-      boxShadow: "0px 2px 5px rgba(0, 0, 0, 0.2)", // Added box shadow
-    }}
-  >
-    <option value="">Select a Class</option>
-    {classes.map((classItem, index) => (
-      <option key={index} value={classItem}>
-        {classItem}
-      </option>
-    ))}
-  </select>
+              id="assignment-class"
+              name="class"
+              value={formData.class}
+              onChange={handleChange}
+            >
+              <option value="">Select a Class</option>
+              {classes.map((classItem, index) => (
+                <option key={index} value={classItem}>
+                  {classItem}
+                </option>
+              ))}
+            </select>
           </div>
-          <div style={{ marginBottom: "15px" }}>
-            <label
-              style={{
-                display: "block",
-                fontWeight: "bold",
-                marginBottom: "5px",
-              }}
-            >
-              Division:
-            </label>
+
+          <div className="timetable-form-field">
+            <label htmlFor="assignment-division">Division:</label>
             <select
+              id="assignment-division"
               name="division"
               value={formData.division}
               onChange={handleChange}
               disabled={!formData.class || uniqueDivisions.length === 0}
-              style={{
-                width: "100%",
-                padding: "10px",
-                borderRadius: "5px",
-                border: "1px solid black",
-                boxShadow: "0px 2px 5px rgba(0, 0, 0, 0.2)", 
-              }}
             >
-               <option value="">Select a Division</option>
-    {uniqueDivisions.map((division, index) => (
-      <option key={index} value={division}>
-        {division}
-      </option>
-    ))}
-  </select>
+              <option value="">Select a Division</option>
+              {uniqueDivisions.map((division, index) => (
+                <option key={index} value={division}>
+                  {division}
+                </option>
+              ))}
+            </select>
           </div>
-          <div style={{ marginBottom: "15px" }}>
-            <label
-              style={{
-                display: "block",
-                fontWeight: "bold",
-                marginBottom: "5px",
-              }}
-            >
-              Subject:
-            </label>
+
+          <div className="timetable-form-field">
+            <label htmlFor="assignment-subject">Subject:</label>
             <select
+              id="assignment-subject"
               name="subject"
               value={formData.subject}
               onChange={handleChange}
-              style={{
-                width: "100%",
-                padding: "10px",
-                borderRadius: "5px",
-                border: "1px solid black",
-                boxShadow: "0px 2px 5px rgba(0, 0, 0, 0.2)", // Added box shadow
-              }}
             >
               <option value="">Select a Subject</option>
               {Object.values(subjects)
@@ -506,124 +414,54 @@ const TimetableForm = () => {
           </div>
           <button
             type="submit"
-            style={{
-              width: "50%",
-              padding: "10px",
-              background: "#4CAF50",
-              color: "#fff",
-              border: "1px solid black",
-              borderRadius: "5px",
-              boxShadow: "0px 3px 6px rgba(0, 0, 0, 0.3)", // Added box shadow
-              cursor: "pointer",
-              fontWeight: "bold",
-              padding: "10px 20px",
-
-              color: "white",
-              border: "none",
-              borderRadius: "4px",
-              cursor: "pointer",
-              display: "block", // Ensures the button behaves as a block-level element
-              margin: "0 auto",
-            }}
+            className="timetable-primary-action"
           >
-            Submit
+            Save Assignment
           </button>
         </form>
       </div>
 
-      <h3
-        style={{
-          marginTop: "30px",
-          color: "#333",
-          display: "flex",
-          justifyContent: "center",
-          fontFamily: "emoji",
-        }}
-      >
+      <h3 className="timetable-assignment-data-heading">
         Saved Data
       </h3>
       
+<div className="timetable-table-scroll">
 <table
-      style={{
-        width: "100%",
-        borderCollapse: "collapse",
-        marginTop: "10px",
-        background: "#fff",
-        border: "1px solid black",
-        boxShadow: "0px 4px 10px rgba(0, 0, 0, 0.2)",
-      }}
+      className="timetable-aligned-table timetable-assignment-table"
     >
       <thead>
         <tr>
-          <th
-            style={{
-              border: "1px solid black",
-              padding: "10px",
-              textAlign: "center",
-              fontWeight: "bold",
-              backgroundColor: "#CFE2FF",
-            }}
-          >
-            Teacher
-          </th>
-          <th
-            style={{
-              border: "1px solid black",
-              padding: "10px",
-              textAlign: "center",
-              fontWeight: "bold",
-              backgroundColor: "#CFE2FF",
-            }}
-          >
-            Class
-          </th>
+          <th>Teacher</th>
+          <th>Class</th>
           {(schoolData1 === "icse" || schoolData1 === "cbse") && (
-            <th
-              style={{
-                border: "1px solid black",
-                padding: "10px",
-                textAlign: "center",
-                fontWeight: "bold",
-                backgroundColor: "#CFE2FF",
-              }}
-            >
-              Division
-            </th>
+            <th>Division</th>
           )}
-          <th
-            style={{
-              border: "1px solid black",
-              padding: "10px",
-              textAlign: "center",
-              fontWeight: "bold",
-              backgroundColor: "#CFE2FF",
-            }}
-          >
-            Subject
-          </th>
+          <th>Subject</th>
         </tr>
       </thead>
       <tbody>
-        {teacherAssignments.map((row, index) => (
+        {teacherAssignments.length === 0 ? (
+          <tr>
+            <td
+              className="timetable-assignment-empty-state"
+              colSpan={schoolData1 === "icse" || schoolData1 === "cbse" ? 4 : 3}
+            >
+              No assignments saved yet.
+            </td>
+          </tr>
+        ) : teacherAssignments.map((row, index) => (
           <tr key={index}>
-            <td style={{ border: "1px solid black", padding: "10px" }}>
-              {row.teacher}
-            </td>
-            <td style={{ border: "1px solid black", padding: "10px" }}>
-              {row.class}
-            </td>
+            <td>{row.teacher}</td>
+            <td>{row.class}</td>
             {(schoolData1 === "icse" || schoolData1 === "cbse") && (
-              <td style={{ border: "1px solid black", padding: "10px" }}>
-                {row.division || "-"} 
-              </td>
+              <td>{row.division || "-"}</td>
             )}
-            <td style={{ border: "1px solid black", padding: "10px" }}>
-              {row.subject}
-            </td>
+            <td>{row.subject}</td>
           </tr>
         ))}
       </tbody>
     </table>
+    </div>
 
     </div>
   );

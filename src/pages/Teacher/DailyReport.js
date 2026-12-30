@@ -1,8 +1,64 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { getDatabase, ref as dbRef, update } from "firebase/database";
+import "./DailyReport.css";
+
+const MobileReportDropdown = ({ label, value, options, onChange }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const triggerRef = useRef(null);
+
+  return (
+    <div
+      className="daily-report-mobile-dropdown"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setIsOpen(false);
+        }
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          setIsOpen(false);
+          triggerRef.current?.focus();
+        }
+      }}
+    >
+      <button
+        ref={triggerRef}
+        type="button"
+        className="daily-report-mobile-trigger"
+        aria-label={label}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen((open) => !open)}
+      >
+        <span>{options.find((option) => option.value === value)?.label || label}</span>
+        <span className="daily-report-mobile-chevron" aria-hidden="true">⌄</span>
+      </button>
+      {isOpen && (
+        <div className="daily-report-mobile-options" role="listbox" aria-label={label}>
+          {options.map((option) => (
+            <button
+              key={option.value || "empty"}
+              type="button"
+              role="option"
+              aria-selected={value === option.value}
+              className={`daily-report-mobile-option${value === option.value ? " is-selected" : ""}`}
+              onClick={() => {
+                onChange(option.value);
+                setIsOpen(false);
+                triggerRef.current?.focus();
+              }}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
 
 function DailyReport() {
   const [employeeDetails, setEmployeeDetails] = useState({});
@@ -240,146 +296,151 @@ console.log("totalStaffData",totalStaffData);
   const handleClose = () => {
     navigate(-1);
   };
-  
 
+  const handleReportChange = (reportType) => {
+    switch (reportType) {
+      case 'Total Staff Report':
+        handleTotalStaffReport();
+        break;
+      case 'Attendance Staff Report':
+        handleAttendanceStaffReport();
+        break;
+      case 'Male Staff Report':
+        handleMaleStaffReport();
+        break;
+      case 'Female Staff Report':
+        handleFemaleStaffReport();
+        break;
+      case 'Date Of Joining Report':
+        navigate('/date-of-join-report', {
+          state: {
+            adminmob: localStorage.getItem('adminmob'),
+            branchId: udiseNumber,
+            employeeDetails: getEmployeeDetailsForBranch().map(employee => ({
+              empmobile: employee.adminmob,
+              empname: employee.name,
+            })),
+          },
+        });
+        break;
+      case 'Teacher Info Report':
+        navigate('/teacher-info-report', {
+          state: {
+            adminmob: localStorage.getItem('adminmob'),
+            branchId: udiseNumber,
+            employeeDetails: getEmployeeDetailsForBranch().map(employee => ({
+              empmobile: employee.mobile,
+              empname: employee.name,
+            })),
+          },
+        });
+        break;
+      default:
+        break;
+    }
+  };
 
+  const staffCategoryOptions = [
+    { value: 'Total Staff', label: language === "English" ? "Total Staff" : "एकूण कर्मचारी" },
+    { value: 'Male Staff', label: language === "English" ? "Male Staff" : "पुरुष कर्मचारी" },
+    { value: 'Female Staff', label: language === "English" ? "Female Staff" : "महिला कर्मचारी" },
+  ];
+  const reportOptions = [
+    { value: '', label: language === "English" ? "Select Report" : "अहवाल निवडा" },
+    { value: 'Total Staff Report', label: language === "English" ? "Total Staff Report" : "एकूण कर्मचारी अहवाल" },
+    { value: 'Attendance Staff Report', label: language === "English" ? "Attendance Staff Report" : "उपस्थिती कर्मचारी अहवाल" },
+    { value: 'Male Staff Report', label: language === "English" ? "Male Staff Report" : "पुरुष कर्मचारी अहवाल" },
+    { value: 'Female Staff Report', label: language === "English" ? "Female Staff Report" : "महिला कर्मचारी अहवाल" },
+    { value: 'Date Of Joining Report', label: language === "English" ? "Date Of Join Report" : "रुजु झालेली तारीख" },
+    { value: 'Teacher Info Report', label: language === "English" ? "Staff Info Report" : "कर्मचारी माहिती अहवाल" },
+  ];
 
 return (
   <>
-    <div className="main-content-of-page" style={{ backgroundColor: '#f4f4f4', minHeight: '100vh', padding: '20px' }}>
-      <div className="Dailyreport-container" style={{ maxWidth: '800px', margin: '40px auto', padding: '20px', backgroundColor: '#ffffff', borderRadius: '10px', boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)', fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif', textAlign: 'center',border:'1px solid black' }}>
-        <button style={{ backgroundColor: '#dc3545', color: '#fff', border: 'none', borderRadius: '5px', cursor: 'pointer', fontSize: '20px', marginLeft: '650px', fontWeight: 'bold' }} onClick={handleClose}>
+    <div className="main-content-of-page daily-report-page">
+      <div className="Dailyreport-container daily-report-card">
+        <div className="daily-report-header">
+        <button className="daily-report-close" type="button" aria-label="Close" onClick={handleClose}>
           X
         </button>
-        <h1 style={{ color: '#2c3e50', fontSize: '30px' }}> {language === "English" ? " Daily Report  " : "दैनिक अहवाल"}</h1>
+        <h1 className="daily-report-title">{language === "English" ? "Daily Report" : "दैनिक अहवाल"}</h1>
+        </div>
 
-        <div style={{ border: '1px solid black', marginTop: '10px', borderRadius: '6px' }}>
-          
-
-          <div style={{ marginTop: '10px', display: 'flex', alignItems: 'center', justifyContent: 'space-around' }}>
-           
-            <div style={{ display: 'flex', alignItems: 'center' }}>
+        <div className="daily-report-filter-panel">
+            <div className="daily-report-filter-controls">
               {/* Total Staff Button */}
-              <select className='me-3'
-                style={{
-                  borderRadius: '6px',
-                  width: '150px',
-                  border: '1px solid black',
-                  height: '48px',
-                  color: 'white',
-                  backgroundColor: '#03365e',
-                  marginBottom: '10px',
-                  textAlign:'center'
-                }}
-                onChange={handleGenderChange} value={selectedGender}
+              <select
+                className="daily-report-select"
+                aria-label={language === "English" ? "Staff category" : "कर्मचारी प्रकार"}
+                onChange={handleGenderChange}
+                value={selectedGender}
               >
-                <option value="Total Staff"> {language === "English" ? "Total Staff" : "एकूण कर्मचारी "}</option>
-                <option value="Male Staff"> {language === "English" ? "Male Staff" : "पुरुष कर्मचारी"}</option>
-                <option value="Female Staff">{language === "English" ? "Female Staff" : "महिला कर्मचारी"}</option>
+                {staffCategoryOptions.map((option) => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
               </select>
+              <MobileReportDropdown
+                label={language === "English" ? "Staff category" : "कर्मचारी प्रकार"}
+                value={selectedGender}
+                options={staffCategoryOptions}
+                onChange={(value) => handleGenderChange({ target: { value } })}
+              />
 
               {/* Dropdown for Report Selection */}
               <select 
-                style={{
-                  color: 'white',
-                  backgroundColor: '#03365e',
-                  borderRadius: '6px',
-                  border: '1px solid black',
-                  padding: '10px 20px',
-                  fontWeight: 'bold',
-                  cursor: 'pointer',
-                  width: '200px',
-                  marginBottom: '10px',
-                  marginLeft: '10px' // Adjust margin as needed
-                }}
-                onChange={(e) => {
-                  switch (e.target.value) {
-                    case 'Total Staff Report':
-                      handleTotalStaffReport();
-                      break;
-                    case 'Attendance Staff Report':
-                      handleAttendanceStaffReport();
-                      break;
-                    case 'Male Staff Report':
-                      handleMaleStaffReport();
-                      break;
-                    case 'Female Staff Report':
-                      handleFemaleStaffReport();
-                      break;
-                    case 'Date Of Joining Report':
-                      navigate('/date-of-join-report', {
-                        state: {
-                          adminmob: localStorage.getItem('adminmob'),
-                          branchId: udiseNumber,
-                          employeeDetails: getEmployeeDetailsForBranch().map(employee => ({
-                            empmobile: employee.adminmob,
-                            empname: employee.name,
-                          }))
-                        },
-                      });
-                      break;
-                    case 'Teacher Info Report':
-                      navigate('/teacher-info-report', {
-                        state: {
-                          adminmob: localStorage.getItem('adminmob'),
-                          branchId: udiseNumber,
-                          employeeDetails: getEmployeeDetailsForBranch().map(employee => ({
-                            empmobile: employee.mobile,
-                            empname: employee.name,
-                          })),
-                        },
-                      });
-                      break;
-                    default:
-                      break;
-                  }
-                }}
+                className="daily-report-select daily-report-select--type"
+                aria-label={language === "English" ? "Select Report" : "अहवाल निवडा"}
+                onChange={(event) => handleReportChange(event.target.value)}
               >
-                <option value="">{language === "English" ? "Select Report" : "अहवाल निवडा"}</option>
-                <option value="Total Staff Report">{language === "English" ? "Total Staff Report" : "एकूण कर्मचारी अहवाल"}</option>
-                <option value="Attendance Staff Report">{language === "English" ? "Attendance Staff Report" : "उपस्थिती कर्मचारी अहवाल"}</option>
-                <option value="Male Staff Report">{language === "English" ? "Male Staff Report" : "पुरुष कर्मचारी अहवाल"}</option>
-                <option value="Female Staff Report">{language === "English" ? "Female Staff Report" : "महिला कर्मचारी अहवाल"}</option>
-                <option value="Date Of Joining Report">{language === "English" ? "Date Of Join Report" : "रुजु झालेली तारीख"}</option>
-                <option value="Teacher Info Report">{language === "English" ? "Staff Info Report" : "कर्मचारी माहिती अहवाल"}</option>
-
+                {reportOptions.map((option) => (
+                  <option key={option.value || "empty"} value={option.value}>{option.label}</option>
+                ))}
               </select>
+              <MobileReportDropdown
+                label={language === "English" ? "Select Report" : "अहवाल निवडा"}
+                value=""
+                options={reportOptions}
+                onChange={handleReportChange}
+              />
             </div>
-          </div>
         </div>
 
-        <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '20px' }}>
-          <thead>
-            <tr>
-              <th style={{ border: '1px solid black', padding: '12px', textAlign: 'center', backgroundColor: '#03365e', color: 'white' }}>{language === "English" ? "Sr.No " : "अनु. क्र."}</th>
-              <th style={{ border: '1px solid black', padding: '12px', textAlign: 'center', backgroundColor: '#03365e', color: 'white' }}>{language === "English" ? "Mobile Number" : "मोबाईल नंबर"}</th>
-              <th style={{ border: '1px solid black', padding: '12px', textAlign: 'center', backgroundColor: '#03365e', color: 'white' }}>{language === "English" ? "Staff's Name" : "कर्मचाऱ्याचे नाव"}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {attendanceData.length > 0 ? (
-              attendanceData.map((employee, index) => (
-                <tr key={index} style={{ backgroundColor: index % 2 === 0 ? '#f2f2f2' : 'white' }}>
-                  <td style={{ border: '1px solid #bdc3c7', padding: '12px', textAlign: 'center' }}>{index + 1}</td>
-                  <td style={{ border: '1px solid #bdc3c7', padding: '12px', textAlign: 'center' }}>
-                    <Link to={`/view-attendance/${employee.mobile}?employeeName=${employee.name}`}>
-                      {employee.mobile}
-                    </Link>
-                  </td>
-                  <td style={{ border: '1px solid #bdc3c7', padding: '12px', textAlign: 'center' }}>
-                    <Link to={`/view-attendance/${employee.mobile}?employeeName=${employee.name}`}>
-                      {employee.name}
-                    </Link>
+        <div className="daily-report-table-wrap">
+          <table className="daily-report-table">
+            <thead>
+              <tr>
+                <th>{language === "English" ? "Sr.No " : "अनु. क्र."}</th>
+                <th>{language === "English" ? "Mobile Number" : "मोबाईल नंबर"}</th>
+                <th>{language === "English" ? "Staff's Name" : "कर्मचाऱ्याचे नाव"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {attendanceData.length > 0 ? (
+                attendanceData.map((employee, index) => (
+                  <tr key={index}>
+                    <td>{index + 1}</td>
+                    <td>
+                      <Link to={`/view-attendance/${employee.mobile}?employeeName=${employee.name}`}>
+                        {employee.mobile}
+                      </Link>
+                    </td>
+                    <td>
+                      <Link to={`/view-attendance/${employee.mobile}?employeeName=${employee.name}`}>
+                        {employee.name}
+                      </Link>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="3" className="daily-report-empty">
+                    Please select a branch to see employee details.
                   </td>
                 </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan="3" style={{ textAlign: 'center', padding: '12px' }}>Please select a branch to see employee details.</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+              )}
+            </tbody>
+          </table>
+        </div>
        
       </div>
     </div>

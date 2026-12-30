@@ -7,6 +7,7 @@ import {
 import { saveAptitudeTest } from "./aptitudeStorage";
 import { downloadQuestionPaperPdf } from "./examPrint";
 import { APTITUDE_CATEGORIES } from "./aptitudeAssessment";
+import "./AptitudeTest.css";
 
 const createEmptyQuestion = () => ({
   id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
@@ -349,7 +350,12 @@ const AptitudeTest = () => {
             ))}
           </div>
         </div>
-        <button type="button" onClick={addQuestion} style={buttonStyle}>
+        <button
+          type="button"
+          onClick={addQuestion}
+          className="aptitude-test-add-button"
+          style={buttonStyle}
+        >
           <FaPlus /> {label("Add Question", "प्रश्न जोडा")}
         </button>
 
@@ -395,20 +401,22 @@ const AptitudeTest = () => {
 
         {errorMessage && <p role="alert" style={messageStyle.error}>{errorMessage}</p>}
         {successMessage && <p role="status" style={messageStyle.success}>{successMessage}</p>}
-        <button
-          type="button"
-          onClick={saveTest}
-          style={{ ...buttonStyle, backgroundColor: "#218838", marginTop: 18 }}
-        >
-          {label("Save Test for Reports", "अहवालासाठी चाचणी जतन करा")}
-        </button>
-        <button
-          type="button"
-          onClick={downloadTest}
-          style={{ ...buttonStyle, marginTop: 18 }}
-        >
-          <FaDownload /> {label("Download Aptitude Test PDF", "क्षमता चाचणी PDF डाउनलोड करा")}
-        </button>
+        <div className="aptitude-test-actions">
+          <button
+            type="button"
+            onClick={saveTest}
+            style={{ ...buttonStyle, backgroundColor: "#218838" }}
+          >
+            {label("Save Test for Reports", "अहवालासाठी चाचणी जतन करा")}
+          </button>
+          <button
+            type="button"
+            onClick={downloadTest}
+            style={buttonStyle}
+          >
+            <FaDownload /> {label("Download Aptitude Test PDF", "क्षमता चाचणी PDF डाउनलोड करा")}
+          </button>
+        </div>
       </section>
     </main>
   );

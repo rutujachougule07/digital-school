@@ -1,6 +1,8 @@
 import { useLocation } from 'react-router-dom';
 import React, { useState, useEffect } from 'react';
 // import Sidebar from '../../components/Sidebar';
+import './MdmRecordBook.css';
+import { downloadMdmReportPdf } from './mdmReportPdf';
 
 function BMICalculation() {
   const location = useLocation();
@@ -161,73 +163,14 @@ function BMICalculation() {
     setDivisionValue(e.target.value);
   };
 
-  const handlePrint = () => {
-    const printContent = document.querySelector('.modal-content');
-
-    if (printContent) {
-      const cloneContent = printContent.cloneNode(true);
-      const schoolName = cloneContent.querySelector('p');
-      const otherDetails = cloneContent.querySelectorAll('p');
-
-      otherDetails.forEach((p, index) => {
-        if (index !== 0) { // Exclude the school name
-            p.style.fontWeight = 'normal'; 
-          }
-        });
-  
-        if (schoolName) {
-          schoolName.innerHTML = `<h5 style="font-size: 16px; margin-top: 10px;">${schoolData.schoolName}</h5>`;
-        }
-  
-        const printWindow = window.open('', '', 'height=600,width=800');
-        printWindow.document.write(`
-          <html>
-            <head>
-              <title>Print Modal Content</title>
-              <style>
-                @page {
-                  size: A4 portrait;
-                  margin: 3mm;
-                }
-                body {
-                  font-family: Arial, sans-serif;
-                  margin: 0;
-                }
-                .modal-content {
-                  margin: 20px;
-                }
-                thead {
-                  background-color: #F0F0F0;
-                }
-                .tip-style {
-                  text-align: center;
-                  font-size: 12px;
-                  margin-top: 20px;
-                }
-                #month-select {
-                  margin-right: -30px;
-                }
-                .Monthname {
-                  margin-left: 20px;
-                }
-                .Dailyrgposhan {
-                  margin-top: 0;
-                }
-              </style>
-            </head>
-            <body>
-              ${cloneContent.outerHTML}
-            </body>
-          </html>
-        `);
-        printWindow.document.close();
-        printWindow.focus();
-        printWindow.print();
-        printWindow.close();
-      } else {
-        console.error('Print content not found');
-      }
-    };
+  const handleDownload = async () => {
+    await downloadMdmReportPdf({
+      element: document.querySelector(".modal-content"),
+      filename: `BMI_Quarterly_Report_${selectedYear || "report"}.pdf`,
+      orientation: "landscape",
+      language,
+    });
+  };
     const sortClasses = (classes, language) => {
       const classOrder = {
         "Class I": 1,
@@ -261,9 +204,9 @@ function BMICalculation() {
     return (
       <div> 
         {/* <Sidebar /> */}
-        <div className='main-content-of-page'>
+        <div className='main-content-of-page mdm-register-page mdm-bmi-page'>
 
-        <div style={{width:'20%', zIndex:'10000', position:'relative', margin:'0 auto', boxShadow: '0 4px 15px rgba(0, 0, 0, 0.2)', borderRadius:'7px'}}>
+        <div className="mdm-register-class-filter" style={{width:'20%', zIndex:'10000', position:'relative', margin:'0 auto', boxShadow: '0 4px 15px rgba(0, 0, 0, 0.2)', borderRadius:'7px'}}>
           
             <select value={classValue} onChange={handleClassChange}  style={{  fontSize: '14px' }}>
               <option value="" >{language === "English" ? "Select Class" : "वर्ग निवडा"}</option>
@@ -277,7 +220,7 @@ function BMICalculation() {
 
 
           {showModal && (
-            <div style={{
+            <div className="mdm-register-report-page" style={{
               position: 'fixed',
               top: '0',
               right: '0',
@@ -289,7 +232,7 @@ function BMICalculation() {
               zIndex: '1000',
               marginTop: '25px'
             }}>
-              <div style={{
+              <div className="mdm-register-report-dialog" style={{
                 backgroundColor: '#fff',
                 padding: '30px',
                 borderRadius: '10px',
@@ -299,8 +242,32 @@ function BMICalculation() {
                 overflowY: 'auto',
                 position: 'relative',
               }}>
-                <div className="modal-content">
-                  <table style={{
+                <div className="modal-content mdm-register-report-content">
+                  {schoolData && (
+                    <div className="mdm-bmi-mobile-heading" style={{ display: 'none' }}>
+                      <h2>{schoolData.schoolName}</h2>
+                      {schoolData.sansthaName && <p>{schoolData.sansthaName}</p>}
+                      <p>
+                        {language === "English" ? "Taluka:" : "तालुका:"} {schoolData.taluka}, {language === "English" ? "Jilha:" : "जिल्हा:"} {schoolData.jilha}
+                      </p>
+                      <p className="mdm-bmi-mobile-scheme">
+                        {language === "English" ? "School Nutrition Scheme" : "शालेय पोषण आहार योजना"}
+                      </p>
+                      <p className="Dailyrgposhan">
+                        {language === "English"
+                          ? "Students Weight and Height - Quarterly Report"
+                          : "विद्यार्थ्यांचे वजन आणि उंची - त्रैमासिक अहवाल"}
+                        {classValue && ` (${classValue})`}
+                      </p>
+                    </div>
+                  )}
+                  <div
+                    className="mdm-bmi-table-scroll"
+                    role="region"
+                    aria-label={language === "English" ? "BMI report table" : "BMI अहवाल तक्ता"}
+                    tabIndex={0}
+                  >
+                  <table className="mdm-register-report-table mdm-bmi-report-table" style={{
                     width: '100%',
                     borderCollapse: 'collapse',
                     marginBottom: '30px',
@@ -311,8 +278,8 @@ function BMICalculation() {
                   }}>
                     <thead>
                       {schoolData && (
-                        <tr>
-                          <th colSpan="14" style={{
+                        <tr className="mdm-bmi-table-heading-row">
+                          <th colSpan="14" className="mdm-register-report-heading" style={{
                             color: 'black',
                             padding: '5px',
                             borderRadius: '10px 10px 0 0',
@@ -392,31 +359,23 @@ function BMICalculation() {
 </tbody>
 
                 </table>
+                </div>
+                <p className="mdm-bmi-scroll-hint">
+                  {language === "English"
+                    ? "Swipe the table horizontally to view all months"
+                    : "सर्व महिने पाहण्यासाठी तक्ता बाजूला सरकवा"}
+                </p>
 
-                <div className='text-center mt-3 Certificate-dailyposhan' style={{ marginTop: 'auto' }}>
-  <div className='signature-section' style={{ display: 'flex', justifyContent: 'space-between', margin: '0 auto', padding: '0 20px', fontSize: '13px', width: '70%', alignItems: 'center' }}>
-    <div className='principal-signature' style={{ textAlign: 'left' }}>
-      <p className='president-signature' style={{ textAlign: 'center', marginBottom: '0' }}>
-      </p>
-      <p className='schmgnt'></p>
-    </div>
-
-    <div className='principal-signature' style={{ textAlign: 'right' }}>
-      <p className='president-signature' style={{ textAlign: 'center', marginBottom: '0' }}>
-        {language === "English" ? "Class Teachers Signature " : "वर्गशिक्षकाची सही "}
-      </p>
-      <p className='schmgnt'>{language === "English" ? "Class Teachers Name" : "वर्गशिक्षकाचे नाव"}</p>
-    </div>
-  </div>
-
-  <p className='tip-style' style={{ fontSize: '12px', marginTop: '20px' }}>
-    {language === "English" ? "Note: Grievance Redressal Center Toll Free Number 18002339988" : "टीप: तक्रार निवारण केंद्र टोल फ्री क्रमांक १८००२३३९९८८"}
-  </p>
-</div>
+                <div className="mdm-bmi-report-footer">
+                  <div className="mdm-bmi-signature-block">
+                    <p>{language === "English" ? "Class Teachers Signature" : "वर्गशिक्षकाची सही"}</p>
+                    <p>{language === "English" ? "Class Teachers Name" : "वर्गशिक्षकाचे नाव"}</p>
+                  </div>
+                </div>
               </div>
 
-              <div style={{ textAlign: 'right', marginTop: '20px' }}>
-                <button onClick={handlePrint} style={{
+              <div className="mdm-register-print-actions" style={{ textAlign: 'right', marginTop: '20px' }}>
+                <button className="mdm-register-print-button" onClick={handleDownload} style={{
                   padding: '12px 20px',
                   backgroundColor: '#007BFF',
                   color: '#fff',
@@ -426,9 +385,8 @@ function BMICalculation() {
                   fontSize: '16px',
                   boxShadow: '0 2px 5px rgba(0, 0, 0, 0.1)',
                   transition: 'background-color 0.2s ease',
-                  marginRight: '10px'
                 }}>
-                  Print
+                  {language === "English" ? "Download PDF" : "PDF डाउनलोड करा"}
                 </button>
 
               </div>

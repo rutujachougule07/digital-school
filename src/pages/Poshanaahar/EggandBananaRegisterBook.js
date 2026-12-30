@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 // import Sidebar from '../../components/Sidebar';
 import axios from 'axios';
 import AlertMessage from "../../AlertMessage";
+import './MdmRecordBook.css';
+import { downloadMdmReportPdf } from './mdmReportPdf';
 function EggandBananaRegisterBook() {
   const language = localStorage.getItem("language");
   const udiseNumber = localStorage.getItem("udiseNumber");
@@ -248,82 +250,14 @@ const openModal = () => {
   };
 
 
-  const handlePrint = () => {
-    const printContent = document.querySelector('.modal-content');
-
-    if (printContent) {
-      const cloneContent = printContent.cloneNode(true);
-      const schoolName = cloneContent.querySelector('p');
-      const otherDetails = cloneContent.querySelectorAll('p');
-
-      otherDetails.forEach((p, index) => {
-        if (index !== 0) { 
-            p.style.fontWeight = 'normal'; 
-          }
-        });
-  
-        if (schoolName) {
-          schoolName.innerHTML = `<h5 style="font-size: 16px; margin-top: 10px;">${schoolData.schoolName}</h5>`;
-        }
-  
-        const printWindow = window.open('', '', 'height=600,width=800');
-        printWindow.document.write(`
-          <html>
-            <head>
-              <title>Print Modal Content</title>
-              <style>
-                @page {
-                  size: A4 portrait;
-                  margin: 3mm;
-                }
-                body {
-                  font-family: Arial, sans-serif;
-                  margin: 0;
-                }
-                .modal-content {
-                  margin: 20px;
-                }
-                thead {
-                  background-color: #F0F0F0;
-                }
-                .tip-style {
-                  text-align: center;
-                  font-size: 12px;
-                  margin-top: 20px;
-                }
-                  th{
-                    border: 0.8px solid black;
-                     font-size:14px;
-                  }
-                .printtd-eggbanana{
-                  border: 0.8px solid black;
-                  text-align: center;  
-                  font-size:13px;
-                }
-                #month-select {
-                  margin-right: -30px;
-                }
-                .Monthname {
-                  margin-left: 20px;
-                }
-                .Dailyrgposhan {
-                  margin-top: 0;
-                }
-              </style>
-            </head>
-            <body>
-              ${cloneContent.outerHTML}
-            </body>
-          </html>
-        `);
-        printWindow.document.close();
-        printWindow.focus();
-        printWindow.print();
-        printWindow.close();
-      } else {
-        console.error('Print content not found');
-      }
-    };
+  const handleDownload = async () => {
+    await downloadMdmReportPdf({
+      element: document.querySelector(".modal-content"),
+      filename: "Egg_Banana_Record_Book.pdf",
+      orientation: "landscape",
+      language,
+    });
+  };
   
     const formatDate = (dateString) => {
       const date = new Date(dateString);
@@ -336,62 +270,63 @@ const openModal = () => {
       <div> 
         {/* <Sidebar /> */}
         <AlertMessage message={alertMessage} show={showAlert} />
-        <div className='main-content-of-page'>
+        <div className='main-content-of-page mdm-egg-page'>
  
-        <h3 className='text-center mb-4' style={{ color: '#03365e', fontWeight: '600' }}>
+        <h3 className='text-center mb-4 mdm-egg-title' style={{ color: '#03365e', fontWeight: '600' }}>
           {language === "English" ? "Egg and Banana Record Book" : "अंडी आणि केळी रजिस्टर"}
         </h3>
-        <div style={styles.container}>
+        <div className="mdm-egg-form-card">
      
-        <form onSubmit={(e) => { e.preventDefault(); isEditing ? handleUpdate() : handleSave(); }} style={styles.form}>
+        <form className="mdm-egg-form" onSubmit={(e) => { e.preventDefault(); isEditing ? handleUpdate() : handleSave(); }}>
 
-<div style={styles.formGroup}>
-  <div style={styles.inlineGroup}>
-    <div style={styles.inlineField}>
-      <label style={styles.label}>{language==="English"?'Date':'दिनांक'} :</label>
-      <input type="date" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} required style={{...styles.input, width:'175px'}} />
+<div className="mdm-egg-form-group">
+  <div className="mdm-egg-inline-group">
+    <div className="mdm-egg-inline-field">
+      <label className="mdm-egg-label">{language==="English"?'Date':'दिनांक'} :</label>
+      <input className="mdm-egg-control" type="date" value={selectedDate} onChange={(e) => setSelectedDate(e.target.value)} required />
     </div>
-    <div style={styles.inlineField}>
-      <label style={styles.label}>{language==="English"?'Remark':'शेरा'} : </label>
-      <input type="text" value={remark} onChange={(e) => setRemark(e.target.value)} style={{...styles.input, width:'180px'}} />
+    <div className="mdm-egg-inline-field">
+      <label className="mdm-egg-label">{language==="English"?'Remark':'शेरा'} : </label>
+      <input className="mdm-egg-control" type="text" value={remark} onChange={(e) => setRemark(e.target.value)} />
     </div>
   </div>
 </div>
 
-<div style={styles.formGroup}>
-  <div style={styles.inlineGroup}>
-    <div style={styles.inlineField}>
-      <label style={styles.label}>{language === "English" ? "Egg Beneficiary (1 to 5)" : "अंडी लाभार्थी(१ ते ५)"} : </label>
-      <input type="number" value={eggBeneficiary1to5} onChange={(e) => setEggBeneficiary1to5(e.target.value)} required  style={{...styles.input, width:'231px'}} />
+<div className="mdm-egg-form-group">
+  <div className="mdm-egg-inline-group">
+    <div className="mdm-egg-inline-field">
+      <label className="mdm-egg-label">{language === "English" ? "Egg Beneficiary (1 to 5)" : "अंडी लाभार्थी(१ ते ५)"} : </label>
+      <input className="mdm-egg-control" type="number" value={eggBeneficiary1to5} onChange={(e) => setEggBeneficiary1to5(e.target.value)} required />
     </div>
-    <div style={styles.inlineField}>
-      <label style={styles.label}>{language === "English" ? "Egg Beneficiary (6 to 8)" : "अंडी लाभार्थी(६ ते ८)"}:</label>
-      <input type="number" value={eggBeneficiary6to8} onChange={(e) => setEggBeneficiary6to8(e.target.value)} required  style={{...styles.input, width:'260px'}} />
-    </div>
-  </div>
-</div>
-
-<div style={styles.formGroup}>
-  <div style={styles.inlineGroup}>
-    <div style={styles.inlineField}>
-      <label style={styles.label}>{language === "English" ? "Banana Beneficiary(1 to 5)" : "केळी लाभार्थी(१ ते ५)"} :</label>
-      <input type="number" value={bananaBeneficiary1to5} onChange={(e) => setBananaBeneficiary1to5(e.target.value)} required style={{...styles.input, width:'232px'}} />
-    </div>
-    <div style={styles.inlineField}>
-      <label style={styles.label}>{language === "English" ? "Banana Beneficiary(6 to 85)" : "केळी लाभार्थी(६ ते ८)"} :</label>
-      <input type="number" value={bananaBeneficiary6to8} onChange={(e) => setBananaBeneficiary6to8(e.target.value)} required style={{...styles.input, width:'260px'}} />
+    <div className="mdm-egg-inline-field">
+      <label className="mdm-egg-label">{language === "English" ? "Egg Beneficiary (6 to 8)" : "अंडी लाभार्थी(६ ते ८)"}:</label>
+      <input className="mdm-egg-control" type="number" value={eggBeneficiary6to8} onChange={(e) => setEggBeneficiary6to8(e.target.value)} required />
     </div>
   </div>
 </div>
 
-<div style={styles.buttonContainer}>
-  <button type="submit" style={styles.buttonsave}>{isEditing ? 'Update' : 'Save'}</button>
-  <button type="button" onClick={openModal} style={styles.buttondelete}>Report</button>
+<div className="mdm-egg-form-group">
+  <div className="mdm-egg-inline-group">
+    <div className="mdm-egg-inline-field">
+      <label className="mdm-egg-label">{language === "English" ? "Banana Beneficiary(1 to 5)" : "केळी लाभार्थी(१ ते ५)"} :</label>
+      <input className="mdm-egg-control" type="number" value={bananaBeneficiary1to5} onChange={(e) => setBananaBeneficiary1to5(e.target.value)} required />
+    </div>
+    <div className="mdm-egg-inline-field">
+      <label className="mdm-egg-label">{language === "English" ? "Banana Beneficiary (6 to 8)" : "केळी लाभार्थी (६ ते ८)"} :</label>
+      <input className="mdm-egg-control" type="number" value={bananaBeneficiary6to8} onChange={(e) => setBananaBeneficiary6to8(e.target.value)} required />
+    </div>
+  </div>
+</div>
+
+<div className="mdm-egg-actions">
+  <button type="submit">{isEditing ? 'Update' : 'Save'}</button>
+  <button type="button" onClick={openModal}>Report</button>
 </div>
 </form>
     </div>
 
-      <table style={{margin:'40px auto '}}>
+      <div className="mdm-egg-table-scroll">
+      <table className="mdm-egg-table">
         <thead>
         <tr style={{ color: 'black', padding:'10px' }}>
                       <th rowSpan={2}  style={{ borderLeft: '1px solid black', width: '100px', ...thstyle, padding: 'auto 0px', borderTop:'1px solid black' }}>{language === "English" ? "Sr. No" : "क्र."}</th>
@@ -457,9 +392,10 @@ const openModal = () => {
   )}
 </tbody>
       </table>
+</div>
 
           {showModal && (
-            <div style={{
+      <div className="mdm-egg-report-overlay" style={{
             position: 'fixed',
             top: '0',
             left: '0',
@@ -471,7 +407,7 @@ const openModal = () => {
             alignItems: 'center',
             zIndex: '1000',
           }}>
-            <div style={{
+            <div className="mdm-egg-report-dialog" style={{
               backgroundColor: '#fff',
               padding: '30px',
               borderRadius: '10px',
@@ -485,9 +421,9 @@ const openModal = () => {
 
 
 
-              <div className="modal-content">
+              <div className="modal-content mdm-egg-report-content">
                 {/* Table for Report Data */}
-                <table style={{
+                <table className="mdm-register-report-table mdm-egg-report-table" style={{
                   width: '100%',
                   borderCollapse: 'collapse',
                   marginBottom: '30px',
@@ -582,9 +518,9 @@ const openModal = () => {
 </tbody>
     </table>       
               </div>
-              <div style={{ textAlign: 'right', marginTop: '20px' }}>
+              <div className="mdm-egg-report-actions" style={{ textAlign: 'right', marginTop: '20px' }}>
               
-              <button onClick={handlePrint} style={{
+              <button onClick={handleDownload} style={{
                   padding: '12px 20px',
                   backgroundColor: '#007BFF',
                   color: '#fff',
@@ -596,7 +532,7 @@ const openModal = () => {
                   transition: 'background-color 0.2s ease',
                   marginRight: '10px'
                 }}>
-                  Print
+                  {language === "English" ? "Download PDF" : "PDF डाउनलोड करा"}
                 </button>
 
               <button onClick={closeModal} style={{
@@ -634,74 +570,6 @@ td{
 
 export default EggandBananaRegisterBook;
 
-// Internal CSS styles
-const styles = {
-    container: {
-      maxWidth: '630px', // Set a smaller width for the form
-      margin: '0 auto 20px auto', // Center the form
-      padding: '25px 20px 25px 30px',
-      border: '1px solid #ccc',
-      borderRadius: '8px',
-      boxShadow: '0 2px 10px rgba(0, 0, 0, 0.1)',
-      backgroundColor: '#f9f9f9',
-    },
-    form: {
-      display: 'flex',
-      flexDirection: 'column',
-    },
-    formGroup: {
-      display: 'flex', // Use flexbox to align label and input in one line
-      alignItems: 'center', // Center align items vertically
-      marginBottom: '20px',
-    },
-    label: {
-      marginRight: '10px', // Space between label and input
-      fontWeight: 'bold',
-      flex: '0 0 350px', // Fixed width for the label
-    },
-    input: {
-      padding: '10px',
-      border: '1px solid #ccc',
-      borderRadius: '4px',
-      width: '100%',
-      height:'34px',
-      boxSizing: 'border-box',
-    },
-    buttonContainer: {
-      display: 'flex',
-      justifyContent: 'space-between',
-    },
-    buttonsave: {
-      padding: '6px 12px',
-      border: 'none',
-      borderRadius: '4px',
-      backgroundColor: 'rgb(76, 175, 80)',
-      color: '#fff',
-      cursor: 'pointer',
-      transition: 'background-color 0.3 s',
-    },
-    buttondelete: {
-      padding: '6px 12px',
-      border: 'none',
-      borderRadius: '4px',
-      backgroundColor: 'rgb(212, 160, 23)',
-      color: '#fff',
-      cursor: 'pointer',
-      transition: 'background-color 0.3 s',
-    },
-    inlineGroup: {
-  display: 'flex',
-  justifyContent: 'space-between',
-  width: '100%',
-},
-inlineField: {
-  flex: '1',
-  marginRight: '10px',
-},
-inlineFieldLast: {
-  marginRight: '0',
-},
-  };
 // Style objects
 const thstyle = {
   fontSize: '14px',

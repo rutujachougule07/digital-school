@@ -1,0 +1,339 @@
+@media screen and (max-width: 768px) {
+  .student-award-certificate-page {
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: 100%;
+    overflow-x: clip;
+    padding: 12px !important;
+  }
+
+  .student-award-certificate-page .card,
+  .student-award-certificate-page .card-body {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .student-award-certificate-page .card-body {
+    overflow-x: hidden;
+    padding: 12px !important;
+  }
+
+  .student-award-certificate-page .student-certificate-canvas-wrap {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .student-award-certificate-page canvas {
+    display: block;
+    width: 100% !important;
+    max-width: 100%;
+    height: auto !important;
+  }
+
+  .student-award-certificate-page .btn {
+    padding: 0.55rem 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .student-a4-document-page {
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: 100%;
+    overflow-x: hidden;
+    padding: 12px !important;
+  }
+
+  .student-a4-document-layout {
+    width: 100%;
+    min-width: 0;
+    gap: 16px !important;
+  }
+
+  .student-a4-document-panel,
+  .student-a4-document-preview-panel {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    flex: 1 1 100% !important;
+  }
+
+  .student-a4-document-preview-panel {
+    align-items: stretch !important;
+  }
+
+  .student-a4-document-preview-paper {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100%;
+    min-height: 0 !important;
+    overflow-wrap: anywhere;
+    padding: 16px !important;
+    font-size: 0.875rem !important;
+  }
+
+  .student-a4-document-preview-paper [style*="display: flex"] {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .student-a4-document-preview-paper h2,
+  .student-a4-document-preview-paper h3 {
+    font-size: 1rem !important;
+  }
+
+  .student-a4-document-preview-paper p {
+    font-size: 0.8rem !important;
+  }
+
+  .student-a4-document-preview-paper table {
+    width: 100% !important;
+    table-layout: fixed;
+  }
+
+  .student-a4-document-preview-paper td {
+    overflow-wrap: anywhere;
+    padding: 5px !important;
+  }
+
+  .student-a4-document-preview-paper img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .student-import-export-page {
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: 100%;
+    overflow-x: clip;
+    padding: 12px !important;
+  }
+
+  .student-import-export-page .student-import-export-content {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    padding: 12px !important;
+  }
+
+  .student-import-export-page .student-import-export-upload-box {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin: 16px 0 !important;
+    padding: 12px !important;
+  }
+
+  .student-import-export-page .student-import-export-file-row {
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .student-import-export-page .student-import-export-file-label,
+  .student-import-export-page .student-import-export-file-input {
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: 100%;
+    margin: 0;
+  }
+
+  .student-import-export-page .student-import-export-template {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .student-import-export-page .student-import-export-template button {
+    align-self: stretch;
+    max-width: 100%;
+    margin: 0 !important;
+  }
+
+  .student-import-export-page .student-import-export-template p {
+    overflow-wrap: anywhere;
+  }
+
+  .student-import-export-page .student-import-export-action-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px !important;
+  }
+
+  .student-import-export-page .student-import-export-action-row button {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .student-import-export-page .student-import-export-table-wrapper {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    overflow: auto;
+    padding: 12px !important;
+  }
+
+  .student-import-export-page .student-import-export-table-wrapper table {
+    min-width: 640px;
+  }
+
+  .Bonafide-Css {
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: 100%;
+    overflow-x: clip;
+    padding: 12px !important;
+  }
+
+  .Bonafide-Css .bonafidecontent {
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: 100%;
+    padding: 12px;
+  }
+
+  .Bonafide-Css .container {
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  .Bonafide-Css .form-group {
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .Bonafide-Css .form-group > label {
+    flex: 0 0 100%;
+    margin: 0;
+  }
+
+  .Bonafide-Css .form-group > input,
+  .Bonafide-Css .form-group > select,
+  .Bonafide-Css .form-group > textarea {
+    box-sizing: border-box;
+    width: 100% !important;
+    min-width: 0;
+    flex: 1 1 100%;
+    margin-right: 0;
+  }
+
+  .Bonafide-Css .l1 select {
+    width: 100% !important;
+  }
+
+  .Bonafide-Css .bonafide-certificate-container {
+    position: relative !important;
+    inset: auto !important;
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 12px auto;
+    overflow-wrap: anywhere;
+  }
+
+  .Bonafide-Css .bonafide-certificate-actions {
+    box-sizing: border-box;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 12px !important;
+  }
+
+  .Bonafide-Css .bonafide-certificate-toolbar {
+    position: static !important;
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 12px;
+  }
+
+  .Bonafide-Css .bonafide-certificate-toolbar > div {
+    min-width: 0;
+    margin-top: 0 !important;
+  }
+
+  .Bonafide-Css .bonafide-certificate-toolbar label {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .Bonafide-Css .bonafide-certificate-toolbar label span:first-child {
+    width: 30px !important;
+    flex: 0 0 30px;
+  }
+
+  .Bonafide-Css .bonafide-certificate-toolbar label span:last-child {
+    width: auto !important;
+    flex: 1 1 0;
+  }
+
+  .Bonafide-Css #print-content {
+    margin-bottom: 0 !important;
+  }
+
+  .student-id-card-page {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: calc(100dvh - 64px);
+    align-items: stretch;
+    overflow-x: clip;
+    padding: 12px !important;
+  }
+
+  .student-id-card-page .id-container {
+    box-sizing: border-box;
+    float: none !important;
+    width: 100% !important;
+    max-width: 100%;
+    padding: 16px;
+  }
+
+  .student-id-card-page .id-container select {
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: 100%;
+  }
+
+  .student-id-card-page .student-id-card-preview {
+    box-sizing: border-box;
+    width: 100% !important;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+
+  .student-id-card-page .form-buttons {
+    justify-content: flex-start;
+    margin-top: 0;
+  }
+}
+
+@media print {
+  .student-a4-document-preview-paper {
+    box-sizing: border-box !important;
+    width: 210mm !important;
+    max-width: none !important;
+    min-height: 297mm !important;
+    padding: 20mm !important;
+  }
+}

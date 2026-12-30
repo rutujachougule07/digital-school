@@ -1,5 +1,7 @@
 import { Class } from '@mui/icons-material';
 import React, { useState, useEffect } from 'react';
+import './InventoryResponsive.css';
+import { downloadInventoryPdf } from './inventoryExports';
 
 
 function Instock() {
@@ -567,268 +569,63 @@ const handlePerItemChange = (event) => {
   }
 };
 
-const handlePrint = () => {
-  const printContent = document.querySelector('.modal-content');
+const handleDownload = () => {
+  const rows = Object.entries(data || {})
+    .filter(([key, item]) => key !== "0" && item && (
+      item.Material || item.BrandName || item.VoucherNumber || item.provider ||
+      item.Quantity || item.PerItemAmount || item.TotalAmount || item.date || item.ExpiryDate || item.Remark
+    ))
+    .map(([productId, item]) => ({
+      productId,
+      category: item.Heading || "",
+      material: item.Material || "",
+      totalQuantity: item.TotalQuantity ?? "",
+    }));
 
-  if (printContent) {
-    const cloneContent = printContent.cloneNode(true);
-
-    // Modify the cloned content as needed
-    const otherDetails = cloneContent.querySelectorAll('p'); 
-    otherDetails.forEach((p, index) => {
-      if (index !== 0) { 
-        p.style.fontWeight = 'normal'; 
-      }
-    });
-
-    // Call the function to remove the last column from the first table in the cloned content
-    removeLastColumnOnPrint(cloneContent);
-
-    const printWindow = window.open('', '', 'height=800,width=600');
-    printWindow.document.write(`
-      <html>
-        <head>
-          <style>
-            @page {
-              size: A4 Potrait;
-              margin: 5mm;
-              padding: 15px;
-              border: 1px solid black;
-            }
-            body {
-              font-family: Arial, sans-serif;
-              margin: 0;
-              padding: 0;
-            }
-            table {
-              border-collapse: collapse;
-              width: 100%;
-              font-size: 16px;
-            }
-            th, td {
-              border: 1px solid black;
-              text-align: center;
-              padding: 5px;
-            }
-            td {
-              font-size: 16px;
-            }
-            th {
-              background-color:  rgb(166 214 245);
-            }
-            .print-button {
-              display: none;
-            }
-            .school-header-container {
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              width: 100%;
-            }
-            .school-header2 {
-              display: flex;
-              align-items: center;
-              justify-content: flex-start;
-              flex: 0 0 auto; /* Prevent this section from growing */
-              margin-right: 10px;
-            }
-            .school-header2 img {
-              max-height: 70px;
-            }
-            .school-header {
-              display: flex;
-              flex-direction: column;
-              align-items: center;
-              justify-content: center;
-              text-align: center; margin-left:-70px;
-              flex: 1 1 auto; /* This makes the school header take available space */
-            }
-            .school-header h1 {
-              font-size: 28px;
-              margin: 5px 0;
-              text-overflow: ellipsis;
-              white-space: nowrap;
-            }
-            .school-header .report-title {
-              font-size: 20px;
-              margin: 5px auto;
-              font-weight: bold;
-              border: 1px solid black;
-              width: 220px;
-              padding: 5px;
-              text-align: center;
-              border-radius: 10px;
-              background-color: black;
-              color: white;
-            }
-            .school-header .report-tit {
-              font-size: 16px;
-              margin: 5px auto;
-              font-weight: bold;
-              text-align: center;
-            }
-          </style>
-        </head>
-        <body>
-          <div class="school-header-container">
-            <div class="school-header2">
-              ${logoURL ? `<img src="${logoURL}" alt="School Logo" onload="window.print()">` : '<div></div>'}
-            </div>
-            <div class="school-header">
-              <div style="margin-left: 15px;">
-                <h1>${schoolName}</h1>
-                <div class="report-tit">
-                  ${language === 'English' ? 'Taluka' : 'तालुका'} ${taluka}, ${language === 'English' ? 'District' : 'जिल्हा'} : ${jilha}
-                </div>
-                <div class="report-title">
-                  ${language === "English" ?  "Stock Inward Report" : "आवक साठा अहवाल"}
-                </div>
-              </div>
-            </div>
-          </div>
-          <style>
-            .styled-table {
-              box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-            }
-          </style>
-          ${cloneContent.outerHTML}
-        </body>
-      </html>
-`);
-    printWindow.document.close(); 
-
-    // Call the function to append the last column back after printing
-    appendLastColumnOnPrint(cloneContent);
-    printWindow.focus(); // Focus the new window
-    printWindow.print(); // Trigger print
-    printWindow.close(); // Close the print window after printing
-  } else {
-    console.error('Print content not found');
-  }
+  downloadInventoryPdf(rows, [
+    { key: "productId", label: language === "English" ? "Product ID" : "\u0909\u0924\u094d\u092a\u093e\u0926\u0928 \u0915\u094d\u0930\u092e\u093e\u0902\u0915" },
+    { key: "category", label: language === "English" ? "Category" : "\u092a\u094d\u0930\u0915\u093e\u0930" },
+    { key: "material", label: language === "English" ? "Material" : "\u0938\u093e\u0939\u093f\u0924\u094d\u092f" },
+    { key: "totalQuantity", label: language === "English" ? "Total Quantity" : "\u090f\u0915\u0942\u0923 \u092a\u094d\u0930\u092e\u093e\u0923" },
+  ], "Stock_Inward_Report.pdf", "Stock Inward Report");
 };
 
-
-const handlePrintSpecific = (key) => {
+const handleDownloadSpecific = (key) => {
   const productData = data[key];
   if (!productData) {
-    alert(language === "English" ? "Product data not found!" : "उत्पादनाची माहिती सापडली नाही!");
+    alert("Product data not found!");
     return;
   }
 
-  const printWindow = window.open('', '', 'height=600,width=800');
-  printWindow.document.write(`
-    <html>
-      <head>
-        <title>${language === "English" ? "Print" : "मुद्रण"}</title>
-        <style>
-          body { font-family: Arial, sans-serif; }
-          table { border-collapse: collapse; width: 100%; }
-          th, td { border: 1px solid black; padding: 8px; text-align: center; }
-        </style>
-      </head>
-      <body>
-        <h2 style="text-align: center;">${language === "English" ? "Product Details" : "उत्पादन तपशील"}</h2>
-        <table style="width: 100%; margin-bottom: 20px;">
-          <thead>
-            <tr>
-              <th colspan="9" style="border: 1px solid black; padding: 8px; text-align: center;">
-                ${language === "English" ? "Product ID" : "उत्पादन क्रमांक"}: ${key}, ${language === "English" ? "Category" : "प्रकार"}: ${productData.Heading || ''}, ${language === "English" ? "Material" : "साहित्य"}: ${productData.Material || ''}, ${language === "English" ? "Total Quantity" : "एकूण प्रमाण"}: ${productData.TotalQuantity || ''}
-              </th>
-            </tr>
-            <tr>                                                                                                                                                                                                                        
-             <th>${language === "English" ? "Sr No" : "अनु. क्र"}</th>
-              <th>${language==="English" ? "Brand" : "ब्रँड"}</th>
-              <th>${language==="English" ? "Voucher Number" : "व्हाउचर क्रमांक"}</th>
-              <th>${language==="English" ? "Provider": "पुरवणारा"}</th>
-              <th>${language==="English" ? "Quantity":"प्रमाण"} </th>
-              <th>${language==="English"? "Per Item Amount" :"रक्कम"}</th>
-              <th>${language==="English"? "Total Amount" :"एकूण रक्कम"} </th>
-              <th>${language==="English"? "Date" :"तारीख"} </th>
-              <th>${language==="English"? "Expiry Date" :"अंतिम तारीख"} </th>
-              <th>${language==="English"? "Remark" : "टिप्पणी"}</th>
-            </tr>
-          </thead>
-          <tbody>
-  `);
+  const rows = Object.entries(productData)
+    .filter(([serialNo]) => !["Material", "Heading", "TotalQuantity"].includes(serialNo))
+    .map(([serialNo, item]) => ({
+      serialNo,
+      brand: item?.BrandName ?? "",
+      voucher: item?.VoucherNumber ?? "",
+      provider: item?.provider ?? "",
+      quantity: item?.Quantity ?? "",
+      perItemAmount: item?.PerItemAmount ?? "",
+      totalAmount: item?.TotalAmount ?? "",
+      date: item?.date ? formatDate(item.date) : "",
+      expiryDate: item?.ExpiryDate ? formatDate(item.ExpiryDate) : "",
+      remark: item?.Remark || "",
+    }));
+  const safeProductId = String(key).replace(/[<>:"/\\|?*]/g, "_");
 
-  // Loop through serial numbers
-  Object.keys(productData).forEach(serialNo => {
-    if (!['Material', 'Heading', 'TotalQuantity'].includes(serialNo)) {
-      const serialData = productData[serialNo];
-      printWindow.document.write(`
-        <tr>
-          <td>${serialNo}</td>
-          <td>${serialData.BrandName || ''}</td>
-          <td>${serialData.VoucherNumber || ''}</td>
-          <td>${serialData.provider || ''}</td>
-          <td>${serialData.Quantity || ''}</td>
-          <td>${serialData.PerItemAmount || ''}</td>
-          <td>${serialData.TotalAmount || ''}</td>
-          <td>${serialData.date || ''}</td>
-          <td>${serialData.ExpiryDate || ''}</td>
-          <td>${serialData.Remark || ''}</td>
-        </tr>
-      `);
-    }
-  });
-
-  printWindow.document.write(`
-          </tbody>
-        </table>
-      </body>
-    </html>
-  `);
-
-  printWindow.document.close();
-  printWindow.print();
-};
-
-
-
-
-function removeLastColumnOnPrint(cloneContent) {
-  const tables = cloneContent.querySelectorAll('table'); // Get all tables in the cloned content
-  tables.forEach(table => {
-    const thead = table.querySelector('thead');
-    const tbody = table.querySelector('tbody');
-
-    const lastHeader = thead.querySelector('tr th:last-child');
-    if (lastHeader) {
-      lastHeader.style.display = 'none'; // Hide last column header
-    }
-
-    tbody.querySelectorAll('tr').forEach(row => {
-      const lastCell = row.querySelector('td:last-child');
-      if (lastCell) {
-        lastCell.style.display = 'none'; // Hide last column data
-      }
-    });
-  });
+  downloadInventoryPdf(rows, [
+    { key: "serialNo", label: language === "English" ? "Sr. No." : "\u0905\u0928\u0941. \u0915\u094d\u0930" },
+    { key: "brand", label: language === "English" ? "Brand" : "\u092c\u094d\u0930\u0901\u0921" },
+    { key: "voucher", label: language === "English" ? "Voucher Number" : "\u0935\u094d\u0939\u093e\u0909\u091a\u0930 \u0915\u094d\u0930\u092e\u093e\u0902\u0915" },
+    { key: "provider", label: language === "English" ? "Provider" : "\u092a\u0941\u0930\u0935\u0923\u093e\u0930\u093e" },
+    { key: "quantity", label: language === "English" ? "Quantity" : "\u092a\u094d\u0930\u092e\u093e\u0923" },
+    { key: "perItemAmount", label: language === "English" ? "Per Item Amount" : "\u0930\u0915\u094d\u0915\u092e" },
+    { key: "totalAmount", label: language === "English" ? "Total Amount" : "\u090f\u0915\u0942\u0923 \u0930\u0915\u094d\u0915\u092e" },
+    { key: "date", label: language === "English" ? "Date" : "\u0924\u093e\u0930\u0940\u0916" },
+    { key: "expiryDate", label: language === "English" ? "Expiry Date" : "\u0938\u092e\u093e\u092a\u094d\u0924\u0940 \u0924\u093e\u0930\u0940\u0916" },
+    { key: "remark", label: language === "English" ? "Remark" : "\u091f\u093f\u092a\u094d\u092a\u0923\u0940" },
+  ], `Stock_Inward_${safeProductId}.pdf`, `Stock Inward Details - ${safeProductId}`);
 }
-
-function appendLastColumnOnPrint(cloneContent) {
-  const table = cloneContent.querySelector('table'); // Use the cloned content to find the table
-  if (table) {
-    const thead = table.querySelector('thead');
-    const tbody = table.querySelector('tbody');
-
-    const lastHeader = thead.querySelector('tr th:last-child');
-    if (lastHeader) {
-      lastHeader.style.display = '';
-    }
-
-    tbody.querySelectorAll('tr').forEach(row => {
-      const lastCell = row.querySelector('td:last-child');
-      if (lastCell) {
-        lastCell.style.display = '';
-      }
-    });
-  } else {
-    console.error('Table not found in the cloned content');
-  }
-}
-
-const uniqueHeadings = data ? [...new Set(Object.values(data).map((item) => item?.Heading))] : [];
 
  const openIndexedDB = () => {
     return new Promise((resolve, reject) => {
@@ -987,12 +784,12 @@ const handleHeadingChange = (event) => {
 };
 
   return (
-    <div className='main-content-of-page' style={{ padding: '20px' }}>
-      <div style={{ border: '1px solid #ccc', width: '80%', margin: 'auto', marginTop: '10px', padding: '25px 30px ', borderRadius:'5px', boxShadow: '0 0 10px rgba(0, 0, 0, 0.1)' }}>
+    <div className='main-content-of-page inventory-stock-page inventory-stock-inward-page' style={{ padding: '20px' }}>
+      <div className="inventory-stock-entry-panel" style={{ border: '1px solid #ccc', width: '80%', margin: 'auto', marginTop: '10px', padding: '25px 30px ', borderRadius:'5px', boxShadow: '0 0 10px rgba(0, 0, 0, 0.1)' }}>
             
         <h3 style={{textAlign:'center',color:'#03365e',fontWeight:'bold', marginBottom:'15px'}}>{language === "English" ? "Stock Inward" : "आवक साठा"}</h3>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+        <div className="inventory-stock-form-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
        
 <div style={{ marginRight: '15px', width: '20%' }}>
       <label style={{ fontSize: '14px', fontWeight: 'bold', marginBottom: '10px', width: '100%' }}>{language === "English" ? "Category:" : "प्रकार:"}</label>
@@ -1151,7 +948,7 @@ onChange={handleHeadingChange}
           </div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+        <div className="inventory-stock-form-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
           <div style={{ marginRight: '15px', width: '20%' }}>
             <label style={{ fontSize: '14px', fontWeight: 'bold', marginBottom: '10px', width: '100%' }}>{language === "English" ? "Per Item Amount" : " रक्कम"}</label>
             <input
@@ -1210,24 +1007,24 @@ onChange={handleHeadingChange}
             />
           </div>
         </div>
-        <div style={{
+        <div className="inventory-stock-actions" style={{
           textAlign: 'center'
         }}>
-  <button type="button" onClick={isUpdate ? handleUpdate : handlesave} style={buttonStyle}>
+  <button className="inventory-stock-save-button" type="button" onClick={isUpdate ? handleUpdate : handlesave} style={buttonStyle}>
     {isUpdate
       ? (language === "English" ? "Update" : "अद्ययावत करा")
       : (language === "English" ? "Save" : "जतन करा")}
   </button>
 
-          <button type="button" onClick={handlePrint} style={buttonStyleReport}>
-          {language === "English" ? "Print" : "प्रिंट "}
+          <button className="inventory-stock-download-button" type="button" onClick={handleDownload} style={buttonStyleReport}>
+          {language === "English" ? "Download" : "डाउनलोड"}
         </button>
     
         </div>
       </div>
 
       {showModal && (
-  <div style={{
+        <div className="inventory-stock-list-panel" style={{
     backgroundColor: '#fff',
     padding: '20px',
     borderRadius: '10px',
@@ -1238,7 +1035,7 @@ onChange={handleHeadingChange}
     position: 'relative', margin: '40px auto'
   }}>
 
-    <div className="modal-content p-3" style={{ border: '1px solid black' }}>
+    <div className="modal-content p-3 inventory-stock-table-scroll" style={{ border: '1px solid black' }}>
       <h5 className='h3classforschol' style={{ textAlign: 'center', color: '#03365e', fontWeight: 'bold', marginBottom: '5px' }}>{language === "English" ? "Stock Inward" : "आवक साठा"}</h5>
       <table style={{
         width: '100%',
@@ -1313,14 +1110,14 @@ onChange={handleHeadingChange}
                   padding: "5px",
                   fontSize: "16px",
                   border: "none",
-                  backgroundColor: "orange",
+                  backgroundColor: "#0b5b94",
                   color: "white",
                   marginLeft: "10px",
                   cursor: "pointer",
                 }}
-                onClick={() => handlePrintSpecific(key)} // Call the print function with the product ID
+                onClick={() => handleDownloadSpecific(key)}
               >
-                <i className="fa-solid fa-print"></i>
+                <i className="fa-solid fa-download"></i>
               </button>
             </td>
           </tr>
@@ -1452,7 +1249,7 @@ const buttonStyleReport= {
   marginTop: '20px',
   padding: '8px 16px',
   fontSize: '14px',
-  backgroundColor: '#d4a017',
+  backgroundColor: '#0b5b94',
   color: '#fff',
   border: 'none',
   borderRadius: '4px',
@@ -1465,7 +1262,7 @@ const buttonStyle = {
   marginTop: '20px',
   padding: '8px 20px',
   fontSize: '14px',
-  backgroundColor: '#4CAF50',
+  backgroundColor: '#0b5b94',
   color: 'white',
   border: 'none',
   borderRadius: '4px',

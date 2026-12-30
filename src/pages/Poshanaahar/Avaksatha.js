@@ -3,6 +3,7 @@ import firebase from 'firebase/compat/app';
 import 'firebase/database';
 // import Sidebar from '../../components/Sidebar';
 import AlertMessage from '../../AlertMessage';
+import './MdmFormLayout.css';
 
 
 const Avaksatha = () => {
@@ -201,16 +202,16 @@ const handleDeleteData = () => {
   return (
     <div>
     <AlertMessage message={alertMessage} show={showAlert}/>
-    <div className="main-content-of-page mb-5" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+    <div className="main-content-of-page mdm-form-page mb-5">
 
-  <div style={{ width: '60%', boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.2)', border: '1px solid gray', padding: '30px', borderRadius: '5px' }}>
-  <h3 className='text-center mb-5' style={{ color:'#03365e', fontWeight:'600'}}>{language === "English" ? "Incoming entry  " : "आवक नोंद"}</h3>
+  <div className="mdm-form-card mdm-incoming-card">
+  <h3 className='text-center mb-5'>{language === "English" ? "Incoming entry  " : "आवक नोंद"}</h3>
      
     <form>
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: '20px' }}>
-        <div style={{ display: 'flex', alignItems: 'center' }}>
-          <label style={{marginLeft:'-30px', paddingLeft:'20px',fontSize:'14px'}}> {language === "English" ? "Year " : "वर्ष "}: </label>
-          <select value={selectedYear} onChange={handleYearChange} style={{ width: '130px', height:'35px', marginRight: '20px', fontSize:'14px', padding:'8px' }}>
+      <div className="mdm-form-grid mdm-incoming-filters">
+        <div className="mdm-form-field">
+          <label htmlFor="incoming-year">{language === "English" ? "Year " : "वर्ष "}: </label>
+          <select id="incoming-year" value={selectedYear} onChange={handleYearChange}>
             <option value="">{language === "English" ? "Select Year " : "वर्ष निवडा"}</option>
             <option value="2023">2023</option>
             <option value="2024">2024</option>
@@ -222,8 +223,10 @@ const handleDeleteData = () => {
             <option value="2030">2030</option>
           </select>
 
-          <label style={{ marginLeft: '20px',fontSize:'14px' }}>  {language === "English" ? "Month " : "महिना"} : </label>
-          <select value={selectedMonth} onChange={handleMonthChange} style={{ width: '130px', height:'35px', marginRight: '20px', fontSize:'14px', padding:'8px' }}>
+        </div>
+        <div className="mdm-form-field">
+          <label htmlFor="incoming-month">  {language === "English" ? "Month " : "महिना"} : </label>
+          <select id="incoming-month" value={selectedMonth} onChange={handleMonthChange}>
           <option value="">{language === "English" ? "Select Month" : "महिना निवडा"}</option>
           <option value="January">{language === "English" ? "January" : "जानेवारी"}</option>
           <option value="February">{language === "English" ? "February" : "फेब्रुवारी"}</option>
@@ -239,8 +242,10 @@ const handleDeleteData = () => {
           <option value="December">{language === "English" ? "December" : "डिसेंबर"}</option>
           </select>
 
-          <label style={{ marginLeft: '20px',fontSize:'14px' }}>{language === "English" ? " Class " : "वर्ग "} : </label>
-          <select value={selectedClass} onChange={handleClassChange}  style={{ width: '130px', height:'35px', marginLeft: '0px', fontSize:'14px', padding:'8px' }}>
+        </div>
+        <div className="mdm-form-field">
+          <label htmlFor="incoming-class">{language === "English" ? " Class " : "वर्ग "} : </label>
+          <select id="incoming-class" value={selectedClass} onChange={handleClassChange}>
           <option value="">{language === "English" ? "Select Class" : "वर्ग निवडा"}</option>
           <option value="1 To 5">{language === "English" ? "1 To 5" : "१ ते ५"}</option>
           <option value="6 To 8">{language === "English" ? "6 To 8" : "६ ते ८"}</option>
@@ -249,7 +254,8 @@ const handleDeleteData = () => {
       </div>
     </form>
 <hr/>
-    <table style={{ width: '100%', margin: '30px 0', borderCollapse: 'collapse', marginTop:'50px', fontSize:'13px'}}>
+    <div className="mdm-table-scroll">
+    <table className="mdm-data-table mdm-incoming-table" style={{ fontSize:'13px'}}>
       <thead>
         <tr >
           <th className='text-center fw-bold border border-dark ' style={{color:'black'}}> {language === "English" ? " Items " : "साहित्य"}</th>
@@ -281,8 +287,9 @@ const handleDeleteData = () => {
         ))}
       </tbody>
     </table>
+    </div>
 
-    <div style={{display:'flex'}}>
+    <div className="mdm-form-actions">
     {dataFetched ? ( 
       <button
         onClick={handleSaveData} // You can rename this function to handleUpdateData if needed
@@ -290,7 +297,7 @@ const handleDeleteData = () => {
           display: 'block',
           margin: '0 10px',
           padding: '7px 14px',
-          backgroundColor: '#4CAF50',
+          backgroundColor: '#0876d1',
           color: 'white',
           border: 'none',
           borderRadius: '5px',
@@ -307,7 +314,7 @@ const handleDeleteData = () => {
           display: 'block',
           margin: '0 10px',
           padding: '7px 14px',
-          backgroundColor: '#4CAF50',
+          backgroundColor: '#0876d1',
           color: 'white',
           border: 'none',
           borderRadius: '5px',

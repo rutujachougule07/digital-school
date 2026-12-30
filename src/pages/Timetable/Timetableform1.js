@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { db } from "../firebase";
 import { ref, onValue } from "firebase/database";
+import "./TimetableTables.css";
 
 function Timetableform1() {
   const [formData, setFormData] = useState({ class: "", division: "" });
@@ -184,7 +185,7 @@ function Timetableform1() {
   };
 
   return (
-    <div className="main-content-of-page">
+    <div className="main-content-of-page timetable-class-page">
       <style>
         {`
           @media print {
@@ -234,12 +235,15 @@ function Timetableform1() {
         </h1>
 
         {/* Error message */}
-        {errorMessage && <div style={{ color: "red", marginBottom: "20px" }}>{errorMessage}</div>}
+        {errorMessage && <div className="timetable-empty-state" style={{ color: "red", marginBottom: "20px" }}>{errorMessage}</div>}
 
         {/* Class and Division Selection */}
         {!errorMessage && (
-          <div style={{ display: "flex", gap: "20px" }} className="no-print">
+          <div className="timetable-class-filters no-print">
+            <label className="timetable-filter-field">
+              Class
             <select 
+              className="form-select"
               style={{ width: "100%", padding: "10px", margin: "10px 0", border: "1px solid black" }}
               value={formData.class}
               onChange={(e) => handleClassDivisionChange("class", e.target.value)}
@@ -251,8 +255,11 @@ function Timetableform1() {
                 </option>
               ))}
             </select>
-
+            </label>
+            <label className="timetable-filter-field">
+              Division
             <select 
+              className="form-select"
               style={{ width: "100%", padding: "10px", margin: "10px 0", border: "1px solid black" }}
               value={formData.division}
               onChange={(e) => handleClassDivisionChange("division", e.target.value)}
@@ -265,6 +272,7 @@ function Timetableform1() {
                 </option>
               ))}
             </select>
+            </label>
           </div>
         )}
 
@@ -278,7 +286,9 @@ function Timetableform1() {
               <h5 style={{ textAlign: "center", marginBottom: "10px", fontSize: "16px" }}>
                 Class: {formData.class} - Division: {formData.division}
               </h5>
+              <div className="timetable-table-scroll">
               <table
+              className="timetable-aligned-table timetable-period-grid"
               style={{
                 width: "100%",
                 borderCollapse: "collapse",
@@ -337,8 +347,9 @@ function Timetableform1() {
               </tbody>
             </table>
             </div>
+            </div>
             <button
-              className="no-print"
+              className="no-print timetable-primary-action timetable-class-print-button"
               style={{
                 marginTop: "20px",
                 padding: "10px 20px",

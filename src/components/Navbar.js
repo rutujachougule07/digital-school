@@ -8,6 +8,7 @@ import PowerSettingsNewIcon from '@mui/icons-material/PowerSettingsNew';
 import AddHomeWorkIcon from '@mui/icons-material/AddHomeWork';
 import CurrencyRupeeIcon from '@mui/icons-material/CurrencyRupee';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import MenuIcon from "@mui/icons-material/Menu";
 
 import { Link } from "react-router-dom";
 import { signOut } from "firebase/auth";
@@ -138,11 +139,29 @@ const Navbar = ({ setStdData }) => {
   const [selectedStudent, setSelectedStudent] = useState(null);
   // const department = localStorage.getItem("department") || "";
   const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedStudentIndex, setSelectedStudentIndex] = useState(null);
   const [selectedStudentName, setSelectedStudentName] = useState(localStorage.getItem("selectedStudentName") || "");
 
 
   const panelRef = useRef();
+
+  useEffect(() => {
+    const handleMobileMenuState = (event) => {
+      setMobileMenuOpen(Boolean(event.detail?.open));
+    };
+    window.addEventListener("digital-school-mobile-menu", handleMobileMenuState);
+    return () =>
+      window.removeEventListener("digital-school-mobile-menu", handleMobileMenuState);
+  }, []);
+
+  const toggleMobileMenu = () => {
+    const open = !mobileMenuOpen;
+    setMobileMenuOpen(open);
+    window.dispatchEvent(
+      new CustomEvent("digital-school-mobile-menu", { detail: { open } })
+    );
+  };
 
   // Log when the component mounts
   useEffect(() => {
@@ -368,6 +387,17 @@ const Navbar = ({ setStdData }) => {
         flexWrap: "wrap",
       }}
     >
+      {localStorage.getItem("udiseNumber") && (
+        <button
+          className="mobile-nav-toggle"
+          type="button"
+          onClick={toggleMobileMenu}
+          aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={mobileMenuOpen}
+        >
+          <MenuIcon />
+        </button>
+      )}
       <div className="leftSide" style={{ display: "flex", alignItems: "center" }}>
         <img
           className="rounded-circle"
@@ -394,6 +424,7 @@ const Navbar = ({ setStdData }) => {
               <NavigationSearchBar />
 
               <label
+                className="navbar-language-control"
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -425,7 +456,7 @@ const Navbar = ({ setStdData }) => {
               </label>
 
               {localStorage.getItem("selectedStudentSerialNo") && selectedStudentName && (
-                <div style={{
+                <div className="navbar-selected-student" style={{
                   display: "flex", alignItems: "center",
                   border: '1px solid white',
                   borderRadius: '6px', padding: '4px', backgroundColor: 'rgb(44 120 195 / 97%)'

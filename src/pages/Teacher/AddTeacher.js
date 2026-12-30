@@ -7,6 +7,7 @@ import {
   resolveUdiseNumber,
   writeLocalStaffMember,
 } from './teacherServiceBookService';
+import './AddTeacher.css';
 
 function toTeachersArray(staffMap) {
   return Object.keys(staffMap || {})
@@ -200,67 +201,35 @@ function Addstaff() {
   };
 
   return (
-    <div className="main-content-of-page">
-      <div
-        style={{
-          padding: '30px',
-          maxWidth: '800px',
-          margin: '0 auto',
-          backgroundColor: '#f4f6f9',
-          borderRadius: '10px',
-          boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
-          marginTop: '40px',
-          border: '1px solid #cbd5e1',
-        }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '6px' }}>
+    <div className="main-content-of-page add-staff-page">
+      <section className="add-staff-card">
+        <div className="add-staff-close-row">
           <button
             type="button"
             aria-label="Close"
-            style={{
-              backgroundColor: '#dc3545',
-              color: '#fff',
-              border: 'none',
-              borderRadius: '5px',
-              cursor: 'pointer',
-              fontSize: '18px',
-              padding: '6px 12px',
-              fontWeight: 'bold',
-            }}
+            className="add-staff-close"
             onClick={handleClose}
           >
             X
           </button>
         </div>
 
-        <div style={{ textAlign: 'center', marginBottom: '26px' }}>
-          <h2 style={{ fontSize: '28px', fontWeight: 'bold', color: '#34495e', marginBottom: '8px' }}>
-            {isEnglish ? 'Add Staff Details' : 'कर्मचारी तपशील भरा'}
-          </h2>
-        </div>
+        <h2 className="add-staff-heading">
+          {isEnglish ? 'Add Staff Details' : 'कर्मचारी तपशील भरा'}
+        </h2>
 
         {feedback && (
           <div
             role="status"
-            style={{
-              marginBottom: '18px',
-              padding: '12px 16px',
-              borderRadius: '8px',
-              fontSize: '15px',
-              fontWeight: '600',
-              backgroundColor: feedback.type === 'error' ? '#fef2f2' : '#ecfdf5',
-              color: feedback.type === 'error' ? '#b91c1c' : '#047857',
-              border: `1px solid ${feedback.type === 'error' ? '#fecaca' : '#a7f3d0'}`,
-              textAlign: 'center',
-            }}
+            className={`add-staff-feedback add-staff-feedback--${feedback.type}`}
           >
             {feedback.text}
           </div>
         )}
 
-        <form onSubmit={handleAddEmployee} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '180px 1fr', alignItems: 'center', gap: '12px' }}>
-            <label htmlFor="staff-name" style={{ fontSize: '17px', color: '#34495e', fontWeight: '600', margin: 0 }}>
+        <form onSubmit={handleAddEmployee} className="add-staff-form">
+          <div className="add-staff-field">
+            <label htmlFor="staff-name">
               {isEnglish ? 'Name of Staff' : 'कर्मचाऱ्याचे नाव'}
             </label>
             <input
@@ -269,20 +238,12 @@ function Addstaff() {
               placeholder="Name"
               value={staffName}
               onChange={(e) => setStaffName(e.target.value)}
-              style={{
-                padding: '13px 15px',
-                fontSize: '16px',
-                borderRadius: '6px',
-                border: '1px solid #cbd5e1',
-                outline: 'none',
-                width: '100%',
-                backgroundColor: '#fff',
-              }}
+              className="add-staff-input"
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '180px 1fr', alignItems: 'center', gap: '12px' }}>
-            <label htmlFor="mobile-number" style={{ fontSize: '17px', color: '#34495e', fontWeight: '600', margin: 0 }}>
+          <div className="add-staff-field">
+            <label htmlFor="mobile-number">
               {isEnglish ? 'Mobile Number' : 'मोबाईल नंबर'}
             </label>
             <input
@@ -292,20 +253,12 @@ function Addstaff() {
               maxLength="10"
               value={mobileNumber}
               onChange={(e) => setMobileNumber(e.target.value)}
-              style={{
-                padding: '13px 15px',
-                fontSize: '16px',
-                borderRadius: '6px',
-                border: '1px solid #cbd5e1',
-                outline: 'none',
-                width: '100%',
-                backgroundColor: '#fff',
-              }}
+              className="add-staff-input"
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '180px 1fr', alignItems: 'center', gap: '12px' }}>
-            <label htmlFor="email-id" style={{ fontSize: '17px', color: '#34495e', fontWeight: '600', margin: 0 }}>
+          <div className="add-staff-field">
+            <label htmlFor="email-id">
               {isEnglish ? 'Email ID' : 'ईमेल आयडी'}
             </label>
             <input
@@ -314,51 +267,24 @@ function Addstaff() {
               placeholder="Enter Staff Email Id"
               value={emailId}
               onChange={(e) => setEmailId(e.target.value)}
-              style={{
-                padding: '13px 15px',
-                fontSize: '16px',
-                borderRadius: '6px',
-                border: '1px solid #cbd5e1',
-                outline: 'none',
-                width: '100%',
-                backgroundColor: '#fff',
-              }}
+              className="add-staff-input"
             />
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px', marginTop: '8px' }}>
+          <div className="add-staff-form-actions">
             <button
               type="submit"
-              style={{
-                padding: '10px 24px',
-                fontSize: '17px',
-                fontWeight: '600',
-                color: 'white',
-                backgroundColor: '#03365e',
-                border: 'none',
-                borderRadius: '6px',
-                cursor: 'pointer',
-                minWidth: '110px',
-              }}
+              className="add-staff-submit"
             >
               {editingId ? (isEnglish ? 'Update' : 'अद्ययावत करा') : isEnglish ? 'Add' : 'जोडा'}
             </button>
             {editingId && (
               <button
                 type="button"
+                className="add-staff-cancel"
                 onClick={() => {
                   resetForm();
                   setFeedback(null);
-                }}
-                style={{
-                  padding: '10px 20px',
-                  fontSize: '16px',
-                  fontWeight: '600',
-                  color: '#334155',
-                  backgroundColor: '#e2e8f0',
-                  border: 'none',
-                  borderRadius: '6px',
-                  cursor: 'pointer',
                 }}
               >
                 {isEnglish ? 'Cancel' : 'रद्द करा'}
@@ -366,100 +292,73 @@ function Addstaff() {
             )}
           </div>
         </form>
-      </div>
+      </section>
 
-      <div style={{ margin: '35px auto', maxWidth: '1000px' }}>
-        <h3 style={{ textAlign: 'center', color: '#34495e', fontWeight: 'bold' }}>
+      <section className="add-staff-table-section">
+        <h3 className="add-staff-table-heading">
           {isEnglish ? 'Staff Data' : 'कर्मचारी'}
         </h3>
-        <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '20px', backgroundColor: '#fff' }}>
-          <thead>
-            <tr>
-              <th style={{ border: '1px solid #ccc', padding: '10px', fontWeight: 'bold', textAlign: 'center' }}>
-                {isEnglish ? 'Name of Staff' : 'कर्मचाऱ्याचे नाव'}
-              </th>
-              <th style={{ border: '1px solid #ccc', padding: '10px', fontWeight: 'bold', textAlign: 'center' }}>
-                {isEnglish ? 'Mobile Number' : 'मोबाईल नंबर'}
-              </th>
-              <th style={{ border: '1px solid #ccc', padding: '10px', fontWeight: 'bold', textAlign: 'center' }}>
-                {isEnglish ? 'Email ID' : 'ईमेल आयडी'}
-              </th>
-              <th style={{ border: '1px solid #ccc', padding: '10px', fontWeight: 'bold', textAlign: 'center' }}>
-                Actions
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {teachers.length === 0 ? (
+        <div className="add-staff-table-wrap">
+          <table className="add-staff-table">
+            <thead>
               <tr>
-                <td colSpan={4} style={{ border: '1px solid #ccc', padding: '18px', textAlign: 'center', color: '#64748b' }}>
-                  {isEnglish ? 'No staff added yet.' : 'अद्याप कोणताही कर्मचारी जोडलेला नाही.'}
-                </td>
+                <th>{isEnglish ? 'Name of Staff' : 'कर्मचाऱ्याचे नाव'}</th>
+                <th>{isEnglish ? 'Mobile Number' : 'मोबाईल नंबर'}</th>
+                <th>{isEnglish ? 'Email ID' : 'ईमेल आयडी'}</th>
+                <th>Actions</th>
               </tr>
-            ) : (
-              teachers.map((teacher) => (
-                <tr key={teacher.id}>
-                  <td style={{ border: '1px solid #ccc', padding: '10px', textAlign: 'center' }}>{teacher.Name}</td>
-                  <td style={{ border: '1px solid #ccc', padding: '10px', textAlign: 'center' }}>{teacher.Mobno}</td>
-                  <td style={{ border: '1px solid #ccc', padding: '10px', textAlign: 'center' }}>{teacher.Email || '—'}</td>
-                  <td style={{ border: '1px solid #ccc', padding: '10px', textAlign: 'center' }}>
-                    <button
-                      type="button"
-                      onClick={() => handleEdit(teacher)}
-                      style={{
-                        marginRight: '10px',
-                        backgroundColor: '#007bff',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: '5px',
-                        padding: '5px 10px',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      Edit
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(teacher.id)}
-                      style={{
-                        marginRight: '10px',
-                        backgroundColor: '#dc3545',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: '5px',
-                        padding: '5px 10px',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      Delete
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        navigate(
-                          `/Profile?empmobile=${encodeURIComponent(teacher.Mobno)}&employeeName=${encodeURIComponent(teacher.Name)}`
-                        )
-                      }
-                      style={{
-                        backgroundColor: '#198754c2',
-                        color: 'white',
-                        border: 'none',
-                        borderRadius: '5px',
-                        padding: '5px 10px',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      More
-                    </button>
+            </thead>
+            <tbody>
+              {teachers.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="add-staff-empty">
+                    {isEnglish ? 'No staff added yet.' : 'अद्याप कोणताही कर्मचारी जोडलेला नाही.'}
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+              ) : (
+                teachers.map((teacher) => (
+                  <tr key={teacher.id}>
+                    <td>{teacher.Name}</td>
+                    <td>{teacher.Mobno}</td>
+                    <td>{teacher.Email || '—'}</td>
+                    <td>
+                      <div className="add-staff-row-actions">
+                        <button
+                          type="button"
+                          className="add-staff-row-action add-staff-row-action--edit"
+                          onClick={() => handleEdit(teacher)}
+                        >
+                          Edit
+                        </button>
+
+                        <button
+                          type="button"
+                          className="add-staff-row-action add-staff-row-action--delete"
+                          onClick={() => handleDelete(teacher.id)}
+                        >
+                          Delete
+                        </button>
+
+                        <button
+                          type="button"
+                          className="add-staff-row-action add-staff-row-action--more"
+                          onClick={() =>
+                            navigate(
+                              `/Profile?empmobile=${encodeURIComponent(teacher.Mobno)}&employeeName=${encodeURIComponent(teacher.Name)}`
+                            )
+                          }
+                        >
+                          More
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   );
 }

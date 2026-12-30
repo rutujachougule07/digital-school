@@ -1,0 +1,307 @@
+.inventory-stock-page .inventory-stock-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.inventory-stock-page .inventory-stock-actions > button {
+  margin: 0 !important;
+  float: none !important;
+}
+
+.inventory-stock-page .inventory-stock-save-button {
+  background-color: #0b5b94 !important;
+  color: #fff !important;
+}
+
+.inventory-stock-page .inventory-stock-download-button {
+  background-color: #0b5b94 !important;
+  color: #fff !important;
+}
+
+.inventory-stock-outward-page .inventory-stock-primary-row {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end !important;
+  gap: 16px;
+}
+
+.inventory-stock-outward-page .inventory-stock-secondary-row {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end !important;
+  gap: 16px;
+}
+
+.inventory-stock-outward-page .inventory-stock-form-row > div {
+  box-sizing: border-box;
+  width: 100% !important;
+  min-width: 0;
+  margin-right: 0 !important;
+}
+
+.inventory-stock-outward-page .inventory-stock-form-row label {
+  display: block;
+  width: 100% !important;
+  margin-bottom: 8px !important;
+}
+
+.inventory-stock-outward-page .inventory-stock-form-row input,
+.inventory-stock-outward-page .inventory-stock-form-row select {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.inventory-balance-stock-page .inventory-balance-filter-row {
+  display: grid !important;
+  grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr);
+  align-items: end !important;
+  gap: 24px;
+}
+
+.inventory-balance-stock-page .inventory-balance-filter-row > div {
+  box-sizing: border-box;
+  width: 100% !important;
+  min-width: 0;
+  margin-right: 0 !important;
+}
+
+.inventory-balance-stock-page .inventory-balance-filter-row > div > label {
+  display: block;
+  width: auto !important;
+  margin-bottom: 8px !important;
+}
+
+.inventory-balance-stock-page .inventory-balance-filter-row > div > div {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start !important;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+
+.inventory-balance-stock-page .inventory-balance-filter-row > div > div > div {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.inventory-balance-stock-page .inventory-balance-filter-row input[type="radio"] {
+  flex: 0 0 auto;
+  width: auto !important;
+  margin: 0;
+}
+
+.inventory-balance-stock-page .inventory-balance-filter-row label {
+  width: auto !important;
+  margin: 0 !important;
+  overflow-wrap: anywhere;
+}
+
+.inventory-balance-stock-page .inventory-balance-stock-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.inventory-balance-stock-page .inventory-balance-stock-actions button {
+  float: none !important;
+  margin: 0 !important;
+}
+
+.inventory-balance-stock-page .inventory-balance-stock-download-button {
+  background-color: #0b5b94 !important;
+  color: #fff !important;
+}
+
+.inventory-stock-outward-empty-table {
+  width: 100%;
+  min-width: 640px;
+  margin-bottom: 30px;
+  border-collapse: collapse;
+  color: #173653;
+}
+
+.inventory-stock-outward-empty-table th,
+.inventory-stock-outward-empty-table td,
+.inventory-stock-page .inventory-stock-empty-row td {
+  padding: 12px;
+  border: 1px solid #d2dce6 !important;
+  text-align: center;
+}
+
+.inventory-stock-outward-empty-table th {
+  background: #eaf3fb;
+}
+
+.inventory-stock-page .inventory-stock-empty-row td {
+  background: #f1f1f1;
+  color: #647a90;
+}
+
+@media screen and (min-width: 769px) and (max-width: 1100px) {
+  .inventory-stock-outward-page .inventory-stock-primary-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .inventory-stock-page,
+  .inventory-balance-stock-page {
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: 100%;
+    overflow-x: clip;
+    padding: 12px !important;
+  }
+
+  .inventory-stock-page .inventory-stock-entry-panel,
+  .inventory-balance-stock-page .inventory-balance-stock-panel {
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: 100%;
+    margin: 10px auto 20px !important;
+    padding: 16px !important;
+  }
+
+  .inventory-stock-page .inventory-stock-form-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-bottom: 16px !important;
+  }
+
+  .inventory-stock-page .inventory-stock-form-row > div {
+    box-sizing: border-box;
+    width: 100% !important;
+    min-width: 0;
+    margin-right: 0 !important;
+  }
+
+  .inventory-stock-page .inventory-stock-form-row label {
+    display: block;
+    width: 100% !important;
+    margin-bottom: 6px !important;
+  }
+
+  .inventory-stock-page .inventory-stock-form-row input,
+  .inventory-stock-page .inventory-stock-form-row select {
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .inventory-stock-page .inventory-stock-entry-panel button {
+    max-width: 100%;
+    margin: 4px !important;
+  }
+
+  .inventory-stock-page .inventory-stock-actions {
+    width: 100%;
+  }
+
+  .inventory-stock-page .inventory-stock-actions > button {
+    margin: 0 !important;
+  }
+
+  .inventory-stock-page .inventory-stock-list-panel {
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: 100%;
+    margin: 20px auto !important;
+    padding: 12px !important;
+  }
+
+  .inventory-stock-page .inventory-stock-table-scroll {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: 12px !important;
+  }
+
+  .inventory-stock-page .inventory-stock-table-scroll table {
+    min-width: 640px;
+  }
+
+  .inventory-stock-page .inventory-stock-table-scroll td,
+  .inventory-stock-page .inventory-stock-table-scroll th {
+    overflow-wrap: anywhere;
+  }
+
+  .inventory-stock-outward-page .inventory-stock-table-scroll table {
+    min-width: 760px;
+    table-layout: auto;
+  }
+
+  .inventory-stock-outward-page .inventory-stock-table-scroll th,
+  .inventory-stock-outward-page .inventory-stock-table-scroll td {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .inventory-balance-stock-page .inventory-balance-filter-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    align-items: stretch !important;
+  }
+
+  .inventory-balance-stock-page .inventory-balance-filter-row > div {
+    box-sizing: border-box;
+    width: 100% !important;
+    min-width: 0;
+    margin-right: 0 !important;
+  }
+
+  .inventory-balance-stock-page .inventory-balance-filter-row select {
+    box-sizing: border-box;
+    width: 100% !important;
+    min-width: 0;
+  }
+
+  .inventory-balance-stock-page .inventory-balance-filter-row > div > div {
+    flex-wrap: wrap;
+    justify-content: flex-start !important;
+    gap: 8px 12px;
+  }
+
+  .inventory-balance-stock-page .inventory-balance-filter-row > div > div > div {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .inventory-balance-stock-page .inventory-balance-filter-row input[type="radio"] {
+    flex: 0 0 auto;
+    width: auto !important;
+    margin: 0;
+  }
+
+  .inventory-balance-stock-page .inventory-balance-filter-row label {
+    width: auto !important;
+    margin: 0 !important;
+    overflow-wrap: anywhere;
+  }
+
+  .inventory-balance-stock-page .inventory-balance-table-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .inventory-balance-stock-page .balance-stock-table {
+    min-width: 620px;
+  }
+}

@@ -32,6 +32,7 @@ import {
   CopyPreviousYearFeeModal,
   FeeStructurePreviewModal,
 } from './FeeEnhancementModals';
+import './Stdfee.css';
 
 
 const FeeForm = () => {
@@ -3097,11 +3098,11 @@ const FeeForm = () => {
 
   return (
     <>
-      <div className='main-content-of-page'>
+      <div className='main-content-of-page students-fee-page'>
         <AlertMessage message={alertMessage} show={showAlert} />
-        <h3 className='text-center my-3' style={{ color: '#03365e', fontWeight: '600', }}>{language === "English" ? " Students Fee " : "विद्यार्थ्यांची फी "}</h3>
+        <h3 className='text-center my-3 students-fee-title'>{language === "English" ? " Students Fee " : "विद्यार्थ्यांची फी "}</h3>
 
-        <form onSubmit={editIndex !== null ? handleUpdate : handleSubmit} style={formStyle}>
+        <form className="students-fee-form" onSubmit={editIndex !== null ? handleUpdate : handleSubmit} style={formStyle}>
           <div style={boxContainerStyle}>
 
             <div style={boxStyle}>
@@ -3167,8 +3168,8 @@ const FeeForm = () => {
               </select>
             </div>
 
-            <div >
-              <label style={{ ...labelStyle1, marginTop: '30px' }}>
+            <div style={boxStyle}>
+              <label className="students-fee-bus-option" style={labelStyle1}>
                 <input
                   style={checkboxInputStyle}
                   type="checkbox"
@@ -3219,7 +3220,7 @@ const FeeForm = () => {
             </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'right', gap: '13px', marginTop: '2%' }}>
+          <div className="students-fee-primary-actions" style={{ display: 'flex', justifyContent: 'flex-end', gap: '13px', marginTop: '2%' }}>
             <div>
               <button type="submit" style={{ padding: '10px', backgroundColor: '#4a235a', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', width: '80px', fontSize: '12px' }}>
                 {editIndex !== null ? 'Update' : 'Save'}
@@ -3242,14 +3243,14 @@ const FeeForm = () => {
             </div>
           </div>
 
-          <div className="d-flex flex-wrap justify-content-end gap-2 mt-3">
+          <div className="students-fee-secondary-actions d-flex flex-wrap justify-content-end gap-2 mt-3">
             <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => setShowBulkAssignModal(true)}>Bulk Fee Assign</button>
             <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => setShowCopyYearModal(true)}>Copy Previous Year Fee</button>
             <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => setShowStructurePreviewModal(true)}>Fee Structure Preview</button>
           </div>
 
-          <div style={tableContainerStyle}>
-            <table style={tableStyle}>
+          <div className="students-fee-table-container" style={tableContainerStyle}>
+            <table className="students-fee-table" style={tableStyle}>
               <thead>
                 <tr>
                   <th style={thStyle}>Feetype</th>
@@ -3267,7 +3268,7 @@ const FeeForm = () => {
                     <td style={tdStyle}>{row.amount}</td>
                     <td style={tdStyle}>{row.classType}</td>
                     <td style={tdStyle}>{selectedClass === 'All' ? classCounts['All'] : classCounts[row.classType]}</td>
-                    <td style={tdStyle}>
+                    <td className="students-fee-status" style={tdStyle}>
                       <button
                         type="button"
                         className={`btn btn-sm ${row.active === false ? 'btn-outline-secondary' : 'btn-outline-success'}`}
@@ -3277,12 +3278,14 @@ const FeeForm = () => {
                       </button>
                     </td>
                     <td style={tdStyle}>
-                      <button onClick={() => handleDelete(index)} type="button" style={deleteButtonStyle}>
-                        <DeleteIcon />
-                      </button>
-                      <button onClick={() => handleEdit(index)} type="button" style={editButtonStyle}>
-                        <EditIcon />
-                      </button>
+                      <div className="students-fee-action-buttons">
+                        <button aria-label="Delete fee" onClick={() => handleDelete(index)} type="button" style={deleteButtonStyle}>
+                          <DeleteIcon />
+                        </button>
+                        <button aria-label="Edit fee" onClick={() => handleEdit(index)} type="button" style={editButtonStyle}>
+                          <EditIcon />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -4364,27 +4367,31 @@ const FeeForm = () => {
 const formStyle = {
   display: 'flex',
   flexDirection: 'column',
-  padding: '20px',
-  border: '2.5px solid #131212',
-  borderRadius: '8px',
-  maxWidth: '80%',
+  gap: '14px',
+  padding: '24px',
+  border: '1px solid #d9e2ec',
+  borderRadius: '14px',
+  maxWidth: '1160px',
+  width: '100%',
   margin: '0 auto',
-  maxHeight: '75vh',
-  marginLeft: '10%'
+  backgroundColor: '#ffffff',
+  boxShadow: '0 8px 24px rgba(30, 55, 90, 0.08)',
 };
 
 
 const boxContainerStyle = {
   display: 'flex',
-  justifyContent: 'center',
-  marginBottom: '10px',
+  flexWrap: 'wrap',
+  justifyContent: 'space-between',
+  gap: '14px',
+  marginBottom: '4px',
 };
 
 const boxStyle = {
   display: 'flex',
   flexDirection: 'column',
-  marginRight: '10px',
-  width: '240px'
+  flex: '1 1 175px',
+  minWidth: '150px',
 };
 
 const labelStyle1 = {
@@ -4395,16 +4402,20 @@ const labelStyle1 = {
 };
 
 const inputStyle = {
-  height: '30px',
-  width: '200px',
-  marginRight: '100px',
+  height: '40px',
+  width: '100%',
+  marginRight: '0',
+  padding: '8px 10px',
+  border: '1px solid #cbd5e1',
+  borderRadius: '6px',
+  boxSizing: 'border-box',
 };
 
 const selectStyle = {
-  height: '30px',
-  fontSize: '15px',
+  height: '40px',
+  fontSize: '14px',
   fontWeight: 'bold',
-  width: '180px',
+  width: '100%',
 };
 
 const checkboxInputStyle = {
@@ -4415,14 +4426,13 @@ const checkboxInputStyle = {
 const tableStyle = {
   width: '100%',
   borderCollapse: 'collapse',
-  marginRight: '20px',
   height: '100%'
 };
 
 const thStyle = {
   border: '1px solid #ddd', // Add border to table headers
   padding: '8px', // Reduce padding inside table headers
-  textAlign: 'left',
+  textAlign: 'center',
   position: 'sticky', // Make the header sticky
   top: '0', // Stick the header to the top
   backgroundColor: '#5dade2',
@@ -4432,8 +4442,8 @@ const thStyle = {
 
 const tdStyle = {
   border: '1px solid #ddd',
-  padding: '8px',
-  fontSize: '15px',
+  padding: '10px 12px',
+  fontSize: '14px',
 
 };
 

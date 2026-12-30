@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import "./Bonafide.css";
+import "./StudentResponsive.css";
 import Bonadoc from "./Bonadoc";
 import AlertMessage from "../../AlertMessage";
 import { Link } from "react-router-dom";

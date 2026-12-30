@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo  } from 'react';
 // import Sidebar from '../../components/Sidebar';
 import AlertMessage from '../../AlertMessage';
+import './MdmFormLayout.css';
 
 function Magani() {
   const today = new Date();
@@ -375,94 +376,90 @@ const openDB = () => {
     border: '1px solid black',
     fontWeight:'600',
     textAlign: "center",
-    color:'black'
+    color:'#183a59'
   };
   return (
     <div>
       {/* <Sidebar /> */}
  <AlertMessage message={alertMessage} show={showAlert}/>
 
-      <div className="main-content-of-page">
-      <div style={{
-  maxWidth: "800px",
-  margin: "1% auto",
-  padding: "30px",
-  boxShadow: "rgba(0, 0, 0, 0.2) 0px 4px 8px",
-  borderRadius: "5px",
-  backgroundColor: "rgb(255, 255, 255)",
-  border: "1px solid gray"
-}}>
-        <h3 className='text-center mb-5' style={{ color: '#03365e', fontWeight: '600' }}>{language === "English" ? " Demand " : "मागणी "}</h3>
+      <div className="main-content-of-page mdm-form-page">
+      <div className="mdm-form-card mdm-demand-card">
+        <h3 className='text-center mb-5'>{language === "English" ? " Demand " : "मागणी "}</h3>
 
-        <div style={{ display: 'flex', justifyContent: 'center'}}>
-          
-            <div>
-              <div>
-                <label style={{  marginBottom: '5px', fontSize:'14px'}}>{language === "English" ? " From Date " : "या तारखेपासून "}:</label>
-                <input type="date" name="fromDate" value={formData.fromDate} onChange={handleInputChange} style={inputStyle}/>
+        <div className="mdm-form-grid mdm-demand-fields">
+          <div className="mdm-form-field">
+            <label htmlFor="fromDate">
+              {language === "English" ? "From Date" : "या तारखेपासून"}:
+            </label>
+            <input id="fromDate" type="date" name="fromDate" value={formData.fromDate} onChange={handleInputChange} style={inputStyle} />
+          </div>
+          <div className="mdm-form-field">
+            <label htmlFor="vastuName">
+              {language === "English" ? "Menu Content" : "मेनू सामग्री"}:
+            </label>
+            <select id="vastuName" name="vastuName" value={formData.vastuName} onChange={handleInputChange} style={inputStyle}>
+              <option value="">{language === "English" ? "Select content" : "सामग्री निवडा"}</option>
+              {vastuOptions.map((name, index) => (
+                <option key={index} value={name}>{name}</option>
+              ))}
+            </select>
+            {formData.vastuName === 'Other' && (
+              <div className="mdm-demand-custom-field">
+                <label htmlFor="customVastuName">
+                  {language === "English" ? "Other content" : "इतर सामग्री"}:
+                </label>
+                <input
+                  type="text"
+                  id="customVastuName"
+                  name="customVastuName"
+                  value={formData.customVastuName}
+                  onChange={handleInputChange}
+                  placeholder="Enter content"
+                  style={{ ...inputStyle, width: '130px', marginRight: '0px', marginTop: '25px' }}
+                />
               </div>
-            </div>
-            <div style={{ marginBottom: '10px', position: 'relative' }}>
-  
-  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-    <div>
-      <label style={{ marginBottom: '5px', fontSize: '14px' }}>
-        {language === "English" ? "Menu content" : "मेनू सामग्री"}:
-      </label>
-      <select name="vastuName" value={formData.vastuName} onChange={handleInputChange} style={inputStyle}>
-        <option value="">{language === "English" ? "Select content" : "सामग्री निवडा"}</option>
-        {vastuOptions.map((name, index) => (
-          <option key={index} value={name}>{name}</option>
-        ))}
-      </select>
-    </div>
-  </div>
-
-  {formData.vastuName === 'Other' && (
-    <div style={{ position: 'absolute', top: '100%', left: '0', zIndex: '1', backgroundColor: 'white', paddingTop: '10px' }}>
-      <label style={{ marginBottom: '5px', fontSize: '14px' }}>
-        {language === "English" ? "Other content" : "इतर सामग्री"}:
-      </label>
-      <input 
-        type="text" 
-        name="customVastuName" 
-        value={formData.customVastuName} 
-        onChange={handleInputChange} 
-        placeholder="Enter content" 
-        style={{...inputStyle, width:'130px',marginRight: '0px',marginTop: '25px'}} 
-      />
-    </div>
-  )}
-</div>
-
-            <div style={{ marginBottom: '10px' }}>
-              <label style={{  marginBottom: '5px', fontSize:'14px'}}>{language === "English" ? " Demand " : "मागणी "}:</label>
-              <input type="number" name="magani" value={formData.magani}  onChange={(e) => {if (e.target.value.length <= 7) {handleMaganiChange(e);}}}  style={inputStyle} />
-              
-            </div>
-           
-          
+            )}
+          </div>
+          <div className="mdm-form-field">
+            <label htmlFor="magani">
+              {language === "English" ? "Demand" : "मागणी"}:
+            </label>
+            <input
+              id="magani"
+              type="number"
+              name="magani"
+              value={formData.magani}
+              onChange={(e) => {
+                if (e.target.value.length <= 7) {
+                  handleMaganiChange(e);
+                }
+              }}
+              style={inputStyle}
+            />
+          </div>
         </div>
-        <div className='mt-3' style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div className="mdm-demand-actions-row">
   
-  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-    <label style={{ fontSize:'14px', marginLeft:'10px'}}>
+  <div className="mdm-form-field mdm-demand-to-date">
+    <label htmlFor="toDate">
       {language === "English" ? "To Date" : "या तारखेपर्यंत"}:
     </label>
     <input 
       type="date" 
+      id="toDate"
       name="toDate" 
       value={formData.toDate} 
       onChange={handleInputChange} 
-      style={language === "English" ? { ...inputStyle, marginLeft: '10px' } : { ...inputStyle, marginLeft: '7px' }} 
+      style={inputStyle}
     />
   </div>
 
   {/* Buttons: Save and Report */}
-  <div style={{ display: 'flex', gap: '20px', marginRight: '25px' }}>
+  <div className="mdm-form-actions mdm-demand-actions">
     <button 
         onClick={handleSave}  
-        style={{ padding: '7px 12px', backgroundColor: '#4CAF50', color: '#fff', border: 'none', borderRadius: '4px'}}
+        style={{ padding: '7px 12px', backgroundColor: '#0876d1', color: '#fff', border: 'none', borderRadius: '4px'}}
        
     >
         {editIndex !== null ? 'Update' : 'Save'}
@@ -470,7 +467,7 @@ const openDB = () => {
     <button 
         type="button" 
         onClick={handleReport} 
-        style={{ padding: '8px 10px', backgroundColor: '#d4a017', color: '#fff', border: 'none', borderRadius: '4px' }}
+        style={{ padding: '8px 10px', backgroundColor: '#0876d1', color: '#fff', border: 'none', borderRadius: '4px' }}
     >
         Report
     </button>
@@ -481,9 +478,10 @@ const openDB = () => {
   
 <hr/>
             <div style={{ display: 'flex', justifyContent: 'center', marginTop: '30px' }}>
-  <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '10px', backgroundColor: '#fff', overflow: 'hidden', boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)' }}>
+  <div className="mdm-table-scroll">
+  <table className="mdm-data-table mdm-demand-table" style={{ backgroundColor: '#fff', boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)' }}>
     <thead>
-      <tr style={{ background: '#4CAF50', color: 'black' }}>
+      <tr style={{ background: '#eaf3fb', color: '#183a59' }}>
         <th style={tableCellStyle}>{language === "English" ? " Date " : "तारीख "}</th>
         <th style={tableCellStyle}>{language === "English" ? " Menu content " : "मेनू सामग्री "}</th>
         <th style={tableCellStyle}>{language === "English" ? " Demand (In Kilo Gram)" : "मागणी (In Kilo Gram)"}</th>
@@ -500,7 +498,7 @@ const openDB = () => {
                     <td>
                       <button 
                         onClick={() => handleEdit(index)} 
-                        style={{ marginRight: '5px', background: '#2196F3', color: '#fff', border: 'none', borderRadius: '3px', padding: '5px' }}>
+                        style={{ marginRight: '5px', background: '#0876d1', color: '#fff', border: 'none', borderRadius: '3px', padding: '5px' }}>
                         <i className="fa-solid fa-pen-to-square"></i>
                       </button>
                       <button 
@@ -520,6 +518,7 @@ const openDB = () => {
               )}
             </tbody>
   </table>
+  </div>
 </div>
 
 </div>

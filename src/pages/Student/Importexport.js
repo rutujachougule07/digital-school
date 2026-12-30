@@ -4,6 +4,7 @@ import * as XLSX from "xlsx";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faDownload } from "@fortawesome/free-solid-svg-icons";
 import "../../components/style.css";
+import "./StudentResponsive.css";
 import up from '../../assets/images/uploading.gif'
 // import Sidebar from "../../components/Sidebar";
 
@@ -889,7 +890,7 @@ const saveDataToFirebase = async () => {
 
   return (
     <div>
-    <div className="main-content-of-page ">
+    <div className="main-content-of-page student-import-export-page">
       {upshowing &&(
         <div className='loading-overlay'>
             <div  className="text-center">
@@ -927,16 +928,17 @@ const saveDataToFirebase = async () => {
 
       <h3 className='text-center mb-2' style={{ color:'#03365e', fontWeight:'600'}}>{language==="English"?"Import/Export Data":"डेटा आयात/निर्यात "}</h3>
 
-      <div style={{boxShadow: '0 0 10px rgba(0, 0, 0, 0.3)', border: '1px solid gray', padding: '20px', borderRadius: '5px', marginTop:'30px' }}>
-      <div className="box" style={{ marginTop: "30px",marginBottom: "20px", display:'flex' }}>
+      <div className="student-import-export-content" style={{boxShadow: '0 0 10px rgba(0, 0, 0, 0.3)', border: '1px solid gray', padding: '20px', borderRadius: '5px', marginTop:'30px' }}>
+      <div className="box student-import-export-upload-box" style={{ marginTop: "30px",marginBottom: "20px", display:'flex' }}>
         
         
-        <div style={{display:'flex', width:'100%'}}>
-          <label style={{width:'290px'}} >
+        <div className="student-import-export-file-row" style={{display:'flex', width:'100%'}}>
+          <label className="student-import-export-file-label">
             {language === "English" ? "To Upload Excel Sheet Choose File" : "एक्सेल शीट अपलोड करण्यासाठी फाइल निवडा"} : 
           </label>
           <input
-          style={{height:'37px',width:'230px'}}
+          className="student-import-export-file-input"
+          style={{height:'37px'}}
             id="file-input"
             type="file"
             onChange={handleFileUpload}
@@ -944,7 +946,7 @@ const saveDataToFirebase = async () => {
           />
           </div>
 
-          <div className="file-upload" style={{ textAlign: "center" }}>
+          <div className="file-upload student-import-export-template" style={{ textAlign: "center" }}>
   <button
     onClick={useTemplate}
     style={{ textAlign: "center", display: "block", margin: "0 auto", padding:'5px 7px', marginTop:'-10px', background:'brown', fontSize:'16px' }}
@@ -964,7 +966,7 @@ const saveDataToFirebase = async () => {
       </div>
       {saveMessage && <p style={{fontWeight:'600', color:'green', marginTop:'-60px'}}>{saveMessage}</p>}
       {excelData.length>0 && (
-        <div style={{display:'flex', gap:'20px'}}>
+        <div className="student-import-export-action-row" style={{display:'flex', gap:'20px'}}>
             <button
         onClick={toggleDataTableVisibility}
         style={{
@@ -1007,7 +1009,7 @@ const saveDataToFirebase = async () => {
           )}
 
       {showDataTable && (
-        <div className="box" style={{ marginBottom: "50px", boxShadow: '0 0 10px rgba(0, 0, 0, 0.5)', border: '1px solid gray', padding: '20px', borderRadius: '5px', marginTop:'40px' }}>
+        <div className="box student-import-export-table-wrapper" style={{ marginBottom: "50px", boxShadow: '0 0 10px rgba(0, 0, 0, 0.5)', border: '1px solid gray', padding: '20px', borderRadius: '5px', marginTop:'40px' }}>
           <div
             style={{ overflow: "auto", maxHeight: "500px" }}
           >
@@ -1065,13 +1067,13 @@ const saveDataToFirebase = async () => {
         </button>
       </div>
       {showTable && databaseData.length > 0 && (
-        <div className="box" style={{ marginBottom: "20px" }}>
+        <div className="box student-import-export-table-wrapper" style={{ marginBottom: "20px" }}>
       <div className="export-label-container" style={{ textAlign: "center", marginBottom: "10px", position: 'relative', zIndex: 2 }}>
         <h3 style={{ fontSize: "24px", backgroundColor: 'white', display: 'inline-block', padding: '0 10px' }}>
           {language === "English" ? "Data From Database" : "डेटाबेस मधील डेटा"}
         </h3>
       </div>
-      <div style={{ overflowY: "auto", maxHeight: "600px", position: 'relative', boxShadow: '0 0 10px rgba(0, 0, 0, 0.5)', border: '1px solid gray', padding: '25px', borderRadius: '5px' }}>
+      <div className="student-import-export-table-wrapper" style={{ overflowY: "auto", maxHeight: "600px", position: 'relative', boxShadow: '0 0 10px rgba(0, 0, 0, 0.5)', border: '1px solid gray', padding: '25px', borderRadius: '5px' }}>
         <table style={{ border: "1px solid black", width: '100%', borderCollapse: 'collapse' }}>
           <thead style={{  backgroundColor: 'white' }}>
             <tr>

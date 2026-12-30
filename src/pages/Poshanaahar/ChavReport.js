@@ -1,6 +1,8 @@
 import {  useLocation } from 'react-router-dom';
 import React, { useState, useEffect } from 'react';
 // import Sidebar from '../../components/Sidebar'
+import './MdmRecordBook.css';
+import { downloadMdmReportPdf } from './mdmReportPdf';
 function ChavReport() {
   const location = useLocation();
   const { selectedDate } = location.state || {};
@@ -96,92 +98,22 @@ const openDB = () => {
   ];
 
   
-  const handlePrint = () => {
-    const printContent = document.querySelector('.modal-content');
-  
-    if (printContent) {
-      const cloneContent = printContent.cloneNode(true);
-  
-      const schoolName = cloneContent.querySelector('p');
-      const otherDetails = cloneContent.querySelectorAll('p');
-  
-      otherDetails.forEach((p, index) => {
-        if (index !== 0) { // Exclude the school name
-          p.style.fontWeight = 'normal'; 
-        }
-      });
-  
-      if (schoolName) {
-        schoolName.innerHTML = `<h5 style="font-size: 16px; margin-top: 10px;">${schoolData.schoolName}</h5>`;
-      }
-  
-      // Add month and year to the print content
-      const monthYearSection = cloneContent.querySelector('.Monthname');
-      if (monthYearSection) {
-        monthYearSection.innerHTML = `
-          ${language === "English" ? "Month: " : "महिना: "} 
-          ${months[selectedMonth].label} 
-          ${selectedYear}
-        `;
-      }
-  
-      const printWindow = window.open('', '', 'height=600,width=800');
-      printWindow.document.write(`
-        <html>
-          <head>
-            <title>Print Modal Content</title>
-            <style>
-              @page {
-                size: A4 portrait;
-                margin: 5mm;
-              }
-              body {
-                font-family: Arial, sans-serif;
-                margin: 0;
-              }
-              .modal-content {
-                margin: 20px;
-              }
-              thead {
-                background-color: #F0F0F0;
-              }
-              .tip-style {
-                text-align: center;
-                font-size: 12px;
-                margin-top: 20px;
-              }
-              #month-select {
-                margin-right: -30px;
-              }
-              .Monthname {
-                margin-left: 20px;
-              }
-                .Dailyrgposhan{
-                margin-top:0;
-                }
-            </style>
-          </head>
-          <body>
-            ${cloneContent.outerHTML}
-          </body>
-        </html>
-      `);
-      printWindow.document.close();
-      printWindow.focus();
-      printWindow.print();
-      printWindow.close();
-    } else {
-      console.error('Print content not found');
-    }
+  const handleDownload = async () => {
+    await downloadMdmReportPdf({
+      element: document.querySelector(".modal-content"),
+      filename: `Chav_Report_${selectedYear}_${String(selectedMonth).padStart(2, "0")}.pdf`,
+      orientation: "portrait",
+      language,
+    });
   };
   
 
   return (
     <div> 
     {/* <Sidebar/> */}
-      <div className='main-content-of-page'>
+      <div className='main-content-of-page mdm-register-page mdm-chav-page'>
         {showModal && (
-          <div style={{
+          <div className="mdm-register-report-page" style={{
             position: 'fixed',
             top: '0',
             right: '0',
@@ -192,7 +124,7 @@ const openDB = () => {
             alignItems: 'center',
             zIndex: '1000',marginTop:'25px'
           }}>
-            <div style={{
+            <div className="mdm-register-report-dialog" style={{
               backgroundColor: '#fff',
               padding: '30px',
               borderRadius: '10px',
@@ -202,8 +134,58 @@ const openDB = () => {
               overflowY: 'auto',
               position: 'relative',
             }}>
-              <div className="modal-content">
-                <table style={{
+              <div className="modal-content mdm-register-report-content">
+                {schoolData && (
+                  <div className="mdm-chav-mobile-heading" style={{ display: 'none' }}>
+                    <h2>{schoolData.schoolName}</h2>
+                    {schoolData.sansthaName && <p>{schoolData.sansthaName}</p>}
+                    <p>
+                      {language === "English" ? "Taluka:" : "तालुका:"} {schoolData.taluka},{" "}
+                      {language === "English" ? "Jilha:" : "जिल्हा:"} {schoolData.jilha}
+                    </p>
+                    <p className="mdm-chav-mobile-scheme">
+                      {language === "English" ? "School Nutrition Scheme" : "शालेय पोषण आहार योजना"}
+                    </p>
+                    <p className="Dailyrgposhan">
+                      {language === "English"
+                        ? "Register about providing cooked food at the school level"
+                        : "शिजवुन अन्न देण्याबाबत शाळास्तरावर ठेवण्याची चव नोंदवही"}
+                    </p>
+                    <div className="mdm-chav-mobile-month-selectors">
+                      <label>
+                        <span>{language === "English" ? "Month" : "महिना"}</span>
+                        <select
+                          value={selectedMonth}
+                          onChange={(e) => setSelectedMonth(Number(e.target.value))}
+                        >
+                          {months.map((month) => (
+                            <option key={month.value} value={month.value}>{month.label}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        <span>{language === "English" ? "Year" : "वर्ष"}</span>
+                        <select
+                          value={selectedYear}
+                          onChange={(e) => setSelectedYear(e.target.value)}
+                        >
+                          <option>2023</option>
+                          <option>2024</option>
+                          <option>2026</option>
+                          <option>2027</option>
+                          <option>2028</option>
+                          <option>2029</option>
+                          <option>2030</option>
+                          <option>2031</option>
+                          <option>2032</option>
+                          <option>2033</option>
+                        </select>
+                      </label>
+                    </div>
+                  </div>
+                )}
+                <div className="mdm-chav-table-scroll">
+                <table className="mdm-register-report-table mdm-chav-report-table" style={{
                   width: '100%',
                   borderCollapse: 'collapse',
                   marginBottom: '30px',
@@ -214,8 +196,8 @@ const openDB = () => {
                 }}>
                   <thead>
                     {schoolData && (
-                      <tr>
-                        <th colSpan="7" style={{
+                      <tr className="mdm-chav-table-heading-row">
+                        <th colSpan="7" className="mdm-register-report-heading" style={{
                           color: 'black',
                           padding: '5px',
                           borderRadius: '10px 10px 0 0',
@@ -311,34 +293,34 @@ const openDB = () => {
                     ))}
                   </tbody>
                 </table>
+                </div>
+                <p className="mdm-chav-scroll-hint">
+                  {language === "English"
+                    ? "Swipe the table horizontally to view all columns"
+                    : "सर्व स्तंभ पाहण्यासाठी तक्ता बाजूला सरकवा"}
+                </p>
 
-                <div className='text-center mt-3 Certificate-dailyposhan'>
-                  <div className='signature-section' style={{ display: 'flex', justifyContent: 'space-between', margin: '0 auto', padding: '0 20px', fontSize: '13px', width: '70%', alignItems: 'center', marginTop: '10px' }}>
-                  
-                    <div className='principal-signature' style={{ textAlign: 'left' }}>
-                      <p className='president-signature' style={{ textAlign: 'center', marginBottom: '0' }}>
+                <div className="mdm-chav-report-footer">
+                  <div className="mdm-chav-signature-section">
+                    <div className="mdm-chav-signature-block">
+                      <p>
                         {language === "English" ? "Principal" : "मुख्याध्यापक"}
                       </p>
-                      <p className='schmgnt'>{language === "English" ? "Signature and Stamp" : "सही व शिक्का"}</p>
+                      <p>{language === "English" ? "Signature and Stamp" : "सही व शिक्का"}</p>
                     </div>
-
-
-                    <div className='principal-signature' style={{ textAlign: 'right' }}>
-                      <p className='president-signature' style={{ textAlign: 'center', marginBottom: '0' }}>
+                    <div className="mdm-chav-signature-block">
+                      <p>
                         {language === "English" ? "President" : "अध्यक्ष"}
                       </p>
-                      <p className='schmgnt'>{language === "English" ? "Village/Ward/School Management Committee" : "ग्राम/वॉर्ड/शाळा व्यवस्थापन समिती"}</p>
+                      <p>{language === "English" ? "Village/Ward/School Management Committee" : "ग्राम/वॉर्ड/शाळा व्यवस्थापन समिती"}</p>
                     </div>
-                  </div>
-                  <div>
-                  <p className='tip-style' style={{ fontSize: '12px', bottom:'0' }}>{language === "English" ? "Note: Grievance Redressal Center Toll Free Number 18002339988" : "टीप: तक्रार निवारण केंद्र टोल फ्री क्रमांक १८००२३३९९८८"}</p>
                   </div>
                 </div>
               </div>
 
-              <div style={{ textAlign: 'right', marginTop: '20px' }}>
+              <div className="mdm-register-print-actions" style={{ textAlign: 'right', marginTop: '20px' }}>
               
-              <button onClick={handlePrint} style={{
+              <button className="mdm-register-print-button" onClick={handleDownload} style={{
                   padding: '12px 20px',
                   backgroundColor: '#007BFF',
                   color: '#fff',
@@ -350,7 +332,7 @@ const openDB = () => {
                   transition: 'background-color 0.2s ease',
                   marginRight: '10px'
                 }}>
-                 Print
+                 {language === "English" ? "Download PDF" : "PDF डाउनलोड करा"}
                 </button>
 
               </div>

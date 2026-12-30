@@ -1636,10 +1636,10 @@ const ResultEntry = () => {
       )}
 
       <div>
-        <div className=" main-content-of-page" >
+        <div className="main-content-of-page guna-marks-entry-page">
           <h1 className="title"> {language === "English" ? "Marks Entry  " : "गुण नोंदणी"}</h1>
-          <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', gap: '20px' }}>
-            <table className="table table-striped table-bordered" style={{ flex: '2' }}>
+          <div className="guna-marks-form-layout" style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', gap: '20px' }}>
+            <table className="table table-striped table-bordered guna-marks-filter-table" style={{ flex: '2' }}>
               <tbody>
                 <tr>
                   <th>{language === "English" ? "Academic Year " : "शैक्षणिक वर्ष"}</th>
@@ -1796,7 +1796,7 @@ const ResultEntry = () => {
             </table>
 
             {showDefaultSubjects && (
-              <div style={{ flex: '1' }}>
+              <div className="guna-marks-default-subjects" style={{ flex: '1' }}>
                 <h2 style={{ fontSize: '16px' }}>{language === "English" ? "Subjects" : "विषय"}</h2>
                 <table className="table table-bordered" style={{ fontSize: '14px', borderCollapse: 'collapse' }}> {/* Set table font size and collapse borders */}
                   <thead>
@@ -1865,25 +1865,6 @@ const ResultEntry = () => {
 
           </div>
 
-          <div class="footer-notes" >
-            <div class="column">
-              <h5> {language === "English" ? "  Subject Weight:" : "इतर विषय भारांश"}</h5>
-              <ul>
-                <li>{language === "English" ? "  First and Second Class - Dimensional + Compiled = Total Marks - 70+30=100 " : "पहिली व दुसरी - आकारिक + संकलित = एकूण गुण - 70+30=100"}</li>
-                <li>{language === "English" ? "  Third and Fourth Class - Dimensional + Compiled = Total Marks = 60 +40 100" : "तिसरी व चौथी वर्ग - आकारिक + संकलित = एकूण गुण = 60 +40 100"}</li>
-                <li>{language === "English" ? "  Fifth & Sixth Class - Dimensional + Compiled = Total Marks = 50+50=100" : "पाचवी व सहावी वर्ग - आकारिक + संकलित = एकूण गुण = 50+50 = 100"}</li>
-                <li>{language === "English" ? "  Seventh and Eighth Class- Dimensional + Compiled = Total marks = 40+60=;100" : "सातवी व आठवी वर्ग- आकारिक + संकलित = एकूण गुण=40+60=100"}</li>
-              </ul>
-            </div>
-            <div class="column">
-              <h5>{language === "English" ? " How To Register Marks:" : "मार्क नोंदणी कशी करावी"}</h5>
-              <p class="separate-note">{language === "English" ? "  To register marks first select the type of examination then click on 'Enter Marks'. Then fill out special entries." : "मार्क नोंदणी करण्यासाठी प्रथम शैक्षणिक वर्ष निवडा,नंतर वर्ग निवडा, आणि विषय हे 'Add Subject' वर क्लिक करुन विषय भरून घ्या. त्यानंतर परीक्षा सत्र निवडुन गुण प्रविष्ट करा."}</p>
-            </div>
-            <div class="column">
-              <h5>{language === "English" ? "Assessment:" : "कला,कार्यानुभव आणि शा.शिक्षण विषय भारांश"}</h5>
-              <p class="separate-note">{language === "English" ? "For Arts, Work Experience and Physical Education subjects, out of 100 marks should be given for the assessment. There are no cumulative assessment points for these subjects." : "कला, कार्यानुभव आणि शारीरिक शिक्षण विषयांसाठी पहिली ते आठवी या वर्गासाठी संकलित मूल्यमापनचेच 100 पैकी गुण द्यावेत.या विषयांसाठी आकारिक मूल्यमापन गुण नाहीत. "}</p>
-            </div>
-          </div>
         </div>
 
 

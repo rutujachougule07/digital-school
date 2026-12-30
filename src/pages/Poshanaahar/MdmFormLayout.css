@@ -1,0 +1,484 @@
+.mdm-form-page {
+  box-sizing: border-box;
+  padding: 22px clamp(12px, 2.5vw, 32px) 80px;
+}
+
+.mdm-form-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto 24px;
+  padding: clamp(18px, 3vw, 32px);
+  border: 1px solid #dce5ee;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(25, 66, 102, 0.08);
+}
+
+.mdm-form-card h3 {
+  margin: 0 0 28px !important;
+  color: #07365f !important;
+  font-weight: 700 !important;
+  text-align: center;
+}
+
+.mdm-menu-card {
+  max-width: 900px;
+}
+
+.mdm-incoming-card {
+  max-width: 1050px;
+}
+
+.mdm-form-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  align-items: end;
+  gap: 16px 20px;
+}
+
+.mdm-form-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 7px;
+}
+
+.mdm-form-field > label {
+  display: block;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  color: #34445a;
+  font-size: 0.9rem !important;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.mdm-form-field input:not([type="checkbox"]),
+.mdm-form-field select,
+.mdm-form-field textarea {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 42px;
+  margin: 0 !important;
+  padding: 8px 10px !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 6px !important;
+}
+
+.mdm-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.mdm-form-actions > button {
+  min-width: 110px;
+  min-height: 42px;
+  margin: 0 !important;
+  padding: 9px 18px !important;
+  border: 0;
+  border-radius: 6px !important;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.mdm-form-actions > button:hover:not(:disabled) {
+  filter: brightness(0.92);
+  box-shadow: 0 3px 8px rgba(7, 54, 95, 0.18);
+  transform: translateY(-1px);
+}
+
+.mdm-form-actions > button:focus-visible {
+  outline: 3px solid rgba(8, 118, 209, 0.28);
+  outline-offset: 2px;
+}
+
+.mdm-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  margin-top: 18px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mdm-data-table {
+  width: 100% !important;
+  min-width: 620px;
+  margin: 0 !important;
+  border-collapse: collapse;
+}
+
+.mdm-data-table th,
+.mdm-data-table td {
+  padding: 10px 12px !important;
+  border: 1px solid #cbd5e1 !important;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.mdm-data-table th {
+  background: #eaf3fb;
+  color: #183a59;
+  font-weight: 700;
+}
+
+.mdm-data-table td input:not([type="checkbox"]) {
+  box-sizing: border-box;
+  width: min(100%, 160px) !important;
+  min-height: 36px;
+  padding: 6px 8px !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 5px;
+}
+
+.mdm-praman-controls {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.mdm-menu-fields {
+  max-width: 640px;
+  margin: 0 auto 20px;
+}
+
+.mdm-menu-other-field {
+  max-width: 640px;
+  margin: 0 auto 24px;
+}
+
+.mdm-menu-checklist {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-content: center;
+  gap: 12px 40px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 24px clamp(16px, 8vw, 80px) !important;
+  border: 1px solid #d7e0e8 !important;
+  border-radius: 8px !important;
+  background: #f6f8fa !important;
+}
+
+.mdm-menu-checklist > div {
+  min-width: 0;
+}
+
+.mdm-menu-checklist > div > div {
+  margin-bottom: 8px !important;
+}
+
+.mdm-menu-saved-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0;
+  border-bottom: 1px solid #edf1f5;
+}
+
+.mdm-menu-saved-row > strong {
+  flex: 1;
+}
+
+.mdm-menu-saved-actions {
+  display: flex;
+  gap: 8px !important;
+  margin: 0 !important;
+}
+
+.mdm-menu-saved-actions button {
+  min-height: 36px;
+  margin: 0 !important;
+}
+
+.mdm-menu-actions {
+  width: 100%;
+  max-width: none;
+  margin: 18px 0 0;
+  justify-content: flex-end;
+}
+
+.mdm-incoming-filters {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.mdm-incoming-table {
+  min-width: 760px;
+}
+
+.mdm-daily-fields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 22px;
+}
+
+.mdm-daily-secondary-fields {
+  grid-template-columns: minmax(180px, 0.7fr) minmax(0, 1.3fr);
+  align-items: start;
+  margin-bottom: 20px;
+}
+
+.mdm-daily-secondary-fields .mdm-form-field > div {
+  margin: 0;
+}
+
+.mdm-daily-actions {
+  padding-top: 16px;
+  border-top: 1px solid #e5ebf1;
+}
+
+.mdm-stock-form {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.mdm-stock-actions {
+  justify-content: center;
+}
+
+.mdm-stock-table {
+  min-width: 980px;
+}
+
+.mdm-demand-card {
+  max-width: 1000px;
+}
+
+.mdm-demand-fields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+}
+
+.mdm-demand-fields > div {
+  min-width: 0;
+}
+
+.mdm-demand-fields label,
+.mdm-demand-to-date label {
+  display: block;
+  margin: 0 0 7px !important;
+  color: #34445a;
+  font-size: 0.9rem !important;
+  font-weight: 600;
+}
+
+.mdm-demand-fields input,
+.mdm-demand-fields select,
+.mdm-demand-to-date input {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 42px;
+  margin: 0 !important;
+}
+
+.mdm-demand-custom-field {
+  position: static !important;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px 0 0 !important;
+}
+
+.mdm-demand-actions-row {
+  display: grid !important;
+  grid-template-columns: minmax(190px, 0.7fr) minmax(0, 1.3fr);
+  align-items: end !important;
+  gap: 20px;
+  margin: 18px 0 !important;
+}
+
+.mdm-demand-actions {
+  margin: 0;
+}
+
+.mdm-demand-table {
+  min-width: 720px;
+}
+
+.mdm-report-overlay {
+  position: fixed;
+  z-index: 21000;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.62);
+}
+
+.mdm-report-dialog {
+  box-sizing: border-box;
+  width: min(100%, 900px);
+  max-height: calc(100vh - 40px);
+  padding: clamp(16px, 3vw, 30px);
+  overflow-y: auto;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 16px 48px rgba(15, 23, 42, 0.25);
+}
+
+.praman-report-content {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dce5ee;
+  border-radius: 8px;
+  background: #fff;
+  color: #172b3f;
+}
+
+.mdm-report-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.mdm-report-table {
+  width: 100%;
+  min-width: 540px;
+  border-collapse: collapse;
+  font-family: Arial, sans-serif;
+}
+
+.mdm-report-table th,
+.mdm-report-table td {
+  padding: 10px 12px;
+  border: 1px solid #aebdcc;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.mdm-report-heading {
+  line-height: 1.45;
+}
+
+.mdm-report-heading h4 {
+  margin: 6px 0;
+  color: #07365f;
+  font-size: 1.2rem;
+}
+
+.mdm-report-heading p {
+  margin: 4px 0;
+  font-weight: 400;
+}
+
+.mdm-report-title {
+  display: inline-block;
+  margin: 10px 0 4px !important;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #07365f;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700 !important;
+}
+
+.mdm-report-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.mdm-report-actions button {
+  min-width: 120px;
+  min-height: 44px;
+  padding: 9px 18px;
+  border: 0;
+  border-radius: 6px;
+  color: #fff;
+  font-weight: 600;
+}
+
+.mdm-report-download {
+  background: #0876d1;
+}
+
+.mdm-report-download:hover {
+  background: #075fa8;
+}
+
+.mdm-report-close {
+  background: #e54848;
+}
+
+.mdm-report-close:hover {
+  background: #c93636;
+}
+
+@media (max-width: 767px) {
+  .mdm-form-page {
+    padding: 16px 12px 80px;
+  }
+
+  .mdm-praman-controls,
+  .mdm-incoming-filters,
+  .mdm-daily-fields,
+  .mdm-stock-form,
+  .mdm-demand-fields,
+  .mdm-demand-actions-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mdm-menu-checklist {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px !important;
+  }
+
+  .mdm-menu-saved-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .mdm-daily-secondary-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mdm-form-actions {
+    justify-content: flex-end;
+  }
+
+  .mdm-daily-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: stretch;
+    gap: 10px;
+  }
+
+  .mdm-daily-actions > button {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0 !important;
+    padding: 10px !important;
+    float: none !important;
+  }
+
+  .mdm-daily-actions > button:last-child {
+    grid-column: 1 / -1;
+    max-width: 220px;
+    justify-self: center;
+  }
+
+  .mdm-report-overlay {
+    padding: 12px;
+  }
+
+  .mdm-report-dialog {
+    max-height: calc(100vh - 24px);
+    padding: 14px;
+  }
+
+  .praman-report-content {
+    padding: 8px;
+  }
+}

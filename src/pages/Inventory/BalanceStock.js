@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import './InventoryResponsive.css';
+import { downloadInventoryPdf } from './inventoryExports';
 
 function BalanceStock() {
   const [data, setData] = useState({});
@@ -155,139 +157,21 @@ console.log("filtered",filtered);
     filterData();
   }, [balanceStockData, categoryFilter, inStockFilter, outStockFilter]);
 
-  const handlePrint = () => {
-    const printContent = document.querySelector('.balance-stock-table');
+  const handleDownload = () => {
+    const columns = [
+      { key: "Category", label: language === "English" ? "Category" : "\u092a\u094d\u0930\u0915\u093e\u0930" },
+      { key: "Material", label: language === "English" ? "Material" : "\u0938\u093e\u0939\u093f\u0924\u094d\u092f" },
+    ];
 
-    if (printContent) {
-      const cloneContent = printContent.cloneNode(true);
-
-      // Modify the cloned content as needed
-      const otherDetails = cloneContent.querySelectorAll('p'); 
-      otherDetails.forEach((p, index) => {
-        if (index !== 0) { 
-          p.style.fontWeight = 'normal'; 
-        }
-      });
-
-      const printWindow = window.open('', '', 'height=800,width=600');
-      printWindow.document.write(`
-        <html>
-          <head>
-            <style>
-              @page {
-                size: A4 Potrait;
-                margin: 5mm;
-                padding: 15px;
-                border: 1px solid black;
-              }
-              body {
-                font-family: Arial, sans-serif;
-                margin: 0;
-                padding: 0;
-              }
-              table {
-                border-collapse: collapse;
-                width: 100%;
-                font-size: 16px;
-              }
-              th, td {
-                border: 1px solid black;
-                text-align: center;
-                padding: 5px;
-              }
-              td {
-                font-size: 16px;
-              }
-              th {
-                background-color:  rgb(166 214 245);
-              }
-              .print-button {
-                display: none;
-              }
-              .school-header-container {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                width: 100%;
-              }
-              .school-header2 {
-                display: flex;
-                align-items: center;
-                justify-content: flex-start;
-                flex: 0 0 auto; /* Prevent this section from growing */
-                margin-right: 10px;
-              }
-              .school-header2 img {
-                max-height: 70px;
-              }
-              .school-header {
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                justify-content: center;
-                text-align: center; margin-left:-70px;
-                flex: 1 1 auto; /* This makes the school header take available space */
-              }
-              .school-header h1 {
-                font-size: 28px;
-                margin: 5px 0;
-                text-overflow: ellipsis;
-                white-space: nowrap;
-              }
-              .school-header .report-title {
-                font-size: 20px;
-                margin: 5px auto;
-                font-weight: bold;
-                border: 1px solid black;
-                width: 230px;
-                padding: 5px;
-                text-align: center;
-                border-radius: 10px;
-                background-color: black;
-                color: white;
-              }
-              .school-header .report-tit {
-                font-size: 16px;
-                margin: 5px auto;
-                font-weight: bold;
-                text-align: center;
-              }
-            </style>
-          </head>
-          <body>
-            <div class="school-header-container">
-              <div class="school-header2">
-                ${logoURL ? `<img src="${logoURL}" alt="School Logo" onload="window.print()">` : '<div></div>'}
-              </div>
-              <div class="school-header">
-                <div style="margin-left: 15px;">
-                  <h1>${schoolName}</h1>
-                  <div class="report-tit">
-                    ${language === 'English' ? 'Taluka' : 'तालुका'} ${taluka}, ${language === 'English' ? 'District' : 'जिल्हा'} : ${jilha}
-                  </div>
-                  <div class="report-title">
-                    ${language === "English" ?  "Current Stock Report" : "सध्याचा साठा अहवाल"}
-                  </div>
-                </div>
-              </div>
-            </div>
-            <style>
-              .styled-table {
-                box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-              }
-            </style>
-            ${cloneContent.outerHTML}
-          </body>
-        </html>
-`);
-      printWindow.document.close(); 
-
-      printWindow.focus(); // Focus the new window
-      printWindow.print(); // Trigger print
-      printWindow.close(); // Close the print window after printing
-    } else {
-      console.error('Print content not found');
+    if (filterType === "all" || filterType === "instock") {
+      columns.push({ key: "InStock", label: language === "English" ? "Stock Inward" : "\u0906\u0935\u0915 \u0938\u093e\u0920\u093e" });
     }
+    if (filterType === "all" || filterType === "outstock") {
+      columns.push({ key: "OutStock", label: language === "English" ? "Stock Outward" : "\u091c\u093e\u0935\u0915 \u0938\u093e\u0920\u093e" });
+    }
+    columns.push({ key: "RemainingStock", label: language === "English" ? "Remaining Stock" : "\u0936\u093f\u0932\u094d\u0932\u0915 \u0938\u093e\u0920\u093e" });
+
+    downloadInventoryPdf(filteredData, columns, "Current_Stock_Report.pdf", "Current Stock Report");
   };
 
   const fetchSchoolName = async () => {
@@ -332,10 +216,10 @@ console.log("filtered",filtered);
 
 
   return (
-    <div className='main-content-of-page' style={{ padding: '20px' }}>
-      <div style={{ border: '1px solid #ccc', width: '80%', margin: 'auto', marginTop: '10px', padding: '25px 30px ', borderRadius:'5px', boxShadow: '0 0 10px rgba(0, 0, 0, 0.1)' }}>
+    <div className='main-content-of-page inventory-balance-stock-page' style={{ padding: '20px' }}>
+      <div className="inventory-balance-stock-panel" style={{ border: '1px solid #ccc', width: '80%', margin: 'auto', marginTop: '10px', padding: '25px 30px ', borderRadius:'5px', boxShadow: '0 0 10px rgba(0, 0, 0, 0.1)' }}>
       <h3 style={{textAlign:'center',color:'#03365e',fontWeight:'bold', marginBottom:'15px'}}>{language === "English" ?  "Current Stock" : "सध्याचा साठा"}</h3>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+        <div className="inventory-balance-filter-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
           <div style={{ marginRight: '15px', width: '20%' }}>
             <label style={{ fontSize: '14px', fontWeight: 'bold', marginBottom: '10px', width: '100%' }}>{language === "English" ? "Category:" : "प्रकार:"}</label>
             <select
@@ -386,6 +270,7 @@ console.log("filtered",filtered);
             </div>
           </div>
         </div>
+        <div className="inventory-balance-table-scroll">
         <table className="balance-stock-table" style={{
           width: '100%',
           borderCollapse: 'collapse',
@@ -424,12 +309,13 @@ console.log("filtered",filtered);
   ))}
 </tbody>
         </table>
-        <div style={{ textAlign: 'center' }}>
-          <button type="button" onClick={handlePrint} style={{
+        </div>
+        <div className="inventory-balance-stock-actions" style={{ textAlign: 'center' }}>
+          <button className="inventory-balance-stock-download-button" type="button" onClick={handleDownload} style={{
             marginTop: '-15px',
             padding: '8px 16px',
             fontSize: '14px',
-            backgroundColor: '#d4a017',
+            backgroundColor: '#0b5b94',
             color: '#fff',
             border: 'none',
             borderRadius: '4px',
@@ -438,7 +324,7 @@ console.log("filtered",filtered);
             right: '0',
             float: 'right'
           }}>
-            {language === "English" ? "Print" : "प्रिंट "}
+            {language === "English" ? "Download" : "डाउनलोड"}
           </button>
         </div>
       </div>

@@ -114,12 +114,12 @@
 
 @media (max-width: 768px) {
   .student-section-page {
-    width: 91%;
+    width: 100%;
   }
 }
 
 @media (max-width: 400px) {
   .student-section-page {
-    width: 88%;
+    width: 100%;
   }
 }

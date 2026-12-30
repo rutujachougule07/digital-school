@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import HomeIcon from "@mui/icons-material/Home";
 import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 import ReceiptIcon from "@mui/icons-material/Receipt";
@@ -98,6 +98,7 @@ const mdmReportPages = [
 
 const Sidebar = ({ user }) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [language, setLanguage] = useState(
     localStorage.getItem("language") || "English"
   );
@@ -119,6 +120,27 @@ const Sidebar = ({ user }) => {
     localStorage.getItem("sidebarCollapsed") === "true" || false
   );
   const [isLoading, setIsLoading] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const handleMobileMenuState = (event) => {
+      setMobileMenuOpen(Boolean(event.detail?.open));
+    };
+    window.addEventListener("digital-school-mobile-menu", handleMobileMenuState);
+    return () =>
+      window.removeEventListener("digital-school-mobile-menu", handleMobileMenuState);
+  }, []);
+
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      setMobileMenuOpen(false);
+      window.dispatchEvent(
+        new CustomEvent("digital-school-mobile-menu", {
+          detail: { open: false },
+        })
+      );
+    }
+  }, [location.pathname]);
 
 
 useEffect(() => {
@@ -334,7 +356,6 @@ useEffect(() => {
       setShowTeacherDropdown(false);
       setShowFeeDropdown(false)
       setShowKirdDropdown(false);
-      navigate("/mdm-reports");
     }
   };
 
@@ -440,7 +461,23 @@ useEffect(() => {
   };
 
   return (
-    <div className={`sidebar ${isCollapsed ? "collapsed" : ""}`}>
+    <>
+    {mobileMenuOpen && (
+      <button
+        className="sidebar-backdrop"
+        type="button"
+        aria-label="Close navigation menu"
+        onClick={() => {
+          setMobileMenuOpen(false);
+          window.dispatchEvent(
+            new CustomEvent("digital-school-mobile-menu", {
+              detail: { open: false },
+            })
+          );
+        }}
+      />
+    )}
+    <div className={`sidebar ${isCollapsed ? "collapsed" : ""} ${mobileMenuOpen ? "mobile-open" : ""}`}>
 
     
       <style>{
@@ -921,15 +958,51 @@ useEffect(() => {
             </Tooltip>
           )}
 
-          {hasAccessToDropdown(mdmReportPages) && (
-            <Tooltip title={getLabel("MDM Reports", "MDM अहवाल")} arrow>
+          {hasAccess("/eggandbananaReport") && (
+            <Tooltip title={getLabel("Egg/Banana Report", "अंडी/केळी अहवाल")} arrow>
               <Link
-                onClick={() => handleSubmenuClick("mdm-reports")}
-                className={selectedSubmenu === "mdm-reports" ? "active" : ""}
-                to="/mdm-reports"
+                onClick={() => handleSubmenuClick("eggandbananaReport")}
+                className={selectedSubmenu === "eggandbananaReport" ? "active" : ""}
+                to="/eggandbananaReport"
               >
                 <AssessmentIcon />
-                <span>{getLabel("MDM Reports", "MDM अहवाल")}</span>
+                <span>{getLabel("Egg/Banana Report", "अंडी/केळी अहवाल")}</span>
+              </Link>
+            </Tooltip>
+          )}
+          {hasAccess("/chavreport") && (
+            <Tooltip title={getLabel("Taste Report", "चव अहवाल")} arrow>
+              <Link
+                onClick={() => handleSubmenuClick("chavreport")}
+                className={selectedSubmenu === "chavreport" ? "active" : ""}
+                to="/chavreport"
+              >
+                <RiceBowlIcon />
+                <span>{getLabel("Taste Report", "चव अहवाल")}</span>
+              </Link>
+            </Tooltip>
+          )}
+          {hasAccess("/BMIReport") && (
+            <Tooltip title={getLabel("BMI Report", "BMI अहवाल")} arrow>
+              <Link
+                onClick={() => handleSubmenuClick("BMIReport")}
+                className={selectedSubmenu === "BMIReport" ? "active" : ""}
+                to="/BMIReport"
+              >
+                <AnalyticsIcon />
+                <span>{getLabel("BMI Report", "BMI अहवाल")}</span>
+              </Link>
+            </Tooltip>
+          )}
+          {hasAccess("/certificate") && (
+            <Tooltip title={getLabel("Certificate", "प्रमाणपत्र")} arrow>
+              <Link
+                onClick={() => handleSubmenuClick("certificate")}
+                className={selectedSubmenu === "certificate" ? "active" : ""}
+                to="/certificate"
+              >
+                <CardMembershipIcon />
+                <span>{getLabel("Certificate", "प्रमाणपत्र")}</span>
               </Link>
             </Tooltip>
           )}
@@ -1270,10 +1343,11 @@ useEffect(() => {
 
 
 
-      <button onClick={toggleSidebar} style={{ backgroundColor: 'transparent', color: '#022750', fontSize: '30px', width: '100%', padding: '5px', marginTop: '-5px', right: 0, textAlign: 'right', height: '20px', marginBottom: '45px' }}>
+      <button className="sidebar-collapse-toggle" onClick={toggleSidebar} style={{ backgroundColor: 'transparent', color: '#022750', fontSize: '30px', width: '100%', padding: '5px', marginTop: '-5px', right: 0, textAlign: 'right', height: '20px', marginBottom: '45px' }}>
         {isCollapsed ? ">" : "<"}
       </button>
     </div>
+    </>
   );
 };
 

@@ -182,3 +182,62 @@ button.main-menus {
     display: none;
   }
 }
+
+@media only screen and (max-width: 768px) {
+  .sidebar {
+    z-index: 1200;
+    top: 64px;
+    bottom: 0;
+    left: 0;
+    width: min(84vw, 300px) !important;
+    height: calc(100vh - 64px);
+    padding: 12px 10px 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #fff;
+    box-shadow: 8px 0 24px rgba(5, 35, 65, 0.18);
+    transform: translateX(-105%);
+    transition: transform 0.22s ease;
+  }
+
+  .sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  .sidebar.collapsed {
+    width: min(84vw, 300px) !important;
+  }
+
+  .sidebar a,
+  .sidebar p,
+  .sidebar button.main-menus {
+    width: 100%;
+    text-align: left;
+  }
+
+  .sidebar a span,
+  .sidebar p span,
+  .sidebar.collapsed .main-menus span,
+  .sidebar.collapsed .submenu span {
+    display: inline !important;
+  }
+
+  .sidebar svg {
+    margin-right: 9px;
+  }
+
+  .sidebar-collapse-toggle {
+    display: none !important;
+  }
+
+  .sidebar-backdrop {
+    position: fixed;
+    z-index: 1190;
+    inset: 64px 0 0;
+    width: 100%;
+    height: calc(100vh - 64px);
+    padding: 0;
+    border: 0;
+    background: rgba(10, 27, 45, 0.48);
+  }
+}

@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from "react";
 import "../result/result.css";
+import "./CbseResponsive.css";
 
 const CbseSubjectWise = () => {
     const [academicYear, setAcademicYear] = useState("");
@@ -520,10 +521,10 @@ const fetchMarksForSelectedSubject = async () => {
     return (
         <div>
    
-            <div className="p-3 main-content-of-page">
+            <div className="p-3 main-content-of-page cbse-responsive-page cbse-subject-wise-page">
               <h3 style={{color:'rgb(3, 54, 94)'}} className="title"> {language === "English" ? "Subject Wise" : "विषय निहाय निकाल"}</h3>
 
-              <table className="table table-bordered" style={{maxWidth:'700px'}}>
+              <table className="table table-bordered cbse-filter-table" style={{maxWidth:'700px'}}>
                 <tbody>
                   <tr>
                     <th style={{width:'200px'}}>{language === "English" ? "Academic Year " : "शैक्षणिक वर्ष"}</th>
@@ -610,7 +611,7 @@ const fetchMarksForSelectedSubject = async () => {
 
               {/* Add this condition before rendering the table */}
 {selectedStudents.length > 0 && subject ? (
-  <div className="table-responsive">
+  <div className="table-responsive cbse-result-table-scroll">
     <table className="table table-striped table-bordered" id="printableTable">
       <thead>
   <tr>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import "../pages/result/result.css";
+import "./CBSE/CbseResponsive.css";
 import AlertMessage from "../AlertMessage";
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import AddIcon from '@mui/icons-material/Add';
@@ -441,15 +442,15 @@ function PromoteStd() {
   return (
     <div>
       <AlertMessage message={alertMessage} show={showAlert} />
-      <div className='main-content-of-page'>
+      <div className='main-content-of-page cbse-responsive-page promote-responsive-page'>
         <h3 style={{ color: 'rgb(3, 54, 94)', textAlign: 'center' }}>
           {language === "English" ? "Promote Students" : "विद्यार्थी बढती"}
         </h3>
         <hr/>
-        <div className="row mt-4">
-          <div className="col-md-5">
+        <div className="row mt-4 promote-flow-row">
+          <div className="col-md-5 promote-current-panel">
             <h5 style={{color:'rgba(4, 69, 125, 0.75)'}}>{language === "English" ? "Current Class Details" : "सध्याचा वर्गाचा तपशील"}</h5>
-            <table className="table table-striped table-bordered">
+            <table className="table table-striped table-bordered cbse-filter-table">
               <tbody>
                 <tr>
                   <th>{language === "English" ? "Academic Year" : "शैक्षणिक वर्ष"}</th>
@@ -499,10 +500,10 @@ function PromoteStd() {
               </tbody>
             </table>
           </div>
-          <div className="col-md-1"><ArrowForwardIcon  style={{fontSize:'50px', color:'green', marginTop:'88px'}}/></div>
-          <div className="col-md-5">
+          <div className="col-md-1 promote-direction"><ArrowForwardIcon  style={{fontSize:'50px', color:'green', marginTop:'88px'}}/></div>
+          <div className="col-md-5 promote-target-panel">
             <h5  style={{color:'rgba(4, 69, 125, 0.75)'}}>{language === "English" ? "Promote to the next class" : "पुढील वर्गात बढती द्या"}</h5>
-            <table className="table table-striped table-bordered">
+            <table className="table table-striped table-bordered cbse-filter-table">
               <tbody>
                 <tr>
                   <th>{language === "English" ? "Target Year" : "लक्ष्य वर्ष"}</th>
@@ -537,7 +538,7 @@ function PromoteStd() {
                 <tr>
                   <th>{language === "English" ? "Target Division" : "लक्ष्य तुकडी"}</th>
                   <td>
-                    <div className="d-flex">
+                    <div className="d-flex promote-target-division">
                       <select
                         value={targetDivision}
                         onChange={(e) => setTargetDivision(e.target.value)}
@@ -603,7 +604,7 @@ function PromoteStd() {
         </Dialog>
         
         {selectedStudents.length > 0 && (
-          <div className="mt-5" style={{margin:'auto', marginBottom:'30px', padding:'30px 10px', boxShadow: '0 4px 15px rgba(89, 7, 7, 0.2)', width:'100%'}}>
+          <div className="mt-5 promote-student-list" style={{margin:'auto', marginBottom:'30px', padding:'30px 10px', boxShadow: '0 4px 15px rgba(89, 7, 7, 0.2)', width:'100%'}}>
             <h6 style={{color:'rgba(89, 7, 7, 0.9)'}}>{language === "English" ? "Select Students To Promote" : "पुढील वर्गात पाठवण्यासाठी विद्यार्थी निवडा."}</h6>
             
             <div className="mb-3">
@@ -620,6 +621,7 @@ function PromoteStd() {
               </div>
             </div>
             
+            <div className="table-responsive cbse-result-table-scroll">
             <table className="table table-striped table-bordered">
               <thead>
                 <tr>
@@ -655,7 +657,8 @@ function PromoteStd() {
     ))}
 </tbody>
 
-            </table>
+                        </table>
+                        </div>
             
             <div className="text-center mt-3">
               <button 

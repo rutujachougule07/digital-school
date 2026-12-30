@@ -1549,7 +1549,7 @@ function Bonadoc({ submitted, formData, isStudentActive }) {
     <>
       <AlertMessage message={alertMessage} show={showAlert} />
       <div
-        className="main-content-of-page"
+        className="main-content-of-page bonafide-certificate-actions"
         style={{
           display: "flex",
           justifyContent: "flex-end",
@@ -1558,7 +1558,7 @@ function Bonadoc({ submitted, formData, isStudentActive }) {
         }}
       >
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '400px', textAlign: 'left', left: '11%', position: 'absolute', }}>
+        <div className="bonafide-certificate-toolbar" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '400px', textAlign: 'left', left: '11%', position: 'absolute', }}>
           <button
             onClick={printCertificate}
             style={{

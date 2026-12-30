@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { jsPDF } from 'jspdf';
 // import Sidebar from '../../components/Sidebar';
 import AlertMessage from '../../AlertMessage';
+import './MdmFormLayout.css';
 
 
 function CustomForm() {
@@ -324,64 +326,191 @@ const openDB = () => {
   };
 
 
-  const handlePrint = () => {
-    const printContent = document.querySelector('.modal-content');
-  
-    if (printContent) {
-      const cloneContent = printContent.cloneNode(true);
-  
-      const schoolName = cloneContent.querySelector('p'); 
-      const otherDetails = cloneContent.querySelectorAll('p'); 
-  
-      otherDetails.forEach((p, index) => {
-        if (index !== 0) { 
-          p.style.fontWeight = 'normal'; 
-        }
-      });
-      
-      if (schoolName) {
-        schoolName.innerHTML = `<h5 style="font-size: 16px; margin-top: 10px;">${schoolData.schoolName}</h5>`; // Increase the font size and set top margin
+  const handleDownloadPdf = () => {
+    try {
+      const classFileName = selectedClass.toLowerCase().replace(/\s+/g, '-');
+      const pageWidth = 1240;
+      const pageHeight = 1754;
+      const left = 60;
+      const right = pageWidth - 60;
+      const tableWidth = right - left;
+      const columnWidths = [130, 650, tableWidth - 780];
+      const lineHeight = 30;
+      const padding = 16;
+      const rows = modalData.length
+        ? modalData.map((row, index) => [String(index + 1), row.content || '', String(row.quantity ?? '')])
+        : [['-', language === 'English' ? 'No records found.' : 'नोंदी उपलब्ध नाहीत.', '-']];
+      const canvas = document.createElement('canvas');
+      canvas.width = pageWidth;
+      canvas.height = pageHeight;
+      const context = canvas.getContext('2d');
+      if (!context) {
+        throw new Error('Could not initialize the report canvas');
       }
-  
-      const printWindow = window.open('', '', 'height=600,width=800');
-      printWindow.document.write(`
-        <html>
-          <head>
-            <title>Print Modal Content</title>
-            <style>
-              @page {
-                size: A4 portrait;
-                margin: 3mm;
-              }
-              body {
-                font-family: Arial, sans-serif;
-                margin: 0; /* Remove body margin */
-              }
-              .modal-content {
-                margin: 20px; /* Add margin to the modal content */
-              }
-              thead {
-                            background-color: #F0F0F0; /* Set very light gray background color for <thead> */
 
-              }
-            </style>
-          </head>
-          <body>
-            ${cloneContent.outerHTML} <!-- Include the modified outer HTML of the modal content -->
-          </body>
-        </html>
-      `);
-      printWindow.document.close(); 
-      printWindow.focus(); // Focus the new window
-      printWindow.print(); // Trigger print
-      printWindow.close(); // Close the print window after printing
-    } else {
-      console.error('Print content not found');
+      const wrapText = (value, maxWidth) => {
+        const words = String(value).split(/\s+/).filter(Boolean);
+        const lines = [];
+        let line = '';
+        words.forEach(word => {
+          const candidate = line ? `${line} ${word}` : word;
+          if (line && context.measureText(candidate).width > maxWidth) {
+            lines.push(line);
+            line = word;
+          } else {
+            line = candidate;
+          }
+        });
+        if (line) lines.push(line);
+        return lines.length ? lines : [''];
+      };
+
+      const drawPageHeading = (isFirstPage, pageNumber) => {
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, pageWidth, pageHeight);
+        let y = 95;
+
+        if (isFirstPage && schoolData) {
+          context.textAlign = 'center';
+          context.fillStyle = '#07365f';
+          context.font = 'bold 34px "Nirmala UI", "Noto Sans Devanagari", Arial, sans-serif';
+          context.fillText(schoolData.schoolName || '', pageWidth / 2, y);
+          y += 46;
+          context.fillStyle = '#172b3f';
+          context.font = '26px "Nirmala UI", "Noto Sans Devanagari", Arial, sans-serif';
+          context.fillText(schoolData.sansthaName || '', pageWidth / 2, y);
+          y += 40;
+          context.font = '22px "Nirmala UI", "Noto Sans Devanagari", Arial, sans-serif';
+          const location = language === 'English'
+            ? `Taluka: ${schoolData.taluka || '-'}   District: ${schoolData.jilha || '-'}`
+            : `तालुका: ${schoolData.taluka || '-'}   जिल्हा: ${schoolData.jilha || '-'}`;
+          context.fillText(location, pageWidth / 2, y);
+          y += 36;
+          const contact = language === 'English'
+            ? `Mobile: ${schoolData.mobileNumber || '-'}   Email: ${schoolData.email || '-'}`
+            : `मोबाइल: ${schoolData.mobileNumber || '-'}   ईमेल: ${schoolData.email || '-'}`;
+          wrapText(contact, tableWidth).forEach(line => {
+            context.fillText(line, pageWidth / 2, y);
+            y += 32;
+          });
+        }
+
+        y += 20;
+        context.fillStyle = '#07365f';
+        context.font = 'bold 30px "Nirmala UI", "Noto Sans Devanagari", Arial, sans-serif';
+        const reportTitle = language === 'English'
+          ? `Nutritional intake (Class ${classMapping[selectedClass].English})`
+          : `पोषण आहार प्रमाण (वर्ग ${classMapping[selectedClass].Marathi})`;
+        context.textAlign = 'center';
+        context.fillText(reportTitle, pageWidth / 2, y);
+        y += 65;
+
+        context.fillStyle = '#617487';
+        context.font = '20px Arial, sans-serif';
+        context.fillText(`Page ${pageNumber}`, pageWidth / 2, pageHeight - 38);
+        return y;
+      };
+
+      const drawTableHeader = y => {
+        const labels = language === 'English'
+          ? ['Sr.No', 'Grain content', 'Amount (in grams)']
+          : ['क्रमांक', 'धान्याची सामग्री', 'प्रमाण (ग्रॅम मध्ये)'];
+        const headerHeight = 76;
+        context.fillStyle = '#07365f';
+        context.fillRect(left, y, tableWidth, headerHeight);
+        context.font = 'bold 23px "Nirmala UI", "Noto Sans Devanagari", Arial, sans-serif';
+        context.fillStyle = '#ffffff';
+        context.textAlign = 'center';
+        let x = left;
+        labels.forEach((label, index) => {
+          const lines = wrapText(label, columnWidths[index] - padding * 2);
+          lines.forEach((line, lineIndex) => {
+            context.fillText(line, x + columnWidths[index] / 2, y + 30 + lineIndex * lineHeight);
+          });
+          x += columnWidths[index];
+        });
+        context.strokeStyle = '#aebdcc';
+        context.lineWidth = 2;
+        context.strokeRect(left, y, tableWidth, headerHeight);
+        context.beginPath();
+        context.moveTo(left + columnWidths[0], y);
+        context.lineTo(left + columnWidths[0], y + headerHeight);
+        context.moveTo(left + columnWidths[0] + columnWidths[1], y);
+        context.lineTo(left + columnWidths[0] + columnWidths[1], y + headerHeight);
+        context.stroke();
+        return y + headerHeight;
+      };
+
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      let pageNumber = 1;
+      let hasPdfPage = false;
+      let y = drawTableHeader(drawPageHeading(true, pageNumber));
+
+      const addCanvasPage = () => {
+        if (hasPdfPage) {
+          pdf.addPage();
+        }
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.94), 'JPEG', 0, 0, 210, 297);
+        hasPdfPage = true;
+      };
+
+      rows.forEach((row, rowIndex) => {
+        context.font = '23px "Nirmala UI", "Noto Sans Devanagari", Arial, sans-serif';
+        const cellLines = row.map((value, index) => wrapText(value, columnWidths[index] - padding * 2));
+        const rowHeight = Math.max(72, ...cellLines.map(lines => lines.length * lineHeight + padding * 2));
+        if (y + rowHeight > pageHeight - 90) {
+          addCanvasPage();
+          pageNumber += 1;
+          y = drawTableHeader(drawPageHeading(false, pageNumber));
+        }
+
+        if (rowIndex % 2 === 1) {
+          context.fillStyle = '#f5f8fb';
+          context.fillRect(left, y, tableWidth, rowHeight);
+        }
+        context.strokeStyle = '#aebdcc';
+        context.lineWidth = 2;
+        context.strokeRect(left, y, tableWidth, rowHeight);
+        let x = left;
+        cellLines.forEach((lines, columnIndex) => {
+          context.fillStyle = '#172b3f';
+          context.textAlign = 'center';
+          lines.forEach((line, lineIndex) => {
+            context.fillText(line, x + columnWidths[columnIndex] / 2, y + padding + lineHeight * (lineIndex + 0.7));
+          });
+          x += columnWidths[columnIndex];
+          if (columnIndex < cellLines.length - 1) {
+            context.beginPath();
+            context.moveTo(x, y);
+            context.lineTo(x, y + rowHeight);
+            context.stroke();
+          }
+        });
+        y += rowHeight;
+      });
+
+      addCanvasPage();
+      const pdfBlob = pdf.output('blob');
+      if (!pdfBlob.size) {
+        throw new Error('Generated Quantity report PDF is empty');
+      }
+      const pdfUrl = URL.createObjectURL(pdfBlob);
+      const downloadLink = document.createElement('a');
+      downloadLink.href = pdfUrl;
+      downloadLink.download = `nutritional-intake-${classFileName}.pdf`;
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      downloadLink.remove();
+      window.setTimeout(() => URL.revokeObjectURL(pdfUrl), 10000);
+    } catch (error) {
+      console.error('Failed to download Quantity report PDF:', error);
+      setAlertMessage('Failed to download the PDF report. Please try again.');
     }
   };
   const containerStyle = {
     maxWidth: '800px',
     margin: ' auto',
+    marginTop: '12px',
     padding: '30px',
     boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)',
     borderRadius: '5px',
@@ -415,14 +544,14 @@ const openDB = () => {
     <div>
       {/* <Sidebar /> */}
       <AlertMessage message={alertMessage} show={showAlert}/>
-      <div className='main-content-of-page '>
-      <div style={containerStyle}>
-        <h3 className='text-center mb-5' style={{ color:'#03365e', fontWeight:'600'}}>  {language === "English" ? " Quantity  " : " प्रमाण "}</h3>
+      <div className='main-content-of-page mdm-form-page'>
+      <div className="mdm-form-card" style={containerStyle}>
+        <h3 className='text-center mb-5'>{language === "English" ? " Quantity  " : " प्रमाण "}</h3>
 
-     <form onSubmit={handleSubmit}  style={{display: 'flex',flexWrap: 'wrap', gap:'10px', marginBottom: '20px'}}>
-        <div style={{ display: 'flex', flexDirection: 'row', marginBottom: '15px', gap: '10px' }}>
-          <div >
-            <label htmlFor="dropdown1" style={labelStyle}>{language === "English" ? " Class  " : " वर्ग "} : </label>
+     <form className="mdm-praman-form" onSubmit={handleSubmit}>
+        <div className="mdm-form-grid mdm-praman-controls">
+          <div className="mdm-form-field">
+            <label htmlFor="class" style={labelStyle}>{language === "English" ? " Class  " : " वर्ग "} : </label>
             <select id="class" name="class" value={selectedClass} onChange={handleClassChange}
  style={inputStyle}>
   <option value="">{language === "English" ? " Select Class  " : " वर्ग निवडा"} </option>
@@ -432,8 +561,8 @@ const openDB = () => {
 
           </div>
           
-          <div>
-            <label htmlFor="dropdown2" style={labelStyle}> {language === "English" ? " Contents  " : " सामग्री "} :</label>
+          <div className="mdm-form-field">
+            <label htmlFor="content" style={labelStyle}> {language === "English" ? " Contents  " : " सामग्री "} :</label>
             <select id="content" name="content"  value={selectedContent} onChange={handleContentChange} style={inputStyle}>
   <option value=""> {language === "English" ? " Select Content  " : " सामग्री निवडा"} </option>
   {dropdown2Options.map((option, index) => (
@@ -442,18 +571,18 @@ const openDB = () => {
 </select>
           </div>
 
-          <div>
-            <label htmlFor="inputText" style={labelStyle}> {language === "English" ? " Quantity(In Gram) (1 gram = 0.001 kg) " : " प्रमाण (ग्रॅम मध्ये) (1 gram = 0.001 kg) "} : </label>
+          <div className="mdm-form-field">
+            <label htmlFor="inputValue" style={labelStyle}> {language === "English" ? " Quantity(In Gram) (1 gram = 0.001 kg) " : " प्रमाण (ग्रॅम मध्ये) (1 gram = 0.001 kg) "} : </label>
             <input type="text"  id="inputValue"  name="inputValue"  value={inputValue}  onChange={handleInputChange}  onKeyDown={handleInputKeyDown} style={inputStyle}/>
           </div>
         </div>
-        <div style={{ display: 'flex', width: '100%'}}>
+        <div className="mdm-form-actions">
     {selectedContent && isQuantityChanged && (
-    <button type="submit" style={{ marginLeft:'20px', padding: '8px 15px', backgroundColor: '#4CAF50', color: '#fff', border: 'none', borderRadius: '4px'}}>
+    <button type="submit" style={{ padding: '8px 15px', backgroundColor: '#0876d1', color: '#fff', border: 'none', borderRadius: '4px'}}>
       Update
     </button>
   )}
-    <button type="button" onClick={handleReport} style={{ padding: '8px 10px', backgroundColor: '#d4a017', color: '#fff', border: 'none', borderRadius: '4px',marginLeft:'20px' }}>
+    <button type="button" onClick={handleReport} style={{ padding: '8px 10px', backgroundColor: '#0876d1', color: '#fff', border: 'none', borderRadius: '4px' }}>
         Report
     </button>
 </div>
@@ -464,7 +593,8 @@ const openDB = () => {
        <p className='text-center' style={{fontSize:'12px'}}>{language === "English" ? "The Following Quantities Are Per Student" : "खालील प्रमाण प्रति विद्यार्थी आहे"}</p>
     
 
-<table style={tableStyle}>
+<div className="mdm-table-scroll">
+<table className="mdm-data-table" style={tableStyle}>
   <thead>
     <tr>
       <th style={{ border: '1px solid black', padding: '8px', textAlign: 'center', fontWeight: '600', color: 'black' }}>{language === "English" ? "Class" : "वर्ग"}</th>
@@ -485,69 +615,27 @@ const openDB = () => {
     ))}
   </tbody>
 </table>
+</div>
       </div>
 </div>
         {showModal && (
-          <div style={{
-            position: 'fixed',
-            top: '0',
-            left: '0',
-            width: '100%',
-            height: '100%',
-            backgroundColor: 'rgba(0, 0, 0, 0.6)',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            zIndex: '1000',
-          }}>
-            <div style={{
-              backgroundColor: '#fff',
-              padding: '30px',
-              borderRadius: '10px',
-              width: '80%',
-              maxWidth: '800px', // Set a max width for better fitting
-              boxShadow: '0 4px 15px rgba(0, 0, 0, 0.2)',
-              maxHeight: '90%',
-              overflowY: 'auto',
-              position: 'relative',
-            }}>
-
-
-
-              <div className="modal-content">
+          <div className="mdm-report-overlay">
+            <div className="mdm-report-dialog">
+              <div className="praman-report-content">
                 {/* Table for Report Data */}
-                <table style={{
-                  width: '100%',
-                  borderCollapse: 'collapse',
-                  marginBottom: '30px',
-                  fontFamily: 'Arial, sans-serif',
-                  border: '1px solid black',
-                  borderRadius: '10px',
-                  boxShadow: '0 2px 5px rgba(0, 0, 0, 0.1)',
-                }}>
+                <div className="mdm-report-table-scroll">
+                <table className="mdm-report-table">
                   {/* Header as part of the Table */}
                   <thead>
                     {schoolData && (
                       <tr>
-                        <th colSpan="3" style={{
-
-                          color: 'black',
-                          padding: '5px',
-                          borderRadius: '10px 10px 0 0',
-                          textAlign: 'center',
-                          lineHeight: '0.4',
-                          borderBottom: '1px solid black',
-                          borderLeft: '1px solid black',
-                          borderRight: '1px solid black',
-                          borderTop: '1px solid black',
-                          fontSize: '13px'
-                        }}>
-                          <p><strong><h5> {schoolData.schoolName}</h5></strong></p>
+                        <th colSpan="3" className="mdm-report-heading">
+                          <h4>{schoolData.schoolName}</h4>
                           <p>{schoolData.sansthaName}</p>
                           <p>{language === "English" ? "Taluka:" : "तालुका:"} {schoolData.taluka} , {language === "English" ? "Jilha:" : "जिल्हा:"} {schoolData.jilha} </p>
                           <p>{language === "English" ? "Mobile Number:" : "मोबाइल नंबर:"} {schoolData.mobileNumber} , {language === "English" ? "Email:" : "ईमेल:"} {schoolData.email}</p>
 
-                          <p style={{ display: 'inline-block', backgroundColor: 'black', color: 'white', padding: '10px', borderRadius: '5px', fontSize: '18px' }}>
+                          <p className="mdm-report-title">
                             {language === "English" ? "Nutritional intake" : "पोषण आहार प्रमाण"}  {language === "English" ? 
     `( Class ${classMapping[selectedClass].English})` : 
     `( वर्ग ${classMapping[selectedClass].Marathi})`}
@@ -613,40 +701,15 @@ const openDB = () => {
 </tbody>
 
                 </table>
+                </div>
               </div>
 
-
-              <div style={{ textAlign: 'right', marginTop: '20px' }}>
-
-                <button onClick={handlePrint} style={{
-          padding: '12px 25px',
-          backgroundColor: '#007BFF',
-          color: '#fff',
-          border: 'none',
-          borderRadius: '5px',
-          cursor: 'pointer',
-          fontSize: '16px',
-          boxShadow: '0 2px 5px rgba(0, 0, 0, 0.1)',
-          transition: 'background-color 0.2s ease',
-          marginRight: '10px',
-        }}>
-         {language === "English" ? "Print" : "प्रिंट करा"} 
+              <div className="mdm-report-actions">
+                <button type="button" className="mdm-report-download" onClick={handleDownloadPdf}>
+         {language === "English" ? "Download PDF" : "PDF डाउनलोड करा"}
         </button>
 
-                <button onClick={closeModal} style={{
-                  padding: '12px 25px',
-                  backgroundColor: '#FF4136',
-                  color: '#fff',
-                  border: 'none',
-                  borderRadius: '5px',
-                  cursor: 'pointer',
-                  fontSize: '16px',
-                  boxShadow: '0 2px 5px rgba(0, 0, 0, 0.1)',
-                  transition: 'background-color 0.2s ease',
-                }}
-                  onMouseOver={(e) => e.target.style.backgroundColor = '#E04A3F'}
-                  onMouseOut={(e) => e.target.style.backgroundColor = '#FF4136'}
-                >
+                <button type="button" className="mdm-report-close" onClick={closeModal}>
                {language === "English" ? "Close" : " बंद करा"}                          
                 </button>
               </div>

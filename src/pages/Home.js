@@ -339,8 +339,8 @@ const Home = () => {
     <div>
 {/* <Sidebar/> */}
     
-    <div style={{ position: 'relative',  height:'90vh',    backgroundRepeat: 'no-repeat', backgroundPosition: 'center'  }} className='main-content-of-page'>
-      <div style={{ position: 'absolute', right: '78px', top: '-50px', zIndex:'1111' }}>
+    <div style={{ position: 'relative',  height:'90vh',    backgroundRepeat: 'no-repeat', backgroundPosition: 'center'  }} className='main-content-of-page home-page-content'>
+      <div className="home-birthday-notification" style={{ position: 'absolute', right: '78px', top: '-50px', zIndex:'1111' }}>
    
         <div style={{ position: 'relative', display: 'inline-block' }} onClick={handleNotificationClick}>
           <FaBell size={24} style={{ color: 'white', cursor: 'pointer', position:'sticky' }} />

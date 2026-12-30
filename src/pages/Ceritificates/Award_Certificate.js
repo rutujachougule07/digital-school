@@ -6,6 +6,7 @@ import Certificate4 from './Certificate4';
 import Certificate5 from './Certificate5';
 import Certificate6 from './Certificate6';
 import Certificate7 from './Certificate7';
+import "../Student/StudentResponsive.css";
 
 const Award_Certificate = () => {
   const [activeView, setActiveView] = useState('cert1');
@@ -21,7 +22,7 @@ const Award_Certificate = () => {
   };
 
   return (
-    <div className="container-fluid p-4 main-content-of-page">
+    <div className="container-fluid p-4 main-content-of-page student-award-certificate-page">
       <div className="row justify-content-center">
         <div className="col-12 text-center mb-4">
           <h1 className="display-4" style={{ color: colors.dark }}>Award Certificates</h1>

@@ -1245,47 +1245,48 @@ function TIdDoc({ submitted, formData, selectedTeachers, logoData }) {
 
 
   return (
-    <>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "flex-end",
-          padding: "5em",
-        }}
-      >
-        <div id="print-content" className='main-content-of-page'>
-          {loading ? <p>Loading...</p> : renderPages()}
-        </div>
-
-
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <button style={{ width: '80px', height: '40px', marginLeft: '10px', padding: '0 8px', backgroundColor: 'gray', borderRadius: '5px' }}  onClick={() => {
-    setDesign((prevDesign) => {
-      if (prevDesign === 'default') return 'ID5';
-      if (prevDesign === 'ID5') return 'new';
-      if (prevDesign === 'new') return 'alternative';
-      if (prevDesign === 'alternative') return 'new4';
-      if (prevDesign === 'new4') return 'ID6';
-      if (prevDesign === 'ID6') return 'ID7';
-      if (prevDesign === 'ID7') return 'ID8';
-      return 'default'; 
-    });
-  }}
-          >
-            Next <i className="fa-solid fa-circle-chevron-right"></i>
-          </button></div>
-        <br />
-        <div >
-          <button
-            onClick={printCertificate}
-            style={{ width: '80px', height: '40px', marginLeft: '10px', padding: '0 10px', borderRadius: '5px' }}
-          >
-            Print
-          </button>
-        </div>
-
+    <div className="teacher-id-card-document">
+      <div id="print-content" className="main-content-of-page teacher-id-card-print-content">
+        {loading ? (
+          <p className="teacher-id-card-empty">Loading...</p>
+        ) : selectedTeachers.length === 0 ? (
+          <p className="teacher-id-card-empty">
+            {language === "English"
+              ? "Select staff to preview identity cards."
+              : "ओळखपत्र पाहण्यासाठी कर्मचारी निवडा."}
+          </p>
+        ) : (
+          renderPages()
+        )}
       </div>
-    </>
+      <div className="teacher-id-card-actions">
+        <button
+          type="button"
+          className="teacher-id-card-next"
+          onClick={() => {
+            setDesign((prevDesign) => {
+              if (prevDesign === 'default') return 'ID5';
+              if (prevDesign === 'ID5') return 'new';
+              if (prevDesign === 'new') return 'alternative';
+              if (prevDesign === 'alternative') return 'new4';
+              if (prevDesign === 'new4') return 'ID6';
+              if (prevDesign === 'ID6') return 'ID7';
+              if (prevDesign === 'ID7') return 'ID8';
+              return 'default';
+            });
+          }}
+        >
+          Next <i className="fa-solid fa-circle-chevron-right" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          className="teacher-id-card-print"
+          onClick={printCertificate}
+        >
+          Print
+        </button>
+      </div>
+    </div>
   );
 }
 

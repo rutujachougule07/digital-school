@@ -7,10 +7,12 @@
   min-height: 48px;
   align-items: center;
   box-sizing: border-box;
-  margin-top: 70px;
+  margin-top: 0;
   padding: 6px 20px 6px 250px;
-  position: relative;
-  z-index: 20001;
+  position: fixed;
+  top: 70px;
+  left: 0;
+  z-index: 1;
 }
 
 .section-nav-left {
@@ -18,59 +20,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-}
-
-.section-page-stepper {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.section-step-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.4rem 0.72rem;
-  border: 1px solid #c8d9e8;
-  border-radius: 8px;
-  background: #ffffff;
-  color: #174b73;
-  font-size: 0.84rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
-
-.section-step-btn:hover:not(:disabled) {
-  border-color: #7eafd4;
-  background: #f3f8fc;
-}
-
-.section-step-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.section-step-btn-next:not(:disabled) {
-  background: #14467b;
-  border-color: #14467b;
-  color: #ffffff;
-}
-
-.section-step-btn-next:hover:not(:disabled) {
-  background: #0f3660;
-  border-color: #0f3660;
-}
-
-.section-step-indicator {
-  padding: 0.32rem 0.65rem;
-  border-radius: 999px;
-  background: #eef5fd;
-  border: 1px solid #c2d9f0;
-  color: #123e6e;
-  font-size: 0.8rem;
-  font-weight: 700;
 }
 
 .section-firestore-badge {
@@ -101,9 +50,14 @@ body.has-section-back-button .main-content-of-page {
   margin-top: 0;
 }
 
+body.has-section-back-button #root::before {
+  content: "";
+  display: block;
+  height: 120px;
+}
+
 .section-back-button {
   position: relative;
-  z-index: 20001;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -177,5 +131,26 @@ body.sidebar-collapsed .section-back-button-row {
 
   body.sidebar-collapsed .section-back-button-row {
     padding-left: 60px;
+  }
+}
+
+@media (max-width: 768px) {
+  .section-back-button-row,
+  body.sidebar-collapsed .section-back-button-row {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .section-nav-left {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .section-firestore-badge {
+    max-width: 100%;
+  }
+
+  body.has-section-back-button .main-content-of-page {
+    margin-top: 0 !important;
   }
 }

@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { onValue, ref } from "firebase/database";
 import { db } from "../firebase";
+import "./TimetableTables.css";
 
 const TeacherTimetable = () => {
   const [formData, setFormData] = useState({ teacher: "" });
@@ -9,6 +10,9 @@ const TeacherTimetable = () => {
   const [timetableData, setTimetableData] = useState([]);
   const [numberOfPeriods, setNumberOfPeriods] = useState(0);
   const [availablePeriods, setAvailablePeriods] = useState([]);
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
+  const [pdfDownloadError, setPdfDownloadError] = useState("");
+  const [pdfDownloadSuccess, setPdfDownloadSuccess] = useState("");
   const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   const udiseNumber = localStorage.getItem("udiseNumber");
 const [schoolData, setSchoolData] = useState('');
@@ -170,58 +174,168 @@ const [schoolData, setSchoolData] = useState('');
     return acc;
   }, {});
 
-  return (
-    <div className="main-content-of-page">
-      <div className="row justify-content-center">
-        <div className="col-md-4 mb-3">
-          <h1
-            style={{ textAlign: "center", margin: "5px 0", fontFamily: "poppins" }}
-          >
-            Teacher Timetable
-          </h1>
+  const handleDownloadPdf = async () => {
+    setPdfDownloadError("");
+    setPdfDownloadSuccess("");
+    setIsDownloadingPdf(true);
 
-          <div className="card no-print">
-            <div className="card-body no-print">
-              <label htmlFor="teacherSelect" className="form-label no-print">
-                Select Teacher
-              </label>
-              <select
-                className="form-select no-print"
-                id="teacherSelect"
-                value={formData.teacher}
-                onChange={handleTeacherChange}
-              >
-                <option value="">Select Teacher</option>
-                {teachers.map((teacher) => (
-                  <option key={teacher} value={teacher}>
-                    {teacher}
-                  </option>
-                ))}
-              </select>
-            </div>
+    try {
+      const jspdfModule = await import("jspdf");
+      const jsPDF = jspdfModule.jsPDF || jspdfModule.default;
+      const autoTableModule = await import("jspdf-autotable");
+      const autoTable = autoTableModule.default || autoTableModule;
+      const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+
+      const pageCenter = pdf.internal.pageSize.getWidth() / 2;
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(15);
+      pdf.text(schoolData.schoolName || "Teacher Timetable", pageCenter, 13, {
+        align: "center",
+      });
+
+      if (schoolData.taluka || schoolData.jilha) {
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(9);
+        pdf.text(
+          `Tal.: ${schoolData.taluka || "-"}  |  Dist.: ${schoolData.jilha || "-"}`,
+          pageCenter,
+          19,
+          { align: "center" }
+        );
+      }
+
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(11);
+      pdf.text(
+        formData.teacher
+          ? `Teacher Timetable - ${formData.teacher}`
+          : "Teacher Timetable",
+        pageCenter,
+        27,
+        { align: "center" }
+      );
+
+      const columns = ["Day", ...availablePeriods.map((period) => `Period ${period}`)];
+      const rows = days.map((day) => [
+        day,
+        ...availablePeriods.map((period) => {
+          const entry = groupedTimetable[day]?.find(
+            (item) => item.period === `${period}`
+          );
+          if (!entry) return "-";
+
+          return [
+            `Subject: ${entry.subject || "-"}`,
+            `Class: ${entry.class || "-"}`,
+            `Division: ${entry.division || "-"}`,
+            `Time: ${entry.startTime || "-"} - ${entry.endTime || "-"}`,
+          ].join("\n");
+        }),
+      ]);
+
+      const tableOptions = {
+        head: [columns],
+        body: rows,
+        startY: 33,
+        margin: { left: 8, right: 8, bottom: 10 },
+        styles: {
+          font: "helvetica",
+          fontSize: 7.5,
+          cellPadding: 2.2,
+          overflow: "linebreak",
+          valign: "middle",
+          lineColor: [215, 226, 238],
+          lineWidth: 0.2,
+          textColor: [51, 65, 85],
+        },
+        headStyles: {
+          fillColor: [11, 91, 148],
+          textColor: [255, 255, 255],
+          fontStyle: "bold",
+        },
+        alternateRowStyles: { fillColor: [248, 250, 252] },
+        columnStyles: {
+          0: { cellWidth: 22, fontStyle: "bold" },
+        },
+      };
+
+      if (typeof autoTable === "function") {
+        autoTable(pdf, tableOptions);
+      } else if (typeof pdf.autoTable === "function") {
+        pdf.autoTable(tableOptions);
+      } else {
+        throw new Error("The PDF table generator is unavailable.");
+      }
+
+      const safeTeacherName = (formData.teacher || "weekly")
+        .trim()
+        .replace(/[^a-zA-Z0-9_-]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "weekly";
+      pdf.save(`teacher-timetable-${safeTeacherName}.pdf`);
+      setPdfDownloadSuccess("Timetable PDF downloaded.");
+    } catch (error) {
+      console.error("Teacher timetable PDF download failed:", error);
+      setPdfDownloadError("Could not download the PDF. Please try again.");
+    } finally {
+      setIsDownloadingPdf(false);
+    }
+  };
+
+  return (
+    <div className="main-content-of-page timetable-teacher-page">
+      <div className="timetable-teacher-header">
+        <h1 className="timetable-teacher-heading">Teacher Timetable</h1>
+        <div className="card no-print timetable-teacher-filter">
+          <div className="card-body no-print">
+            <label htmlFor="teacherSelect" className="form-label no-print">
+              Select Teacher
+            </label>
+            <select
+              className="form-select no-print"
+              id="teacherSelect"
+              value={formData.teacher}
+              onChange={handleTeacherChange}
+            >
+              <option value="">Select Teacher</option>
+              {teachers.map((teacher) => (
+                <option key={teacher} value={teacher}>
+                  {teacher}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
       </div>
 
-      <div className="mt-4" style={{margin:'auto 5%'}}>
-       <h2 style={{ textAlign: "center", fontSize: "22px" }}>{schoolData.schoolName}</h2>
-          <h5 style={{ textAlign: "center", fontSize: "14px" }}>Tal.:- {schoolData.taluka}, Dist.:- {schoolData.jilha}</h5>
-          <h5 style={{ textAlign: "center", marginBottom: "10px", fontSize: "16px" }}>
-            {formData.teacher}
-          </h5>
+      <div className="timetable-teacher-results">
+        <div className="timetable-teacher-school">
+          {schoolData.schoolName && (
+            <h2 className="timetable-teacher-school-name">
+              {schoolData.schoolName}
+            </h2>
+          )}
+          <p className="timetable-teacher-school-location">
+            Tal.:- {schoolData.taluka || "-"}, Dist.:- {schoolData.jilha || "-"}
+          </p>
+          {formData.teacher && (
+            <p className="timetable-teacher-selected-name">
+              {formData.teacher}
+            </p>
+          )}
+        </div>
 
+        <div className="timetable-table-scroll timetable-teacher-table-scroll">
         <table
-          className="table table-striped table-hover text-center"
+          className="table timetable-aligned-table timetable-period-grid"
           style={{
-            overflowX: "auto",
-            width: "100%", 
+            minWidth: `${110 + availablePeriods.length * 135}px`,
           }}
         >
           <thead className="table-primary">
             <tr>
-              <th style={{border:'1px solid gray', width: `${100 / (availablePeriods.length + 1)}%` }}>Day</th>
+              <th>Day</th>
               {availablePeriods.map((period) => (
-                <th key={`period-${period}`} style={{ border:'1px solid gray', width: `${100 / (availablePeriods.length + 1)}%` }}>
+                <th key={`period-${period}`}>
                   Period {period}
                 </th>
               ))}
@@ -230,20 +344,20 @@ const [schoolData, setSchoolData] = useState('');
           <tbody>
             {days.map((day) => (
               <tr key={day}>
-                <td style={{border:'1px solid gray'}} className="align-middle">{day}</td>
+                <td className="timetable-period-day">{day}</td>
                 {availablePeriods.map((period) => {
                   const entry = groupedTimetable[day]?.find(
                     (item) => item.period === `${period}`
                   );
                   return (
-                    <td style={{border:'1px solid gray'}}  key={`day-${day}-period-${period}`} className="align-middle">
+                    <td key={`day-${day}-period-${period}`}>
                       {entry ? (
-                        <>
-                          <p><strong>Subject:</strong> {entry.subject}</p>
-                          <p><strong>Class:</strong> {entry.class}</p>
-                          <p><strong>Division:</strong> {entry.division}</p>
-                          <p><strong>Time:</strong> {entry.startTime} - {entry.endTime}</p>
-                        </>
+                        <div className="timetable-period-entry">
+                          <p><span>Subject</span><strong>{entry.subject}</strong></p>
+                          <p><span>Class</span><strong>{entry.class}</strong></p>
+                          <p><span>Division</span><strong>{entry.division}</strong></p>
+                          <p><span>Time</span><strong>{entry.startTime} - {entry.endTime}</strong></p>
+                        </div>
                       ) : (
                         "-"
                       )}
@@ -254,10 +368,26 @@ const [schoolData, setSchoolData] = useState('');
             ))}
           </tbody>
         </table>
+        </div>
 
-        <div>
-          <button className="no-print btn btn-primary mb-4" onClick={() => window.print()}>
-            Print Timetable
+        <div className="timetable-form-actions">
+          {pdfDownloadSuccess && (
+            <p className="timetable-pdf-success" role="status">
+              {pdfDownloadSuccess}
+            </p>
+          )}
+          {pdfDownloadError && (
+            <p className="timetable-pdf-error" role="alert">
+              {pdfDownloadError}
+            </p>
+          )}
+          <button
+            type="button"
+            className="no-print btn btn-primary timetable-primary-action"
+            onClick={handleDownloadPdf}
+            disabled={isDownloadingPdf}
+          >
+            {isDownloadingPdf ? "Generating PDF..." : "Download PDF"}
           </button>
         </div>
       </div>

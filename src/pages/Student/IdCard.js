@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 // import Sidebar from '../../components/Sidebar';
 import './Bonafide.css'
+import "./StudentResponsive.css";
 import IdDoc from './IdDoc';
 import AlertMessage from '../../AlertMessage';
 import CloseIcon from '@mui/icons-material/Close';
@@ -444,7 +445,7 @@ const IdCard = () => {
     );
   };
 return (
-<div className="home">
+<div className="home student-id-card-page">
     
  <AlertMessage message={alertMessage} show={showAlert}/>
       {showDuplicatePopup && (
@@ -468,7 +469,7 @@ return (
  
        <div style={{marginLeft:'5px'}}>
               <label>{language === "English" ? "Class" : "वर्ग"}:-</label>
-              <select style={{ width: '300px',height:'45px', padding:'10px'}} name="class" value={formData.class} onChange={handleChange}>
+              <select className="student-id-card-class-select" style={{ width: '300px',height:'45px', padding:'10px'}} name="class" value={formData.class} onChange={handleChange}>
                 <option value="">{language === "English" ? "Select Class" : "वर्ग निवडा"}</option>
                 {classes
     .sort((a, b) => {
@@ -507,7 +508,7 @@ return (
       </form>       
     </div>  
   </div>
-  <div style={{width:'70%'}}>
+  <div className="student-id-card-preview" style={{width:'70%'}}>
       <IdDoc 
         submitted={submitted}
         handleSelectStudent={handleSelectStudent}
